@@ -16,6 +16,12 @@ export type GenerateRequest = {
   /** Conversation so far, oldest first. Must end with a user turn. */
   messages: ChatTurn[];
   maxOutputTokens: number;
+  /**
+   * Asks for a JSON object where the provider supports a JSON output mode
+   * (currently only the local provider). A hint only: providers without
+   * support ignore it, and callers must still validate the output.
+   */
+  responseFormat?: "json";
 };
 
 export type GenerateResult = {

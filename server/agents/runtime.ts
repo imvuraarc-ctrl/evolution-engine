@@ -46,6 +46,8 @@ type ExecuteOptions<T> = {
   prompt: string;
   /** Extra instructions for this purpose (e.g. output format). */
   outputInstructions?: string;
+  /** Request a JSON object where the provider supports it. A hint only: `validate` still decides. */
+  responseFormat?: "json";
   focusProjectId: string | null;
   /** Atomically marks the work as started; returning false aborts (someone else got there first). */
   claim?: () => boolean;
@@ -137,6 +139,7 @@ export async function executeAgent<T = string>(options: ExecuteOptions<T>): Prom
       system: agentSystemPrompt(agent, snapshot, options.outputInstructions),
       messages: [{ role: "user", content: options.prompt }],
       maxOutputTokens: getPolicyLimits().maxAgentTokens,
+      ...(options.responseFormat ? { responseFormat: options.responseFormat } : {}),
     });
     const usage = { inputTokens: result.usage.inputTokens, outputTokens: result.usage.outputTokens };
     const text = result.text.trim().slice(0, TASK_LIMITS.resultChars);

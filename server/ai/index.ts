@@ -12,7 +12,7 @@ export type { AIProvider, ChatTurn, GenerateRequest, GenerateResult, ProviderId 
 type Settings = NonNullable<ReturnType<typeof resolveActiveProvider>>;
 
 /** Adding a provider means writing one adapter and one case here. */
-function build({ status, apiKey, baseUrl }: Settings, model: string): AIProvider {
+function build({ status, apiKey, baseUrl, timeoutMs }: Settings, model: string): AIProvider {
   switch (status.id) {
     case "anthropic":
       return createAnthropicProvider(apiKey!, model);
@@ -21,7 +21,17 @@ function build({ status, apiKey, baseUrl }: Settings, model: string): AIProvider
     case "openai":
       return createOpenAICompatibleProvider({ id: "openai", label: "OpenAI", baseUrl: baseUrl!, apiKey, model });
     case "local":
-      return createOpenAICompatibleProvider({ id: "local", label: "Local model", baseUrl: baseUrl!, apiKey, model });
+      // Local runtimes (e.g. Ollama) honour max_tokens, support JSON mode, and may need a longer timeout.
+      return createOpenAICompatibleProvider({
+        id: "local",
+        label: "Local model",
+        baseUrl: baseUrl!,
+        apiKey,
+        model,
+        tokenLimitField: "max_tokens",
+        timeoutMs: timeoutMs ?? undefined,
+        jsonMode: true,
+      });
   }
 }
 

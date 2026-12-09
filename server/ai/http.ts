@@ -2,7 +2,8 @@ import "server-only";
 import { AIProviderError, codeForStatus } from "./errors";
 import type { ProviderId } from "./types";
 
-const REQUEST_TIMEOUT_MS = 90_000;
+/** Default request timeout. Cloud providers always use it; only the local provider may override it. */
+export const REQUEST_TIMEOUT_MS = 90_000;
 const MAX_DETAIL_LENGTH = 300;
 
 /**
@@ -15,6 +16,7 @@ export async function postJson(
   url: string,
   headers: Record<string, string>,
   body: unknown,
+  timeoutMs: number = REQUEST_TIMEOUT_MS,
 ): Promise<unknown> {
   let response: Response;
   try {
@@ -22,7 +24,7 @@ export async function postJson(
       method: "POST",
       headers: { "content-type": "application/json", ...headers },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
       cache: "no-store",
     });
   } catch (error) {

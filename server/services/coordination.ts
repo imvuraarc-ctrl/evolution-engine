@@ -154,6 +154,8 @@ export async function proposeTasks(ctx: WorkspaceContext, id: string): Promise<{
       .filter(Boolean)
       .join("\n"),
     outputInstructions: `Respond with ONLY a JSON object, no prose and no code fences, in exactly this shape:\n${PROPOSAL_JSON_SHAPE}\nDependencies may only reference earlier tasks' refs.`,
+    // JSON mode (local provider only) guarantees syntax at most; parseCoordinationProposal still validates every field.
+    responseFormat: "json",
     validate: (text) => {
       const parsed = parseCoordinationProposal(text);
       return parsed.ok ? { ok: true, value: { proposal: parsed.proposal, notes: parsed.notes } } : { ok: false, reason: parsed.reason };

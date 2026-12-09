@@ -13,10 +13,26 @@ import { PROVIDER_IDS, type ProviderId } from "./types";
 
 export const DEFAULT_ANTHROPIC_MODEL = "claude-opus-5-5";
 
+/** Bounds for LOCAL_AI_TIMEOUT_MS: long enough for CPU-only models, short enough that a hung server cannot block a request indefinitely. */
+export const LOCAL_TIMEOUT_LIMITS = { min: 1_000, max: 600_000 } as const;
+
+/**
+ * Parses LOCAL_AI_TIMEOUT_MS. Unset means the shared default (null); a value
+ * outside the bounds or not a whole number is invalid rather than silently ignored.
+ */
+export function parseLocalTimeout(raw: string | null): { ok: true; timeoutMs: number | null } | { ok: false } {
+  if (raw === null) return { ok: true, timeoutMs: null };
+  if (!/^\d+$/.test(raw)) return { ok: false };
+  const value = Number(raw);
+  return value >= LOCAL_TIMEOUT_LIMITS.min && value <= LOCAL_TIMEOUT_LIMITS.max ? { ok: true, timeoutMs: value } : { ok: false };
+}
+
 type ResolvedProvider = {
   status: ProviderStatus;
   apiKey: string | null;
   baseUrl: string | null;
+  /** Request timeout override. Only the local provider sets one; cloud providers use the shared default. */
+  timeoutMs: number | null;
 };
 
 function env(name: string): string | null {
@@ -42,6 +58,7 @@ function resolve(id: ProviderId): ResolvedProvider {
       return {
         apiKey,
         baseUrl: null,
+        timeoutMs: null,
         status: {
           id,
           label: "Anthropic",
@@ -61,6 +78,7 @@ function resolve(id: ProviderId): ResolvedProvider {
       return {
         apiKey,
         baseUrl: "https://api.openai.com/v1",
+        timeoutMs: null,
         status: {
           id,
           label: "OpenAI",
@@ -80,6 +98,7 @@ function resolve(id: ProviderId): ResolvedProvider {
       return {
         apiKey,
         baseUrl: null,
+        timeoutMs: null,
         status: {
           id,
           label: "Google Gemini",
@@ -93,20 +112,23 @@ function resolve(id: ProviderId): ResolvedProvider {
     case "local": {
       const baseUrl = env("LOCAL_AI_BASE_URL");
       const model = env("LOCAL_AI_MODEL");
+      const timeout = parseLocalTimeout(env("LOCAL_AI_TIMEOUT_MS"));
       const missing = [
         !isHttpUrl(baseUrl) && "LOCAL_AI_BASE_URL",
         !model && "LOCAL_AI_MODEL",
+        !timeout.ok && "LOCAL_AI_TIMEOUT_MS",
       ].filter((v): v is string => Boolean(v));
       return {
         apiKey: env("LOCAL_AI_API_KEY"),
         baseUrl,
+        timeoutMs: timeout.ok ? timeout.timeoutMs : null,
         status: {
           id,
           label: "Local model",
           configured: missing.length === 0,
           model,
           missing,
-          hint: "Any OpenAI-compatible server (Ollama, LM Studio, llama.cpp), e.g. http://localhost:11434/v1.",
+          hint: "Any OpenAI-compatible server (Ollama, LM Studio, llama.cpp), e.g. http://127.0.0.1:11434/v1. Optional LOCAL_AI_TIMEOUT_MS: whole milliseconds from 1000 to 600000 (default 90000).",
         },
       };
     }

@@ -1,6 +1,6 @@
 import "server-only";
 import { AIProviderError } from "../errors";
-import { asArray, asNumber, asRecord, postJson } from "../http";
+import { asArray, asNumber, asRecord, postJson, REQUEST_TIMEOUT_MS } from "../http";
 import type { AIProvider, GenerateRequest, GenerateResult, ProviderId } from "../types";
 
 type Options = {
@@ -10,6 +10,15 @@ type Options = {
   baseUrl: string;
   apiKey: string | null;
   model: string;
+  /**
+   * Field that caps output length. OpenAI uses `max_completion_tokens`;
+   * local runtimes such as Ollama only honour the older `max_tokens`.
+   */
+  tokenLimitField?: "max_completion_tokens" | "max_tokens";
+  /** Request timeout. Defaults to the shared cloud timeout. */
+  timeoutMs?: number;
+  /** Send `response_format: json_object` when a request asks for JSON. */
+  jsonMode?: boolean;
 };
 
 /**
@@ -17,7 +26,16 @@ type Options = {
  * runtime (Ollama, LM Studio, llama.cpp server, vLLM) via a base URL.
  */
 export function createOpenAICompatibleProvider(options: Options): AIProvider {
-  const { id, label, baseUrl, apiKey, model } = options;
+  const {
+    id,
+    label,
+    baseUrl,
+    apiKey,
+    model,
+    tokenLimitField = "max_completion_tokens",
+    timeoutMs = REQUEST_TIMEOUT_MS,
+    jsonMode = false,
+  } = options;
   const endpoint = `${baseUrl.replace(/\/+$/, "")}/chat/completions`;
 
   return {
@@ -25,14 +43,18 @@ export function createOpenAICompatibleProvider(options: Options): AIProvider {
     label,
     model,
     async generate(request: GenerateRequest): Promise<GenerateResult> {
-      const body = await postJson(id, endpoint, apiKey ? { authorization: `Bearer ${apiKey}` } : {}, {
+      const payload: Record<string, unknown> = {
         model,
-        max_completion_tokens: request.maxOutputTokens,
+        [tokenLimitField]: request.maxOutputTokens,
         messages: [
           { role: "system", content: request.system },
           ...request.messages.map((m) => ({ role: m.role, content: m.content })),
         ],
-      });
+      };
+      // JSON mode constrains syntax only; callers still validate the content.
+      if (jsonMode && request.responseFormat === "json") payload.response_format = { type: "json_object" };
+
+      const body = await postJson(id, endpoint, apiKey ? { authorization: `Bearer ${apiKey}` } : {}, payload, timeoutMs);
 
       const data = asRecord(body);
       const choice = asRecord(asArray(data?.choices)[0]);
