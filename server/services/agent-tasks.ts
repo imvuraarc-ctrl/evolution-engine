@@ -1,9 +1,12 @@
 import "server-only";
 import { io } from "next/cache";
 import {
+  buildDependencyHandoff,
   canCancel,
   canRetry,
   compareQueueOrder,
+  hasUsableResult,
+  INCOMPLETE_RESULT_NOTE,
   TASK_LIMITS,
   type AgentTask,
   type TaskField,
@@ -91,7 +94,13 @@ export async function listAssignableAgents(ctx: WorkspaceContext) {
 
 export type Readiness = { ready: true } | { ready: false; reason: string };
 
-/** Whether a task may start now. Pure, so the UI and the server agree. */
+/**
+ * Whether a task may start now. Pure, so the UI and the server agree.
+ *
+ * Fails closed: every id in `task.dependsOn` must be present in
+ * `dependencies` (a dependency that can no longer be found blocks the task),
+ * and each must have completed with a recorded result.
+ */
 export function readiness(task: AgentTask, dependencies: AgentTask[], coordinationStatus?: string | null): Readiness {
   if (task.status !== "pending" && task.status !== "queued") {
     return { ready: false, reason: `This task is ${task.status}.` };
@@ -100,19 +109,35 @@ export function readiness(task: AgentTask, dependencies: AgentTask[], coordinati
   if (coordinationStatus && coordinationStatus !== "active") {
     return { ready: false, reason: "The coordination plan must be approved first." };
   }
-  const blocking = dependencies.filter((d) => d.status !== "completed");
+  const found = new Set(dependencies.map((d) => d.id));
+  const missing = task.dependsOn.filter((id) => !found.has(id));
+  if (missing.length) {
+    return {
+      ready: false,
+      reason:
+        missing.length === 1
+          ? "A task this one depends on can no longer be found, so it cannot run."
+          : `${missing.length} tasks this one depends on can no longer be found, so it cannot run.`,
+    };
+  }
+  const blocking = dependencies.filter((d) => task.dependsOn.includes(d.id) && !hasUsableResult(d));
   if (blocking.length) {
-    return { ready: false, reason: `Waiting for: ${blocking.map((d) => `“${d.title}” (${d.status})`).join(", ")}.` };
+    const describe = (d: AgentTask) => `“${d.title}” (${d.status === "completed" ? "completed without a result" : d.status})`;
+    return { ready: false, reason: `Waiting for: ${blocking.map(describe).join(", ")}.` };
   }
   return { ready: true };
 }
 
-function loadReadiness(ctx: WorkspaceContext, task: AgentTask): Readiness {
+/** A task's direct dependencies, in the order they were declared; missing ones are left out (readiness then blocks). */
+function loadDependencies(ctx: WorkspaceContext, task: AgentTask): AgentTask[] {
   const db = getDb();
-  const dependencies = task.dependsOn
+  return task.dependsOn
     .map((id) => repo.findTask(db, ctx.workspaceId, id))
     .filter((t): t is AgentTask => t !== null);
-  const coordination = task.coordinationId ? findCoordination(db, ctx.workspaceId, task.coordinationId) : null;
+}
+
+function loadReadiness(ctx: WorkspaceContext, task: AgentTask, dependencies = loadDependencies(ctx, task)): Readiness {
+  const coordination = task.coordinationId ? findCoordination(getDb(), ctx.workspaceId, task.coordinationId) : null;
   return readiness(task, dependencies, coordination?.status ?? null);
 }
 
@@ -286,25 +311,15 @@ export type RunOutcome =
   | { ok: true; status: "completed" | "failed"; message: string }
   | { ok: false; code: "not_found" | "not_ready" | "denied" | "conflict" | "agent_inactive"; message: string };
 
-function dependencyContext(ctx: WorkspaceContext, task: AgentTask): string {
-  const db = getDb();
-  const parts = task.dependsOn
-    .map((id) => repo.findTask(db, ctx.workspaceId, id))
-    .filter((t): t is AgentTask => t !== null && t.status === "completed" && Boolean(t.result))
-    .map(
-      (t) =>
-        `### Result of “${t.title}” (by ${t.agentName ?? "an agent"})\n${t.result!.slice(0, TASK_LIMITS.dependencyContextChars)}`,
-    );
-  return parts.length ? `\n\nResults from earlier tasks you depend on:\n\n${parts.join("\n\n")}` : "";
-}
-
 /** Runs one task now. Only a person can trigger this; agents cannot start runs. */
 export async function runTask(ctx: WorkspaceContext, taskId: string): Promise<RunOutcome> {
   recoverInterruptedRuns(ctx);
   const db = getDb();
   const task = repo.findTask(db, ctx.workspaceId, taskId);
   if (!task) return { ok: false, code: "not_found", message: "This task no longer exists." };
-  const ready = loadReadiness(ctx, task);
+  // The same dependency records are used for the readiness check and the handoff below.
+  const dependencies = loadDependencies(ctx, task);
+  const ready = loadReadiness(ctx, task, dependencies);
   if (!ready.ready) return { ok: false, code: "not_ready", message: ready.reason };
   if (task.attempts >= TASK_LIMITS.maxAttempts) {
     return { ok: false, code: "not_ready", message: `This task already used all ${TASK_LIMITS.maxAttempts} attempts.` };
@@ -323,7 +338,7 @@ export async function runTask(ctx: WorkspaceContext, taskId: string): Promise<Ru
   ]
     .filter(Boolean)
     .join("\n")
-    .concat(dependencyContext(ctx, task));
+    .concat(buildDependencyHandoff(dependencies));
 
   const result = await executeAgent({
     ctx,
@@ -348,9 +363,7 @@ export async function runTask(ctx: WorkspaceContext, taskId: string): Promise<Ru
   const now = nowIso();
   return transaction((tx) => {
     if (result.ok && recording.allowed) {
-      const output = result.truncated
-        ? `${result.text}\n\n[The agent reached its output limit; this result may be incomplete.]`
-        : result.text;
+      const output = result.truncated ? `${result.text}\n\n${INCOMPLETE_RESULT_NOTE}` : result.text;
       repo.transitionTask(tx, ctx.workspaceId, task.id, ["running"], "completed", now, {
         result: output,
         errorCode: null,

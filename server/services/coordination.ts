@@ -1,7 +1,7 @@
 import "server-only";
 import { io } from "next/cache";
 import { ROLE_DEFINITIONS, SPECIALIST_ROLES } from "@/lib/domain/agents";
-import { TASK_LIMITS, type AgentTask } from "@/lib/domain/agent-tasks";
+import { buildReportInput, TASK_LIMITS, type AgentTask } from "@/lib/domain/agent-tasks";
 import {
   isValidTaskLimit,
   parseCoordinationProposal,
@@ -324,11 +324,11 @@ export async function consolidateReport(ctx: WorkspaceContext, id: string): Prom
     : null;
   if (!coordinator) return { ok: false, message: "This coordination has no coordinator agent any more." };
 
-  const tasks = tasksRepo.listTasks(db, ctx.workspaceId, { coordinationId: id }).filter((t) => t.status !== "cancelled");
-  const done = tasks.filter((t) => t.status === "completed");
-  if (done.length === 0) return { ok: false, message: "Run at least one task before asking for a report." };
-  const incomplete = tasks.filter((t) => t.status !== "completed");
-  const perTask = Math.floor(24_000 / Math.max(1, done.length));
+  // Every task appears in the input: completed results (shortened only with a visible marker),
+  // then unfinished and cancelled tasks from the task records.
+  const input = buildReportInput(tasksRepo.listTasks(db, ctx.workspaceId, { coordinationId: id }));
+  if (input.completed.length === 0) return { ok: false, message: "Run at least one task before asking for a report." };
+  const incomplete = input.unfinished;
 
   const result = await executeAgent({
     ctx,
@@ -339,11 +339,9 @@ export async function consolidateReport(ctx: WorkspaceContext, id: string): Prom
     focusProjectId: coordination.projectId,
     prompt: [
       `Shared goal: ${coordination.goal}`,
-      `\nCompleted work:\n`,
-      ...done.map((t) => `### ${t.title} (by ${t.agentName ?? "an agent"})\n${(t.result ?? "").slice(0, perTask)}`),
-      incomplete.length
-        ? `\nIncomplete tasks:\n${incomplete.map((t) => `- ${t.title} [${t.status}]${t.errorMessage ? `: ${t.errorMessage}` : ""}`).join("\n")}`
-        : "\nAll tasks are complete.",
+      "",
+      input.text,
+      "\nWhere a result is marked as shortened or possibly incomplete, say so rather than assuming the missing part.",
       "\nWrite a consolidated report: what was produced, how the pieces fit together, gaps or contradictions between results, what is still missing, and recommended next steps for the person.",
     ].join("\n"),
   });
@@ -353,16 +351,19 @@ export async function consolidateReport(ctx: WorkspaceContext, id: string): Prom
   }
 
   const allDone = incomplete.length === 0;
-  const incompleteNote = allDone
-    ? ""
-    : `\n\n---\nIncomplete at the time of this report (from task records): ${incomplete.map((t) => `“${t.title}” (${t.status})`).join(", ")}.`;
+  const recordNotes = [
+    allDone ? "" : `Incomplete at the time of this report (from task records): ${incomplete.map((t) => `“${t.title}” (${t.status})`).join(", ")}.`,
+    input.cancelled.length ? `Cancelled, not run: ${input.cancelled.map((t) => `“${t.title}”`).join(", ")}.` : "",
+  ].filter(Boolean);
+  const incompleteNote = recordNotes.length ? `\n\n---\n${recordNotes.join("\n")}` : "";
   return transaction((tx) => {
     const now = nowIso();
     repo.updateCoordination(
       tx,
       ctx.workspaceId,
       id,
-      { report: `${result.text}${incompleteNote}`.slice(0, TASK_LIMITS.resultChars), lastError: null, ...(allDone ? { status: "completed" as const } : {}) },
+      // Any cut falls on the model's text, never on the notes taken from the task records.
+      { report: `${result.text.slice(0, Math.max(0, TASK_LIMITS.resultChars - incompleteNote.length))}${incompleteNote}`, lastError: null, ...(allDone ? { status: "completed" as const } : {}) },
       now,
     );
     agentsRepo.recordAgentEvent(
