@@ -1,6 +1,6 @@
 /**
- * Route-level loading skeleton. Today's pages are static and load instantly;
- * this becomes visible once pages fetch workspace data (Phase 1+).
+ * Route-level loading skeleton. Data-driven pages also wrap their content
+ * in their own Suspense boundaries with more specific skeletons.
  */
 export default function WorkspaceLoading() {
   return (

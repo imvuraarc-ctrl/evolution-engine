@@ -3,6 +3,7 @@ import { Card, CardHeader } from "@/components/ui/card";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatusBadge, type FeatureStatus } from "@/components/ui/status-badge";
+import { PHASE } from "@/lib/navigation";
 
 export const metadata: Metadata = {
   title: "Settings",
@@ -31,21 +32,21 @@ const sections: {
     description: "Your name, sign-in methods and security keys.",
     icon: "user",
     status: "planned",
-    statusLabel: "Phase 1",
+    statusLabel: `Phase ${PHASE.accounts}`,
   },
   {
     title: "Workspace",
-    description: "Workspace name, members and roles.",
+    description: "Workspace name, members and roles. Today there is one personal workspace.",
     icon: "overview",
     status: "planned",
-    statusLabel: "Phase 1",
+    statusLabel: `Phase ${PHASE.accounts}`,
   },
   {
     title: "Budgets",
     description: "Hard spending limits per workspace, project and agent run.",
     icon: "wallet",
     status: "planned",
-    statusLabel: "Phase 2",
+    statusLabel: `Phase ${PHASE.agentRuns}`,
   },
   {
     title: "Integrations",
@@ -115,6 +116,25 @@ export default function SettingsPage() {
             <p className="mt-1 text-sm text-ink-muted">{section.description}</p>
           </Card>
         ))}
+
+        <Card aria-label="Data & storage" className="md:col-span-2">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex items-start gap-4">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
+                <Icon name="shield" />
+              </span>
+              <div>
+                <h2 className="text-base font-semibold tracking-tight">Data & storage</h2>
+                <p className="mt-1 max-w-2xl text-sm text-ink-muted">
+                  Projects, objectives and activity are saved in a local database on the machine
+                  running Evolution Engine. Nothing is sent to an external service. Cloud storage
+                  and sign-in arrive in Phase {PHASE.accounts}.
+                </p>
+              </div>
+            </div>
+            <StatusBadge status="available" label="Stored locally" />
+          </div>
+        </Card>
 
         <Card aria-label="Appearance" className="md:col-span-2">
           <div className="flex flex-wrap items-start justify-between gap-4">

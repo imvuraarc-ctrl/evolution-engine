@@ -1,39 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button, buttonStyles } from "@/components/ui/button";
-import { Card, CardHeader } from "@/components/ui/card";
+import { Suspense } from "react";
+import { ProjectCard } from "@/components/projects/project-card";
+import { buttonStyles } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Icon, type IconName } from "@/components/ui/icon";
+import { Icon } from "@/components/ui/icon";
 import { PageHeader } from "@/components/ui/page-header";
-import { StatusBadge } from "@/components/ui/status-badge";
+import { CardGridSkeleton } from "@/components/ui/skeleton";
+import { listProjects } from "@/server/services/projects";
+import { getWorkspaceContext } from "@/server/workspace-context";
 
 export const metadata: Metadata = {
   title: "Projects",
-  description: "Group objectives, connected apps and agent work into projects.",
+  description: "Group objectives and their outcomes into projects.",
 };
-
-const anatomy: { title: string; description: string; icon: IconName }[] = [
-  {
-    title: "Objectives",
-    description: "What the project should achieve, written in your words.",
-    icon: "sparkle",
-  },
-  {
-    title: "Agent team",
-    description: "The agents assigned to the work and what each is allowed to do.",
-    icon: "user",
-  },
-  {
-    title: "Connected apps",
-    description: "The third-party services the project can read from or act on.",
-    icon: "plug",
-  },
-  {
-    title: "Outcomes & history",
-    description: "Versioned results, evaluations and a full change history.",
-    icon: "activity",
-  },
-];
 
 export default function ProjectsPage() {
   return (
@@ -41,49 +21,52 @@ export default function ProjectsPage() {
       <PageHeader
         eyebrow="Workspace"
         title="Projects"
-        description="Projects bring together objectives, the agents working on them, the apps they connect to and the results they produce."
+        description="Projects bring together the objectives you are working towards and, in later phases, the agents and apps that help achieve them."
         actions={
-          <Button disabled aria-describedby="new-project-note">
+          <Link href="/projects/new" className={buttonStyles("primary")}>
             <Icon name="plus" className="size-4" />
             New project
-          </Button>
+          </Link>
         }
       />
-      <p id="new-project-note" className="sr-only">
-        Creating projects requires accounts, which arrive in Phase 1.
-      </p>
+      <Suspense fallback={<CardGridSkeleton label="Loading projects…" />}>
+        <ProjectGrid />
+      </Suspense>
+    </>
+  );
+}
 
+async function ProjectGrid() {
+  const ctx = await getWorkspaceContext();
+  const projects = await listProjects(ctx);
+
+  if (projects.length === 0) {
+    return (
       <EmptyState
         icon="projects"
         title="No projects yet"
-        description="Creating and saving projects requires accounts and storage, which arrive in Phase 1. Nothing is stored yet."
+        description="Create your first project to start organizing objectives. Everything you add is saved on this machine."
       >
-        <StatusBadge status="planned" label="Arrives in Phase 1" />
-        <Link href="/evolution-lab" className={buttonStyles("secondary", "sm")}>
-          Preview the Evolution Lab
+        <Link href="/projects/new" className={buttonStyles("primary")}>
+          <Icon name="plus" className="size-4" />
+          Create your first project
         </Link>
       </EmptyState>
+    );
+  }
 
-      <Card className="mt-6" aria-labelledby="anatomy-title">
-        <CardHeader
-          id="anatomy-title"
-          title="Anatomy of a project"
-          description="What every project will contain."
-        />
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {anatomy.map((item) => (
-            <li key={item.title} className="flex gap-4 rounded-xl bg-surface-tint p-4">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
-                <Icon name={item.icon} />
-              </span>
-              <div>
-                <p className="text-sm font-semibold">{item.title}</p>
-                <p className="mt-1 text-xs leading-relaxed text-ink-muted">{item.description}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </Card>
-    </>
+  return (
+    <section aria-label="All projects">
+      <p className="mb-4 text-sm text-ink-subtle">
+        {projects.length} {projects.length === 1 ? "project" : "projects"} · most recently updated first
+      </p>
+      <ul className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+        {projects.map((project) => (
+          <li key={project.id}>
+            <ProjectCard project={project} />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

@@ -72,7 +72,7 @@ export default function EvolutionLabPage() {
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-1 pt-3">
               <p id="composer-status" className="flex items-center gap-2 text-xs text-ink-subtle">
                 <Icon name="clock" className="size-4" />
-                Conversational creation arrives in Phase 2.
+                Conversational creation arrives in Phase 3.
               </p>
               <Button type="submit" size="sm" disabled>
                 <Icon name="send" className="size-4" />
@@ -126,7 +126,7 @@ export default function EvolutionLabPage() {
           id="flow-title"
           title="How it will work"
           description="From objective to outcome, in four governed steps."
-          action={<StatusBadge status="planned" label="Phases 2–4" />}
+          action={<StatusBadge status="planned" label="Phases 3–5" />}
         />
         <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {flow.map((step, index) => (
