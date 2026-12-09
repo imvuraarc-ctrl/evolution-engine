@@ -35,6 +35,8 @@ export type ActionDefinition = {
   agentAllowed: boolean;
   /** Disabled actions are refused for everyone in this phase. */
   enabled: boolean;
+  /** Calls an AI provider, so rate and daily token limits apply. */
+  usesAI: boolean;
 };
 
 export const ACTIONS = {
@@ -44,6 +46,7 @@ export const ACTIONS = {
     description: "Use your projects, objectives and recent activity as context for AI requests.",
     agentAllowed: true,
     enabled: true,
+    usesAI: false,
   },
   "ai.reply": {
     tier: "policy",
@@ -51,6 +54,7 @@ export const ACTIONS = {
     description: "Send a message to the configured AI provider, within rate and daily token limits.",
     agentAllowed: false,
     enabled: true,
+    usesAI: true,
   },
   "ai.plan": {
     tier: "policy",
@@ -58,6 +62,7 @@ export const ACTIONS = {
     description: "Ask the AI provider for a structured plan. Plans are proposals only.",
     agentAllowed: false,
     enabled: true,
+    usesAI: true,
   },
   "plan.apply": {
     tier: "protected",
@@ -65,13 +70,79 @@ export const ACTIONS = {
     description: "Creates objectives from a plan only after you confirm the exact project and items.",
     agentAllowed: false,
     enabled: true,
+    usesAI: false,
+  },
+  "agents.manage": {
+    tier: "autonomous",
+    label: "Create and configure agents",
+    description: "Create agents, change their instructions and model, activate, deactivate or archive them.",
+    agentAllowed: false,
+    enabled: true,
+    usesAI: false,
+  },
+  "tasks.manage": {
+    tier: "autonomous",
+    label: "Manage agent tasks",
+    description: "Create tasks, assign agents, queue and cancel tasks.",
+    agentAllowed: false,
+    enabled: true,
+    usesAI: false,
+  },
+  "agent.run": {
+    tier: "policy",
+    label: "Run an agent",
+    description: "Send a task to an agent's AI provider, within rate and daily token limits. Only you can start runs.",
+    agentAllowed: false,
+    enabled: true,
+    usesAI: true,
+  },
+  "tasks.record_result": {
+    tier: "autonomous",
+    label: "Agents record their results",
+    description: "An agent may write its output to the task it was assigned — nothing else.",
+    agentAllowed: true,
+    enabled: true,
+    usesAI: false,
+  },
+  "tasks.propose": {
+    tier: "policy",
+    label: "Coordinator proposes tasks",
+    description: "A coordinator may create up to 8 proposed tasks for a goal. They stay inactive until you approve.",
+    agentAllowed: true,
+    enabled: true,
+    usesAI: false,
+  },
+  "coordination.approve": {
+    tier: "protected",
+    label: "Approve a coordination plan",
+    description: "Makes proposed agent tasks eligible to run, only after you confirm the exact task list.",
+    agentAllowed: false,
+    enabled: true,
+    usesAI: false,
   },
   "external.execute": {
     tier: "protected",
-    label: "Act in external apps",
-    description: "Send messages, make changes or spend money outside Evolution Engine. Not available yet.",
+    label: "Act in external apps or accounts",
+    description: "Send messages or change anything in apps and accounts outside Evolution Engine. Not available.",
     agentAllowed: false,
     enabled: false,
+    usesAI: false,
+  },
+  "external.publish": {
+    tier: "protected",
+    label: "Publish content",
+    description: "Post or publish anything on your behalf. Not available.",
+    agentAllowed: false,
+    enabled: false,
+    usesAI: false,
+  },
+  "external.spend": {
+    tier: "protected",
+    label: "Spend or transfer money",
+    description: "Make purchases, payments or transfers. Not available.",
+    agentAllowed: false,
+    enabled: false,
+    usesAI: false,
   },
 } as const satisfies Record<string, ActionDefinition>;
 
@@ -83,4 +154,5 @@ export type PolicyLimits = {
   dailyTokenLimit: number;
   maxReplyTokens: number;
   maxPlanTokens: number;
+  maxAgentTokens: number;
 };

@@ -48,10 +48,10 @@ const sections: {
   },
   {
     title: "Budgets",
-    description: "Hard spending limits per workspace, project and agent run.",
+    description: "Money spending limits per project and agent. Today only a daily AI token budget applies (see Permission policy).",
     icon: "wallet",
     status: "planned",
-    statusLabel: `Phase ${PHASE.agentRuns}`,
+    statusLabel: "Planned",
   },
   {
     title: "Integrations",
@@ -89,7 +89,7 @@ export default function SettingsPage() {
           id="autonomy-title"
           title="Autonomy & approvals"
           description="Choose how much agents may do without asking. Your choice applies per workspace and can be narrowed per project."
-          action={<StatusBadge status="planned" label="Arrives with agent runs" />}
+          action={<StatusBadge status="planned" label="Planned" />}
         />
         <fieldset disabled aria-describedby="autonomy-note">
           <legend className="sr-only">Default autonomy level</legend>

@@ -16,3 +16,13 @@ export type ActionState<F extends string = string> =
     };
 
 export const idleState: ActionState<never> = { status: "idle" };
+
+/**
+ * A key for a form that re-mounts its fields after each Server Action result.
+ * React resets a form after its action runs, and a <select> resets to the
+ * option it mounted with; re-mounting makes every field start again from the
+ * values the action returned, so a rejected submission keeps the person's choices.
+ */
+export function formKey(state: ActionState<string>): number {
+  return state.status === "idle" ? 0 : state.nonce;
+}

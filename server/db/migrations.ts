@@ -131,6 +131,115 @@ const migrations: { version: number; name: string; sql: string }[] = [
       CREATE INDEX authorization_log_workspace_created_idx ON authorization_log (workspace_id, created_at DESC);
     `,
   },
+  {
+    version: 3,
+    name: "agents, agent tasks, runs, coordinations, agent audit events",
+    // Additive only: no existing table is altered or rewritten.
+    sql: `
+      CREATE TABLE agents (
+        id            TEXT PRIMARY KEY,
+        workspace_id  TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+        name          TEXT NOT NULL,
+        description   TEXT NOT NULL DEFAULT '',
+        role          TEXT NOT NULL CHECK (role IN ('architect','researcher','planner','developer','designer','tester','coordinator','custom')),
+        instructions  TEXT NOT NULL DEFAULT '',
+        provider      TEXT NOT NULL DEFAULT 'default' CHECK (provider IN ('default','anthropic','openai','gemini','local')),
+        model         TEXT,
+        status        TEXT NOT NULL CHECK (status IN ('active','inactive','archived')),
+        created_at    TEXT NOT NULL,
+        updated_at    TEXT NOT NULL
+      );
+      CREATE UNIQUE INDEX agents_workspace_name_idx ON agents (workspace_id, name COLLATE NOCASE);
+
+      CREATE TABLE coordinations (
+        id                    TEXT PRIMARY KEY,
+        workspace_id          TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+        title                 TEXT NOT NULL,
+        goal                  TEXT NOT NULL,
+        coordinator_agent_id  TEXT REFERENCES agents(id) ON DELETE SET NULL,
+        project_id            TEXT REFERENCES projects(id) ON DELETE SET NULL,
+        objective_id          TEXT REFERENCES objectives(id) ON DELETE SET NULL,
+        status                TEXT NOT NULL CHECK (status IN ('draft','proposed','active','completed','cancelled')),
+        summary               TEXT,
+        report                TEXT,
+        last_error            TEXT,
+        created_by            TEXT NOT NULL,
+        created_at            TEXT NOT NULL,
+        updated_at            TEXT NOT NULL
+      );
+      CREATE INDEX coordinations_workspace_updated_idx ON coordinations (workspace_id, updated_at DESC);
+
+      CREATE TABLE agent_tasks (
+        id               TEXT PRIMARY KEY,
+        workspace_id     TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+        title            TEXT NOT NULL,
+        description      TEXT NOT NULL,
+        agent_id         TEXT REFERENCES agents(id) ON DELETE SET NULL,
+        project_id       TEXT REFERENCES projects(id) ON DELETE SET NULL,
+        objective_id     TEXT REFERENCES objectives(id) ON DELETE SET NULL,
+        coordination_id  TEXT REFERENCES coordinations(id) ON DELETE CASCADE,
+        priority         TEXT NOT NULL CHECK (priority IN ('low','medium','high','urgent')),
+        status           TEXT NOT NULL CHECK (status IN ('pending','queued','running','completed','failed','cancelled')),
+        result           TEXT,
+        error_code       TEXT,
+        error_message    TEXT,
+        attempts         INTEGER NOT NULL DEFAULT 0,
+        created_by       TEXT NOT NULL,
+        created_at       TEXT NOT NULL,
+        updated_at       TEXT NOT NULL,
+        queued_at        TEXT,
+        started_at       TEXT,
+        completed_at     TEXT
+      );
+      CREATE INDEX agent_tasks_workspace_status_idx ON agent_tasks (workspace_id, status);
+      CREATE INDEX agent_tasks_agent_idx ON agent_tasks (agent_id);
+      CREATE INDEX agent_tasks_coordination_idx ON agent_tasks (coordination_id);
+
+      CREATE TABLE agent_task_dependencies (
+        task_id        TEXT NOT NULL REFERENCES agent_tasks(id) ON DELETE CASCADE,
+        depends_on_id  TEXT NOT NULL REFERENCES agent_tasks(id) ON DELETE CASCADE,
+        PRIMARY KEY (task_id, depends_on_id),
+        CHECK (task_id <> depends_on_id)
+      );
+
+      CREATE TABLE agent_runs (
+        id               TEXT PRIMARY KEY,
+        workspace_id     TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+        task_id          TEXT REFERENCES agent_tasks(id) ON DELETE CASCADE,
+        coordination_id  TEXT REFERENCES coordinations(id) ON DELETE CASCADE,
+        agent_id         TEXT REFERENCES agents(id) ON DELETE SET NULL,
+        purpose          TEXT NOT NULL CHECK (purpose IN ('task','coordination_plan','coordination_report')),
+        provider         TEXT,
+        model            TEXT,
+        status           TEXT NOT NULL CHECK (status IN ('running','succeeded','failed')),
+        output           TEXT,
+        error_code       TEXT,
+        error_message    TEXT,
+        input_tokens     INTEGER,
+        output_tokens    INTEGER,
+        triggered_by     TEXT NOT NULL,
+        started_at       TEXT NOT NULL,
+        finished_at      TEXT,
+        duration_ms      INTEGER
+      );
+      CREATE INDEX agent_runs_workspace_started_idx ON agent_runs (workspace_id, started_at DESC);
+      CREATE INDEX agent_runs_task_idx ON agent_runs (task_id);
+      CREATE INDEX agent_runs_agent_idx ON agent_runs (agent_id);
+
+      CREATE TABLE agent_events (
+        id            TEXT PRIMARY KEY,
+        workspace_id  TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+        actor_type    TEXT NOT NULL CHECK (actor_type IN ('user','agent','system')),
+        actor_id      TEXT NOT NULL,
+        entity_type   TEXT NOT NULL CHECK (entity_type IN ('agent','task','coordination')),
+        entity_id     TEXT NOT NULL,
+        action        TEXT NOT NULL,
+        summary       TEXT NOT NULL,
+        created_at    TEXT NOT NULL
+      );
+      CREATE INDEX agent_events_workspace_created_idx ON agent_events (workspace_id, created_at DESC);
+    `,
+  },
 ];
 
 export const LATEST_SCHEMA_VERSION = migrations[migrations.length - 1].version;

@@ -2,6 +2,7 @@ import "server-only";
 import { ACTIONS, type ActionId, type PolicyLimits } from "@/lib/domain/permissions";
 import { MESSAGE_MAX_LENGTH } from "@/lib/domain/conversations";
 import { getDb } from "../db/connection";
+import { countRunsSince, sumRunTokensSince } from "../repositories/agent-tasks";
 import { countUserMessagesSince, sumTokensSince } from "../repositories/conversations";
 import type { WorkspaceContext } from "../workspace-context";
 
@@ -23,6 +24,7 @@ export function getPolicyLimits(): PolicyLimits {
       Number.isInteger(configured) && configured > 0 ? configured : DEFAULT_DAILY_TOKEN_LIMIT,
     maxReplyTokens: 2048,
     maxPlanTokens: 4096,
+    maxAgentTokens: 4096,
   };
 }
 
@@ -59,16 +61,17 @@ function evaluate(ctx: WorkspaceContext, action: ActionId, options: AuthorizeOpt
       return { allowed: true };
 
     case "policy": {
+      // Non-AI policy actions carry their own limits, enforced by the service that performs them.
+      if (!definition.usesAI) return { allowed: true };
       const limits = getPolicyLimits();
-      const db = getDb();
       const minuteAgo = new Date(Date.now() - 60_000).toISOString();
-      if (countUserMessagesSince(db, ctx.workspaceId, minuteAgo) >= limits.requestsPerMinute) {
+      if (aiRequestsSince(ctx, minuteAgo) >= limits.requestsPerMinute) {
         return {
           allowed: false,
           reason: `Rate limit reached (${limits.requestsPerMinute} requests per minute). Wait a moment and try again.`,
         };
       }
-      const used = sumTokensSince(db, ctx.workspaceId, startOfTodayIso());
+      const used = tokensSince(ctx, startOfTodayIso());
       if (used >= limits.dailyTokenLimit) {
         return {
           allowed: false,
@@ -106,7 +109,19 @@ export function authorize(ctx: WorkspaceContext, action: ActionId, options: Auth
   return decision;
 }
 
+/** AI requests (chat messages and agent runs) since a time — shared rate limit. */
+function aiRequestsSince(ctx: WorkspaceContext, sinceIso: string): number {
+  const db = getDb();
+  return countUserMessagesSince(db, ctx.workspaceId, sinceIso) + countRunsSince(db, ctx.workspaceId, sinceIso);
+}
+
+/** Tokens used by chat and agent runs since a time — shared daily budget. */
+function tokensSince(ctx: WorkspaceContext, sinceIso: string): number {
+  const db = getDb();
+  return sumTokensSince(db, ctx.workspaceId, sinceIso) + sumRunTokensSince(db, ctx.workspaceId, sinceIso);
+}
+
 /** Today's usage, for display. */
 export function getUsageToday(ctx: WorkspaceContext): { tokens: number; limit: number } {
-  return { tokens: sumTokensSince(getDb(), ctx.workspaceId, startOfTodayIso()), limit: getPolicyLimits().dailyTokenLimit };
+  return { tokens: tokensSince(ctx, startOfTodayIso()), limit: getPolicyLimits().dailyTokenLimit };
 }

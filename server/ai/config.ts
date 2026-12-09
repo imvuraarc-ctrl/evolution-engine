@@ -149,3 +149,22 @@ export function resolveActiveProvider(): ResolvedProvider | null {
   const resolved = resolve(selected);
   return resolved.status.configured ? resolved : null;
 }
+
+/**
+ * Settings for a specific provider (used by agents that pin one). An agent
+ * pinning a provider still requires the workspace to have opted in to AI
+ * via EVOLUTION_AI_PROVIDER, so no key is ever used implicitly.
+ */
+export function resolveProviderById(id: ProviderId): ResolvedProvider | { missing: string[]; reason: string } {
+  if (!selectedProvider().selected) {
+    return { missing: ["EVOLUTION_AI_PROVIDER"], reason: "AI is switched off: EVOLUTION_AI_PROVIDER is not set." };
+  }
+  const resolved = resolve(id);
+  if (!resolved.status.configured) {
+    return {
+      missing: resolved.status.missing,
+      reason: `${resolved.status.label} is not configured (missing ${resolved.status.missing.join(", ")}).`,
+    };
+  }
+  return resolved;
+}

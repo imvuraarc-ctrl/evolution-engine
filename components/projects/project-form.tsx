@@ -6,7 +6,7 @@ import { useActionFeedback } from "@/components/feedback/use-action-feedback";
 import { SelectField, TextAreaField, TextField, toOptions } from "@/components/forms/fields";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { buttonStyles } from "@/components/ui/button";
-import { idleState, type ActionState } from "@/lib/action-state";
+import { formKey, idleState, type ActionState } from "@/lib/action-state";
 import {
   PROJECT_LIMITS,
   PROJECT_STATUSES,
@@ -39,7 +39,7 @@ export function ProjectForm({ action, initial, submitLabel, pendingLabel, cancel
   const value = (field: ProjectField) => values?.[field] ?? initial?.[field] ?? "";
 
   return (
-    <form ref={formRef} action={formAction} noValidate className="space-y-5">
+    <form key={formKey(state)} ref={formRef} action={formAction} noValidate className="space-y-5">
       <TextField
         id={`${uid}-name`}
         name="name"

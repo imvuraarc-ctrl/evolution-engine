@@ -1,7 +1,7 @@
 import type { IconName } from "@/components/ui/icon";
 
 export type NavItem = {
-  href: "/" | "/evolution-lab" | "/projects" | "/objectives" | "/activity" | "/settings";
+  href: "/" | "/evolution-lab" | "/agents" | "/projects" | "/objectives" | "/activity" | "/settings";
   label: string;
   description: string;
   icon: IconName;
@@ -23,6 +23,12 @@ export const workspaceNav: readonly NavItem[] = [
     label: "Evolution Lab",
     description: "Ask about your work and propose plans",
     icon: "lab",
+  },
+  {
+    href: "/agents",
+    label: "Agents",
+    description: "Your AI workforce, tasks and coordination",
+    icon: "agents",
   },
   {
     href: "/projects",
@@ -64,19 +70,19 @@ export const roadmapPhases = [
   { id: 0, name: "Foundation", summary: "Workspace shell, navigation and design system" },
   { id: 1, name: "Persistent workspace", summary: "Projects, objectives and an activity log, saved locally" },
   { id: 2, name: "Intelligence foundation", summary: "AI conversations with workspace context and plan proposals" },
-  { id: 3, name: "Accounts & cloud data", summary: "Sign-in, hosted database and multiple workspaces" },
-  { id: 4, name: "Agent runs", summary: "Durable, approvable agent work with versioned results" },
+  { id: 3, name: "Agent workforce", summary: "Configurable agents, task queue, runtime and supervised coordination" },
+  { id: 4, name: "Accounts & cloud data", summary: "Sign-in, hosted database and multiple workspaces" },
   { id: 5, name: "Sandboxed execution", summary: "Build and test in isolated environments" },
   { id: 6, name: "Deploy & maintain", summary: "Ship to your own destinations with rollback" },
   { id: 7, name: "Graduated autonomy", summary: "Policy-governed autonomy that keeps improving" },
 ] as const;
 
-export const CURRENT_PHASE = 2;
+export const CURRENT_PHASE = 3;
 
 /** Phase numbers used in copy, kept in one place. */
 export const PHASE = {
   intelligence: 2,
-  accounts: 3,
-  agentRuns: 4,
+  agents: 3,
+  accounts: 4,
   execution: 5,
 } as const;
