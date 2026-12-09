@@ -1,9 +1,10 @@
+import { PHASE } from "@/lib/navigation";
 import { Brand } from "./brand";
 import { MobileNav } from "./mobile-nav";
 
 /**
  * Workspace header. The account area is a clearly labelled placeholder until
- * authentication arrives (Phase 2); it does not imply anyone is signed in.
+ * authentication arrives; it does not imply anyone is signed in.
  */
 export function TopBar() {
   return (
@@ -23,12 +24,12 @@ export function TopBar() {
         <div className="flex items-center gap-3">
           <div className="hidden text-right sm:block">
             <p className="text-sm font-semibold text-ink">Guest</p>
-            <p className="text-xs text-ink-subtle">Sign-in arrives in Phase 2</p>
+            <p className="text-xs text-ink-subtle">Sign-in arrives in Phase {PHASE.accounts}</p>
           </div>
           <span
             role="img"
-            aria-label="Not signed in. Accounts arrive in Phase 2."
-            title="Not signed in. Accounts arrive in Phase 2."
+            aria-label={`Not signed in. Accounts arrive in Phase ${PHASE.accounts}.`}
+            title={`Not signed in. Accounts arrive in Phase ${PHASE.accounts}.`}
             className="flex size-10 items-center justify-center rounded-full bg-accent-muted font-bold text-accent-strong"
           >
             <span aria-hidden="true">G</span>

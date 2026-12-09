@@ -20,6 +20,9 @@ type ConfirmDialogProps = {
   confirmLabel: string;
   pendingLabel: string;
   onConfirm: () => Promise<ActionState>;
+  /** `danger` for destructive actions (default); `accent` for consequential but constructive ones. */
+  tone?: "danger" | "accent";
+  triggerDisabled?: boolean;
 };
 
 /**
@@ -37,7 +40,10 @@ export function ConfirmDialog({
   confirmLabel,
   pendingLabel,
   onConfirm,
+  tone = "danger",
+  triggerDisabled = false,
 }: ConfirmDialogProps) {
+  const danger = tone === "danger";
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [pending, startTransition] = useTransition();
   const toast = useToast();
@@ -65,6 +71,7 @@ export function ConfirmDialog({
         size={triggerSize}
         aria-label={triggerLabel}
         aria-haspopup="dialog"
+        disabled={triggerDisabled}
         onClick={() => dialogRef.current?.showModal()}
       >
         {trigger}
@@ -80,8 +87,14 @@ export function ConfirmDialog({
         className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-surface p-0 text-ink shadow-raised backdrop:bg-night/40 backdrop:backdrop-blur-[2px]"
       >
         <div className="p-6">
-          <span className="flex size-11 items-center justify-center rounded-2xl bg-danger-soft text-danger">
-            <Icon name="alert" className="size-5" />
+          <span
+            className={
+              danger
+                ? "flex size-11 items-center justify-center rounded-2xl bg-danger-soft text-danger"
+                : "flex size-11 items-center justify-center rounded-2xl bg-accent-soft text-accent"
+            }
+          >
+            <Icon name={danger ? "alert" : "shield"} className="size-5" />
           </span>
           <h2 id={titleId} className="mt-4 text-lg font-semibold tracking-tight">
             {title}
@@ -101,9 +114,9 @@ export function ConfirmDialog({
             <Button
               onClick={confirm}
               disabled={pending}
-              className="bg-danger hover:bg-danger/90 active:bg-danger disabled:hover:bg-danger"
+              className={danger ? "bg-danger hover:bg-danger/90 active:bg-danger disabled:hover:bg-danger" : undefined}
             >
-              {pending ? <Spinner /> : <Icon name="trash" className="size-4" />}
+              {pending ? <Spinner /> : <Icon name={danger ? "trash" : "check"} className="size-4" />}
               {pending ? pendingLabel : confirmLabel}
             </Button>
           </div>

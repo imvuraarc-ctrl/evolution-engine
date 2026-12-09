@@ -1,4 +1,9 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { ProviderBadge, ProviderList } from "@/components/lab/provider-status";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ACTIONS, PERMISSION_TIERS, tierInfo } from "@/lib/domain/permissions";
+import { getAIConfiguration, getPolicySummary } from "@/server/services/intelligence";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { PageHeader } from "@/components/ui/page-header";
@@ -66,6 +71,19 @@ export default function SettingsPage() {
         description="You stay in control. These settings will define who can use your workspace, what agents may do, how much they may spend and which apps they can reach."
       />
 
+      <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <Card aria-labelledby="ai-providers-title">
+          <Suspense fallback={<Skeleton className="h-48 w-full rounded-xl" />}>
+            <AIProvidersCard />
+          </Suspense>
+        </Card>
+        <Card aria-labelledby="permissions-title">
+          <Suspense fallback={<Skeleton className="h-48 w-full rounded-xl" />}>
+            <PermissionPolicyCard />
+          </Suspense>
+        </Card>
+      </div>
+
       <Card aria-labelledby="autonomy-title">
         <CardHeader
           id="autonomy-title"
@@ -126,8 +144,9 @@ export default function SettingsPage() {
               <div>
                 <h2 className="text-base font-semibold tracking-tight">Data & storage</h2>
                 <p className="mt-1 max-w-2xl text-sm text-ink-muted">
-                  Projects, objectives and activity are saved in a local database on the machine
-                  running Evolution Engine. Nothing is sent to an external service. Cloud storage
+                  Projects, objectives, activity and conversations are saved in a local database on
+                  the machine running Evolution Engine. Only Evolution Lab requests leave this machine:
+                  they go to the AI provider you configure, with a snapshot of your workspace as context. Cloud storage
                   and sign-in arrive in Phase {PHASE.accounts}.
                 </p>
               </div>
@@ -153,6 +172,81 @@ export default function SettingsPage() {
           </div>
         </Card>
       </div>
+    </>
+  );
+}
+
+async function AIProvidersCard() {
+  const configuration = await getAIConfiguration();
+  return (
+    <>
+      <CardHeader
+        id="ai-providers-title"
+        title="AI providers"
+        description="Set on the server with environment variables. Keys are never shown or sent to the browser."
+        action={<ProviderBadge active={configuration.active} />}
+      />
+      {configuration.issue ? <p className="mb-4 text-sm text-warning">{configuration.issue}</p> : null}
+      <ProviderList configuration={configuration} />
+      <p className="mt-4 text-xs text-ink-subtle">
+        Choose one with <code className="font-mono">EVOLUTION_AI_PROVIDER</code> in <code className="font-mono">.env.local</code>{" "}
+        (see <code className="font-mono">.env.example</code>), then restart the server.
+      </p>
+    </>
+  );
+}
+
+async function PermissionPolicyCard() {
+  const { limits, usage } = await getPolicySummary();
+  const actions = Object.values(ACTIONS);
+  return (
+    <>
+      <CardHeader
+        id="permissions-title"
+        title="Permission policy"
+        description="Enforced on the server for every AI request. AI output can never trigger an action on its own."
+        action={<StatusBadge status="available" label="Enforced" />}
+      />
+      <div className="space-y-4">
+        {PERMISSION_TIERS.map((tier) => (
+          <div key={tier}>
+            <h3 className="text-sm font-semibold">{tierInfo[tier].label}</h3>
+            <p className="text-xs text-ink-subtle">{tierInfo[tier].description}</p>
+            <ul className="mt-2 space-y-1">
+              {actions
+                .filter((action) => action.tier === tier)
+                .map((action) => (
+                  <li key={action.label} className="flex items-start justify-between gap-3 text-sm text-ink-muted">
+                    <span>{action.label}</span>
+                    {action.enabled ? null : <span className="shrink-0 text-xs text-ink-subtle">Disabled</span>}
+                  </li>
+                ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <dl className="mt-5 grid grid-cols-2 gap-3 rounded-xl bg-surface-tint p-4 text-xs ring-1 ring-inset ring-line">
+        <div>
+          <dt className="text-ink-subtle">Requests per minute</dt>
+          <dd className="mt-0.5 font-semibold text-ink tabular-nums">{limits.requestsPerMinute}</dd>
+        </div>
+        <div>
+          <dt className="text-ink-subtle">Tokens used today</dt>
+          <dd className="mt-0.5 font-semibold text-ink tabular-nums">
+            {usage.tokens.toLocaleString("en")} / {limits.dailyTokenLimit.toLocaleString("en")}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-ink-subtle">Max message length</dt>
+          <dd className="mt-0.5 font-semibold text-ink tabular-nums">{limits.maxMessageLength.toLocaleString("en")} chars</dd>
+        </div>
+        <div>
+          <dt className="text-ink-subtle">Max reply / plan size</dt>
+          <dd className="mt-0.5 font-semibold text-ink tabular-nums">
+            {limits.maxReplyTokens.toLocaleString("en")} / {limits.maxPlanTokens.toLocaleString("en")} tokens
+          </dd>
+        </div>
+      </dl>
     </>
   );
 }

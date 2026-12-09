@@ -8,7 +8,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ObjectiveStatusTag, PriorityTag, Tag } from "@/components/ui/tag";
 import { formatCalendarDate } from "@/lib/format";
-import { CURRENT_PHASE, PHASE, roadmapPhases } from "@/lib/navigation";
+import { CURRENT_PHASE, roadmapPhases } from "@/lib/navigation";
+import { getAIConfiguration } from "@/server/services/intelligence";
 import { getWorkspaceOverview } from "@/server/services/workspace";
 import { getWorkspaceContext } from "@/server/workspace-context";
 
@@ -59,9 +60,9 @@ export default function OverviewPage() {
           <span className="text-accent"> real-world execution.</span>
         </h1>
         <p className="mt-5 max-w-xl leading-relaxed text-ink-muted text-pretty">
-          Evolution Engine is your intelligent workspace. Organize projects and objectives today; in
-          later phases, connected apps and AI agent teams will help plan, execute and evaluate the
-          work — within limits you control.
+          Evolution Engine is your intelligent workspace. Organize projects and objectives, then ask the
+          Evolution Lab about them or have it propose plans you approve. In later phases, connected
+          apps and AI agent teams will help execute and evaluate the work — within limits you control.
         </p>
         <div className="mt-7 flex flex-wrap gap-3">
           <Link href="/projects/new" className={buttonStyles("primary")}>
@@ -94,10 +95,9 @@ export default function OverviewPage() {
             Your objectives are the starting point. Execution you can trust is the destination.
           </p>
           <div className="mt-8 rounded-xl border border-white/10 bg-white/10 p-4">
-            <p className="text-sm text-white/80">
-              The assistant is not connected yet. Nothing here calls an AI model. Conversational
-              creation arrives in Phase {PHASE.conversation}.
-            </p>
+            <Suspense fallback={<p className="text-sm text-white/60">Checking AI provider…</p>}>
+              <AIStatus />
+            </Suspense>
             <div
               className="mt-4 h-1 overflow-hidden rounded-full bg-white/20"
               role="progressbar"
@@ -303,6 +303,32 @@ function StatsSkeleton() {
         ))}
       </div>
       <Skeleton className="mt-6 h-48 w-full rounded-2xl" />
+    </div>
+  );
+}
+
+async function AIStatus() {
+  const { active } = await getAIConfiguration();
+  return active ? (
+    <div className="flex flex-col gap-3">
+      <p className="text-sm text-white/80">
+        Connected to {active.label} (<span className="font-mono text-xs">{active.model}</span>). Ask about
+        your workspace or propose a plan.
+      </p>
+      <Link href="/evolution-lab" className={buttonStyles("primary", "sm", "w-fit")}>
+        <Icon name="lab" className="size-4" />
+        Open Evolution Lab
+      </Link>
+    </div>
+  ) : (
+    <div className="flex flex-col gap-3">
+      <p className="text-sm text-white/80">
+        No AI provider is configured yet, so nothing here calls a model. Add an API key on the server
+        to start using the Evolution Lab.
+      </p>
+      <Link href="/evolution-lab" className="w-fit text-sm font-medium text-accent-glow hover:underline">
+        See setup steps →
+      </Link>
     </div>
   );
 }

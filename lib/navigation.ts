@@ -21,7 +21,7 @@ export const workspaceNav: readonly NavItem[] = [
   {
     href: "/evolution-lab",
     label: "Evolution Lab",
-    description: "Describe objectives in conversation",
+    description: "Ask about your work and propose plans",
     icon: "lab",
   },
   {
@@ -63,20 +63,20 @@ export function isActivePath(pathname: string, href: string): boolean {
 export const roadmapPhases = [
   { id: 0, name: "Foundation", summary: "Workspace shell, navigation and design system" },
   { id: 1, name: "Persistent workspace", summary: "Projects, objectives and an activity log, saved locally" },
-  { id: 2, name: "Accounts & cloud data", summary: "Sign-in, hosted database and multiple workspaces" },
-  { id: 3, name: "Conversational creation", summary: "Describe objectives and receive structured plans" },
+  { id: 2, name: "Intelligence foundation", summary: "AI conversations with workspace context and plan proposals" },
+  { id: 3, name: "Accounts & cloud data", summary: "Sign-in, hosted database and multiple workspaces" },
   { id: 4, name: "Agent runs", summary: "Durable, approvable agent work with versioned results" },
   { id: 5, name: "Sandboxed execution", summary: "Build and test in isolated environments" },
   { id: 6, name: "Deploy & maintain", summary: "Ship to your own destinations with rollback" },
   { id: 7, name: "Graduated autonomy", summary: "Policy-governed autonomy that keeps improving" },
 ] as const;
 
-export const CURRENT_PHASE = 1;
+export const CURRENT_PHASE = 2;
 
 /** Phase numbers used in copy, kept in one place. */
 export const PHASE = {
-  accounts: 2,
-  conversation: 3,
+  intelligence: 2,
+  accounts: 3,
   agentRuns: 4,
   execution: 5,
 } as const;

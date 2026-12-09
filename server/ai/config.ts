@@ -1,0 +1,151 @@
+import "server-only";
+import type { AIConfiguration, ProviderStatus } from "@/lib/domain/ai";
+import { PROVIDER_IDS, type ProviderId } from "./types";
+
+/**
+ * Reads AI settings from server-side environment variables only. Nothing
+ * here is exposed to the browser except through `describeConfiguration`,
+ * which reports which variables are set — never their values.
+ *
+ * A provider is used only when EVOLUTION_AI_PROVIDER explicitly selects it,
+ * so an API key that happens to be set globally never triggers spending.
+ */
+
+export const DEFAULT_ANTHROPIC_MODEL = "claude-opus-5-5";
+
+type ResolvedProvider = {
+  status: ProviderStatus;
+  apiKey: string | null;
+  baseUrl: string | null;
+};
+
+function env(name: string): string | null {
+  const value = process.env[name]?.trim();
+  return value ? value : null;
+}
+
+function isHttpUrl(value: string | null): boolean {
+  if (!value) return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function resolve(id: ProviderId): ResolvedProvider {
+  switch (id) {
+    case "anthropic": {
+      const apiKey = env("ANTHROPIC_API_KEY");
+      const model = env("ANTHROPIC_MODEL") ?? DEFAULT_ANTHROPIC_MODEL;
+      return {
+        apiKey,
+        baseUrl: null,
+        status: {
+          id,
+          label: "Anthropic",
+          configured: Boolean(apiKey),
+          model,
+          missing: apiKey ? [] : ["ANTHROPIC_API_KEY"],
+          hint: `Claude models. ANTHROPIC_MODEL is optional (default ${DEFAULT_ANTHROPIC_MODEL}).`,
+        },
+      };
+    }
+    case "openai": {
+      const apiKey = env("OPENAI_API_KEY");
+      const model = env("OPENAI_MODEL");
+      const missing = [!apiKey && "OPENAI_API_KEY", !model && "OPENAI_MODEL"].filter(
+        (v): v is string => Boolean(v),
+      );
+      return {
+        apiKey,
+        baseUrl: "https://api.openai.com/v1",
+        status: {
+          id,
+          label: "OpenAI",
+          configured: missing.length === 0,
+          model,
+          missing,
+          hint: "OpenAI models. Set OPENAI_MODEL to the model ID you want to use.",
+        },
+      };
+    }
+    case "gemini": {
+      const apiKey = env("GEMINI_API_KEY");
+      const model = env("GEMINI_MODEL");
+      const missing = [!apiKey && "GEMINI_API_KEY", !model && "GEMINI_MODEL"].filter(
+        (v): v is string => Boolean(v),
+      );
+      return {
+        apiKey,
+        baseUrl: null,
+        status: {
+          id,
+          label: "Google Gemini",
+          configured: missing.length === 0,
+          model,
+          missing,
+          hint: "Gemini models. Set GEMINI_MODEL to the model ID you want to use.",
+        },
+      };
+    }
+    case "local": {
+      const baseUrl = env("LOCAL_AI_BASE_URL");
+      const model = env("LOCAL_AI_MODEL");
+      const missing = [
+        !isHttpUrl(baseUrl) && "LOCAL_AI_BASE_URL",
+        !model && "LOCAL_AI_MODEL",
+      ].filter((v): v is string => Boolean(v));
+      return {
+        apiKey: env("LOCAL_AI_API_KEY"),
+        baseUrl,
+        status: {
+          id,
+          label: "Local model",
+          configured: missing.length === 0,
+          model,
+          missing,
+          hint: "Any OpenAI-compatible server (Ollama, LM Studio, llama.cpp), e.g. http://localhost:11434/v1.",
+        },
+      };
+    }
+  }
+}
+
+function selectedProvider(): { selected: ProviderId | null; issue: string | null } {
+  const raw = env("EVOLUTION_AI_PROVIDER")?.toLowerCase() ?? null;
+  if (!raw) return { selected: null, issue: "EVOLUTION_AI_PROVIDER is not set." };
+  if (!(PROVIDER_IDS as readonly string[]).includes(raw)) {
+    return {
+      selected: null,
+      issue: `EVOLUTION_AI_PROVIDER must be one of: ${PROVIDER_IDS.join(", ")}.`,
+    };
+  }
+  return { selected: raw as ProviderId, issue: null };
+}
+
+/** Secret-free summary for the UI. */
+export function describeConfiguration(): AIConfiguration {
+  const providers = PROVIDER_IDS.map((id) => resolve(id).status);
+  const { selected, issue } = selectedProvider();
+  const chosen = selected ? providers.find((p) => p.id === selected)! : null;
+
+  if (chosen && !chosen.configured) {
+    return {
+      selected,
+      issue: `${chosen.label} is selected but missing: ${chosen.missing.join(", ")}.`,
+      active: null,
+      providers,
+    };
+  }
+  return { selected, issue, active: chosen, providers };
+}
+
+/** Full settings (including the key) for the selected provider — server use only. */
+export function resolveActiveProvider(): ResolvedProvider | null {
+  const { selected } = selectedProvider();
+  if (!selected) return null;
+  const resolved = resolve(selected);
+  return resolved.status.configured ? resolved : null;
+}

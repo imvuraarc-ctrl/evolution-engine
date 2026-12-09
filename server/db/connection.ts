@@ -2,7 +2,7 @@ import "server-only";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { migrate } from "./migrations";
+import { LATEST_SCHEMA_VERSION, migrate } from "./migrations";
 
 /**
  * Local SQLite storage via Node's built-in `node:sqlite` (no npm package,
@@ -30,11 +30,19 @@ function open(): DatabaseSync {
 }
 
 // Reuse one connection per server process (and across dev hot reloads).
-const globalForDb = globalThis as typeof globalThis & { __evolutionEngineDb?: DatabaseSync };
+const globalForDb = globalThis as typeof globalThis & {
+  __evolutionEngineDb?: DatabaseSync;
+  __evolutionEngineSchema?: number;
+};
 
 export function getDb(): DatabaseSync {
   if (!globalForDb.__evolutionEngineDb?.isOpen) {
     globalForDb.__evolutionEngineDb = open();
+    globalForDb.__evolutionEngineSchema = LATEST_SCHEMA_VERSION;
+  } else if (globalForDb.__evolutionEngineSchema !== LATEST_SCHEMA_VERSION) {
+    // A hot reload brought new migrations into an already-open connection.
+    migrate(globalForDb.__evolutionEngineDb);
+    globalForDb.__evolutionEngineSchema = LATEST_SCHEMA_VERSION;
   }
   return globalForDb.__evolutionEngineDb;
 }
