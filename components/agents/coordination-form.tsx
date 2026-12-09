@@ -7,7 +7,12 @@ import { SelectField, TextAreaField, TextField } from "@/components/forms/fields
 import { SubmitButton } from "@/components/forms/submit-button";
 import { buttonStyles } from "@/components/ui/button";
 import { formKey, idleState, type ActionState } from "@/lib/action-state";
-import { COORDINATION_LIMITS, type CoordinationField } from "@/lib/domain/coordination";
+import {
+  COORDINATION_LIMITS,
+  parseTaskLimit,
+  TASK_LIMIT_OPTIONS,
+  type CoordinationField,
+} from "@/lib/domain/coordination";
 import type { ObjectiveOption, ProjectOption } from "./task-form";
 
 type CoordinationFormProps = {
@@ -52,6 +57,21 @@ export function CoordinationForm({ action, coordinators, projects, objectives }:
         defaultValue={values?.goal ?? ""}
         error={errors.goal}
       />
+      <div className="sm:max-w-sm">
+        <SelectField
+          id={`${uid}-max-tasks`}
+          name="maxTasks"
+          label="Maximum tasks"
+          hint={`The coordinator may propose at most this many tasks. A larger plan is rejected, not cut down, and nothing is created. Small local models work best with ${COORDINATION_LIMITS.defaultTaskLimit} or fewer.`}
+          options={TASK_LIMIT_OPTIONS.map((n) => ({
+            value: String(n),
+            label: `${n} task${n === 1 ? "" : "s"}${n === COORDINATION_LIMITS.defaultTaskLimit ? " (recommended)" : ""}`,
+          }))}
+          // A rejected value that is not an option falls back to the recommended limit, not to the first option.
+          defaultValue={String(parseTaskLimit(values?.maxTasks ?? "") ?? COORDINATION_LIMITS.defaultTaskLimit)}
+          error={errors.maxTasks}
+        />
+      </div>
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
         <SelectField
           id={`${uid}-coordinator`}

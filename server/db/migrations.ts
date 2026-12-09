@@ -240,16 +240,26 @@ const migrations: { version: number; name: string; sql: string }[] = [
       CREATE INDEX agent_events_workspace_created_idx ON agent_events (workspace_id, created_at DESC);
     `,
   },
+  {
+    version: 4,
+    name: "per-coordination task limit",
+    // Additive only: existing coordinations get 8, the limit that applied before this column existed.
+    sql: `
+      ALTER TABLE coordinations ADD COLUMN max_tasks INTEGER NOT NULL DEFAULT 8
+        CHECK (typeof(max_tasks) = 'integer' AND max_tasks BETWEEN 1 AND 8);
+    `,
+  },
 ];
 
 export const LATEST_SCHEMA_VERSION = migrations[migrations.length - 1].version;
 
-export function migrate(db: DatabaseSync): void {
+/** Applies pending migrations. `upTo` exists for tests that need an older schema; the app always migrates fully. */
+export function migrate(db: DatabaseSync, upTo: number = LATEST_SCHEMA_VERSION): void {
   const row = db.prepare("PRAGMA user_version").get();
   const current = Number(row?.user_version ?? 0);
 
   for (const migration of migrations) {
-    if (migration.version <= current) continue;
+    if (migration.version <= current || migration.version > upTo) continue;
     db.exec("BEGIN IMMEDIATE");
     try {
       db.exec(migration.sql);

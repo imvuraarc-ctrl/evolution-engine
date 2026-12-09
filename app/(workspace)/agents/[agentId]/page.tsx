@@ -127,7 +127,7 @@ async function AgentDetail({ params }: { params: Promise<{ agentId: string }> })
               <dt className="text-xs text-ink-subtle">Permissions</dt>
               <dd className="text-ink-muted">
                 Text output only. May record results on its own tasks
-                {agent.role === "coordinator" ? " and propose up to 8 tasks for your approval" : ""}. Cannot start runs,
+                {agent.role === "coordinator" ? " and propose tasks, up to each coordination's limit, for your approval" : ""}. Cannot start runs,
                 create agents or act outside the app.
               </dd>
             </div>

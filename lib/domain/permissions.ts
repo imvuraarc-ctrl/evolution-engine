@@ -107,7 +107,7 @@ export const ACTIONS = {
   "tasks.propose": {
     tier: "policy",
     label: "Coordinator proposes tasks",
-    description: "A coordinator may create up to 8 proposed tasks for a goal. They stay inactive until you approve.",
+    description: "A coordinator may create proposed tasks for a goal, up to that coordination's task limit (at most 8). They stay inactive until you approve.",
     agentAllowed: true,
     enabled: true,
     usesAI: false,

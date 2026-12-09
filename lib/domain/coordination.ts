@@ -27,9 +27,36 @@ export const coordinationStatusLabels: Record<CoordinationStatus, string> = {
 export const COORDINATION_LIMITS = {
   goal: 2000,
   title: 120,
+  /** Hard ceiling for any coordination's task limit. */
   maxTasks: 8,
+  /** Smallest task limit a person can choose. */
+  minTasks: 1,
+  /** Pre-selected limit for new coordinations: small local models do best with short plans. */
+  defaultTaskLimit: 3,
   maxDependencies: 4,
 } as const;
+
+/** The task limits a person can choose: 1 to 8. */
+export const TASK_LIMIT_OPTIONS = Array.from(
+  { length: COORDINATION_LIMITS.maxTasks - COORDINATION_LIMITS.minTasks + 1 },
+  (_, i) => COORDINATION_LIMITS.minTasks + i,
+);
+
+export function isValidTaskLimit(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isInteger(value) &&
+    value >= COORDINATION_LIMITS.minTasks &&
+    value <= COORDINATION_LIMITS.maxTasks
+  );
+}
+
+/** Reads a task limit typed or chosen in a form ("3"); anything that is not a whole number from 1 to 8 is null. */
+export function parseTaskLimit(raw: string): number | null {
+  if (!/^\d{1,2}$/.test(raw)) return null;
+  const value = Number(raw);
+  return isValidTaskLimit(value) ? value : null;
+}
 
 export type Coordination = {
   id: string;
@@ -43,6 +70,8 @@ export type Coordination = {
   objectiveId: string | null;
   objectiveTitle: string | null;
   status: CoordinationStatus;
+  /** Most tasks the coordinator may propose (1–8), chosen when the coordination is created. */
+  maxTasks: number;
   summary: string | null;
   report: string | null;
   lastError: string | null;
@@ -62,9 +91,10 @@ export type CoordinationInput = {
   coordinatorAgentId: string;
   projectId: string | null;
   objectiveId: string | null;
+  maxTasks: number;
 };
 
-export const COORDINATION_FIELDS = ["title", "goal", "coordinatorAgentId", "projectId", "objectiveId"] as const;
+export const COORDINATION_FIELDS = ["title", "goal", "coordinatorAgentId", "projectId", "objectiveId", "maxTasks"] as const;
 export type CoordinationField = (typeof COORDINATION_FIELDS)[number];
 
 export function validateCoordinationInput(
@@ -73,6 +103,7 @@ export function validateCoordinationInput(
   const title = readString(source, "title");
   const goal = readString(source, "goal");
   const coordinatorAgentId = readString(source, "coordinatorAgentId");
+  const maxTasks = parseTaskLimit(readString(source, "maxTasks"));
   const fieldErrors: FieldErrors<CoordinationField> = {};
 
   if (!title) fieldErrors.title = "Give the coordination a title.";
@@ -82,8 +113,10 @@ export function validateCoordinationInput(
   else if (goal.length > COORDINATION_LIMITS.goal)
     fieldErrors.goal = `Keep the goal under ${COORDINATION_LIMITS.goal.toLocaleString("en")} characters.`;
   if (!coordinatorAgentId) fieldErrors.coordinatorAgentId = "Choose a coordinator agent.";
+  if (maxTasks === null)
+    fieldErrors.maxTasks = `Choose a task limit from ${COORDINATION_LIMITS.minTasks} to ${COORDINATION_LIMITS.maxTasks}.`;
 
-  if (Object.keys(fieldErrors).length > 0) return { ok: false, fieldErrors };
+  if (Object.keys(fieldErrors).length > 0 || maxTasks === null) return { ok: false, fieldErrors };
   return {
     ok: true,
     data: {
@@ -92,6 +125,7 @@ export function validateCoordinationInput(
       coordinatorAgentId,
       projectId: readString(source, "projectId") || null,
       objectiveId: readString(source, "objectiveId") || null,
+      maxTasks,
     },
   };
 }
@@ -142,24 +176,38 @@ function extractJson(raw: string): unknown {
 /**
  * Validates a coordinator's proposal. Dependencies may only point to
  * earlier tasks, which makes cycles impossible; anything else is dropped.
+ *
+ * A proposal with more tasks than the coordination's limit is rejected
+ * whole rather than cut down: dropping the tail could silently remove the
+ * step that ties the plan together. Every task the model returned counts,
+ * including ones later discarded as incomplete.
  */
 export function parseCoordinationProposal(
   raw: string,
+  maxTasks: number = COORDINATION_LIMITS.maxTasks,
 ): { ok: true; proposal: CoordinationProposal; notes: string[] } | { ok: false; reason: string } {
+  // Never looser than the hard ceiling, whatever the caller passes.
+  const limit = Math.min(
+    COORDINATION_LIMITS.maxTasks,
+    Math.max(COORDINATION_LIMITS.minTasks, Math.floor(Number.isFinite(maxTasks) ? maxTasks : COORDINATION_LIMITS.maxTasks)),
+  );
   const data = extractJson(raw);
   if (!data || typeof data !== "object" || Array.isArray(data)) {
     return { ok: false, reason: "The coordinator's response was not a JSON object." };
   }
   const record = data as Record<string, unknown>;
   const rawTasks = Array.isArray(record.tasks) ? record.tasks : [];
-  const notes: string[] = [];
-  if (rawTasks.length > COORDINATION_LIMITS.maxTasks) {
-    notes.push(`The coordinator proposed ${rawTasks.length} tasks; only the first ${COORDINATION_LIMITS.maxTasks} were kept.`);
+  if (rawTasks.length > limit) {
+    return {
+      ok: false,
+      reason: `The coordinator proposed ${rawTasks.length} tasks; this coordination allows at most ${limit}. Nothing was created. Propose again, or start a new coordination with a higher limit.`,
+    };
   }
+  const notes: string[] = [];
 
   const tasks: ProposedTask[] = [];
   const seen = new Set<string>();
-  rawTasks.slice(0, COORDINATION_LIMITS.maxTasks).forEach((item, index) => {
+  rawTasks.forEach((item, index) => {
     if (!item || typeof item !== "object") return;
     const t = item as Record<string, unknown>;
     const title = clip(t.title, TASK_LIMITS.title);

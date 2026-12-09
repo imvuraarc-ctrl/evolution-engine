@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 };
 
 const steps = [
-  { title: "Propose", text: "A coordinator agent breaks the goal into at most 8 tasks with dependencies." },
+  { title: "Propose", text: "A coordinator agent breaks the goal into tasks with dependencies, up to the limit you choose (1–8)." },
   { title: "Approve", text: "You review assignments and approve. Nothing runs before that." },
   { title: "Run", text: "You run ready tasks in batches of up to 3; results flow to dependent tasks." },
   { title: "Report", text: "The coordinator consolidates results and lists incomplete work." },

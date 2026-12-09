@@ -33,6 +33,7 @@ function toCoordination(row: SQLRow): CoordinationSummary {
     objectiveId: nullable(row.objective_id),
     objectiveTitle: nullable(row.objective_title),
     status: String(row.status) as CoordinationStatus,
+    maxTasks: Number(row.max_tasks ?? 8),
     summary: nullable(row.summary),
     report: nullable(row.report),
     lastError: nullable(row.last_error),
@@ -69,9 +70,21 @@ export function insertCoordination(
   const id = crypto.randomUUID();
   db.prepare(
     `INSERT INTO coordinations
-       (id, workspace_id, title, goal, coordinator_agent_id, project_id, objective_id, status, created_by, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, 'draft', ?, ?, ?)`,
-  ).run(id, workspaceId, input.title, input.goal, input.coordinatorAgentId, input.projectId, input.objectiveId, createdBy, now, now);
+       (id, workspace_id, title, goal, coordinator_agent_id, project_id, objective_id, status, max_tasks, created_by, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 'draft', ?, ?, ?, ?)`,
+  ).run(
+    id,
+    workspaceId,
+    input.title,
+    input.goal,
+    input.coordinatorAgentId,
+    input.projectId,
+    input.objectiveId,
+    input.maxTasks,
+    createdBy,
+    now,
+    now,
+  );
   return id;
 }
 

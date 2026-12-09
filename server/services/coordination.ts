@@ -3,7 +3,7 @@ import { io } from "next/cache";
 import { ROLE_DEFINITIONS, SPECIALIST_ROLES } from "@/lib/domain/agents";
 import { TASK_LIMITS, type AgentTask } from "@/lib/domain/agent-tasks";
 import {
-  COORDINATION_LIMITS,
+  isValidTaskLimit,
   parseCoordinationProposal,
   PROPOSAL_JSON_SHAPE,
   type CoordinationField,
@@ -25,7 +25,9 @@ import { nowIso, type ServiceResult } from "./result";
 /**
  * Multi-agent coordination, deliberately controlled:
  * - the coordinator agent makes exactly one AI request per step;
- * - its proposal is capped (8 tasks, dependencies only on earlier tasks);
+ * - its proposal is capped by the coordination's own task limit (1–8, chosen
+ *   by a person at creation); a larger proposal is rejected, never cut down;
+ * - dependencies may only point to earlier tasks;
  * - proposed tasks cannot run until a person approves (protected action);
  * - tasks run in bounded batches that a person starts;
  * - no agent can trigger another run, spawn agents or loop.
@@ -92,6 +94,7 @@ export function createCoordination(
   if (!coordinator || coordinator.role !== "coordinator" || coordinator.status !== "active") {
     fieldErrors.coordinatorAgentId = "Choose an active coordinator agent.";
   }
+  if (!isValidTaskLimit(input.maxTasks)) fieldErrors.maxTasks = "Choose a task limit from 1 to 8.";
   let projectId = input.projectId;
   if (projectId && !findProject(db, ctx.workspaceId, projectId)) fieldErrors.projectId = "That project no longer exists.";
   if (input.objectiveId) {
@@ -133,6 +136,7 @@ export async function proposeTasks(ctx: WorkspaceContext, id: string): Promise<{
   const team = agentsRepo
     .listAgents(db, ctx.workspaceId)
     .filter((a) => a.status === "active" && a.role !== "coordinator" && a.role !== "custom");
+  const taskLimitText = `${coordination.maxTasks} task${coordination.maxTasks === 1 ? "" : "s"}`;
   const teamText = team.length
     ? team.map((a) => `- ${a.name} (${a.role}): ${a.description || ROLE_DEFINITIONS[a.role].summary}`).join("\n")
     : "(no active specialist agents yet — tasks will wait for one to be assigned)";
@@ -149,15 +153,15 @@ export async function proposeTasks(ctx: WorkspaceContext, id: string): Promise<{
       coordination.projectName ? `Project: ${coordination.projectName}` : "",
       coordination.objectiveTitle ? `Objective: ${coordination.objectiveTitle}` : "",
       `\nAvailable specialist agents:\n${teamText}`,
-      `\nBreak the goal into at most ${COORDINATION_LIMITS.maxTasks} tasks. Each task goes to one specialist role (${SPECIALIST_ROLES.join(", ")}) and must be achievable as a written deliverable.`,
+      `\nBreak the goal into at most ${taskLimitText}. Proposals with more tasks are rejected. Each task goes to one specialist role (${SPECIALIST_ROLES.join(", ")}) and must be achievable as a written deliverable.`,
     ]
       .filter(Boolean)
       .join("\n"),
-    outputInstructions: `Respond with ONLY a JSON object, no prose and no code fences, in exactly this shape:\n${PROPOSAL_JSON_SHAPE}\nDependencies may only reference earlier tasks' refs.`,
+    outputInstructions: `Respond with ONLY a JSON object, no prose and no code fences, in exactly this shape:\n${PROPOSAL_JSON_SHAPE}\nThe "tasks" array must contain at most ${taskLimitText}. Dependencies may only reference earlier tasks' refs.`,
     // JSON mode (local provider only) guarantees syntax at most; parseCoordinationProposal still validates every field.
     responseFormat: "json",
     validate: (text) => {
-      const parsed = parseCoordinationProposal(text);
+      const parsed = parseCoordinationProposal(text, coordination.maxTasks);
       return parsed.ok ? { ok: true, value: { proposal: parsed.proposal, notes: parsed.notes } } : { ok: false, reason: parsed.reason };
     },
   });
@@ -176,9 +180,13 @@ export async function proposeTasks(ctx: WorkspaceContext, id: string): Promise<{
   return transaction((tx) => {
     const current = repo.findCoordination(tx, ctx.workspaceId, id);
     if (!current || current.status !== "draft") return { ok: false, message: "This coordination changed in the meantime." };
+    // Second, independent check of the limit just before anything is written.
+    if (proposal.tasks.length > current.maxTasks) {
+      return { ok: false, message: `The proposal exceeds this coordination's limit of ${current.maxTasks} tasks. Nothing was created.` };
+    }
     const now = nowIso();
     const idsByRef = new Map<string, string>();
-    for (const item of proposal.tasks.slice(0, COORDINATION_LIMITS.maxTasks)) {
+    for (const item of proposal.tasks) {
       const staffed = agentsRepo.findActiveAgentForRole(tx, ctx.workspaceId, item.role);
       const taskId = tasksRepo.insertTask(
         tx,

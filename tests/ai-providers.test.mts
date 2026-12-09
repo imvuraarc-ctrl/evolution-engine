@@ -239,14 +239,17 @@ describe("coordinator proposals are still validated", () => {
     assert.deepEqual(parsed.proposal.tasks[1].dependsOn, ["t1"]);
   });
 
-  it("enforces the task cap, drops forward dependencies and refuses non-specialist roles", () => {
-    const tasks = Array.from({ length: 12 }, (_, i) => task(`t${i + 1}`));
+  it("rejects plans over the task cap, drops forward dependencies and refuses non-specialist roles", () => {
+    const over = Array.from({ length: 12 }, (_, i) => task(`t${i + 1}`));
+    assert.equal(parseCoordinationProposal(JSON.stringify({ tasks: over })).ok, false);
+
+    const tasks = Array.from({ length: COORDINATION_LIMITS.maxTasks }, (_, i) => task(`t${i + 1}`));
     tasks[0] = task("t1", { depends_on: ["t2"], role: "coordinator" });
     const parsed = parseCoordinationProposal(JSON.stringify({ tasks }));
     assert.ok(parsed.ok);
     assert.equal(parsed.proposal.tasks.length, COORDINATION_LIMITS.maxTasks);
     assert.deepEqual(parsed.proposal.tasks[0].dependsOn, []);
     assert.equal(parsed.proposal.tasks[0].role, "planner");
-    assert.ok(parsed.notes.length >= 3);
+    assert.ok(parsed.notes.length >= 2);
   });
 });

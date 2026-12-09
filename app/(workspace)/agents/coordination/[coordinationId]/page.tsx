@@ -81,6 +81,7 @@ async function CoordinationDetail({ params }: { params: Promise<{ coordinationId
             )}
             {c.projectName ? ` · ${c.projectName}` : ""}
             {c.objectiveTitle ? ` · ${c.objectiveTitle}` : ""}
+            {` · Up to ${c.maxTasks} task${c.maxTasks === 1 ? "" : "s"}`}
           </p>
         </div>
         {open ? (
