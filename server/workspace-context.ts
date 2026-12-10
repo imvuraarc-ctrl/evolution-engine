@@ -15,7 +15,7 @@ export type WorkspaceContext = {
 /** The single workspace created by the first database migration. */
 export const DEFAULT_WORKSPACE_ID = "personal";
 
-/** Stand-in identity until accounts exist (roadmap Phase 3: accounts). */
+/** Stand-in identity until accounts exist (roadmap Phase 4: accounts & cloud data). */
 export const LOCAL_USER_ID = "local-user";
 
 /**
