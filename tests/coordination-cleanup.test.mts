@@ -7,12 +7,12 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, describe, it } from "node:test";
-import type { TaskStatus } from "@/lib/domain/agent-tasks";
+import { coordinationRetryBlock, type TaskStatus } from "@/lib/domain/agent-tasks";
 import { getDb } from "@/server/db/connection";
 import * as tasksRepo from "@/server/repositories/agent-tasks";
 import * as coordinationsRepo from "@/server/repositories/coordinations";
 import { createAgent } from "@/server/services/agents";
-import { queueTask, recoverInterruptedRuns, retryTask, runTask } from "@/server/services/agent-tasks";
+import { getTaskDetail, queueTask, recoverInterruptedRuns, retryTask, runTask } from "@/server/services/agent-tasks";
 import {
   approveCoordination,
   cancelCoordination,
@@ -222,6 +222,28 @@ describe("coordination discard and cancel", () => {
     assert.equal(retried.ok, false, "retry is refused");
     assert.match(!retried.ok ? retried.message : "", /coordination is cancelled/);
     assert.equal(byTitle("Task t1").status, "failed", "unchanged");
+  });
+
+  it("the task page is told not to offer Retry when the coordination is not active, with the server's own reason", async () => {
+    const { ctx, coordinationId, byTitle } = await proposed();
+    assert.ok(approveCoordination(ctx, coordinationId, true).ok);
+    const taskId = byTitle("Task t1").id;
+    getDb().prepare("UPDATE agent_tasks SET status = 'failed', attempts = 1 WHERE id = ?").run(taskId);
+    assert.equal((await getTaskDetail(ctx, taskId))!.retryBlock, null, "active: Retry offered");
+    assert.ok(cancelCoordination(ctx, coordinationId).ok);
+    const blocked = (await getTaskDetail(ctx, taskId))!.retryBlock;
+    assert.equal(blocked, "This task's coordination is cancelled, so the task can no longer run.");
+    const refused = retryTask(ctx, taskId);
+    assert.equal(!refused.ok && refused.message, blocked, "page and server give the same reason");
+  });
+
+  it("coordinationRetryBlock: only an active coordination (or none) allows a retry", () => {
+    assert.equal(coordinationRetryBlock(null), null, "standalone task");
+    assert.equal(coordinationRetryBlock(undefined), null);
+    assert.equal(coordinationRetryBlock("active"), null);
+    for (const status of ["draft", "proposed", "completed", "cancelled"]) {
+      assert.match(coordinationRetryBlock(status) ?? "", new RegExp(`coordination is ${status}`), status);
+    }
   });
 
   it("a failed task in an active coordination can still be retried", async () => {

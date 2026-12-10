@@ -151,6 +151,18 @@ export function canRetry(task: Pick<AgentTask, "status" | "attempts">): boolean 
   return task.status === "failed" && task.attempts < TASK_LIMITS.maxAttempts;
 }
 
+/**
+ * Why a coordination task cannot be retried, or null when its coordination
+ * allows it. A coordination task only runs while its coordination is active,
+ * so re-queueing it otherwise would leave it stuck. Shared by the server
+ * (which refuses) and the task page (which hides Retry).
+ */
+export function coordinationRetryBlock(coordinationStatus: string | null | undefined): string | null {
+  return coordinationStatus && coordinationStatus !== "active"
+    ? `This task's coordination is ${coordinationStatus}, so the task can no longer run.`
+    : null;
+}
+
 /* ---------- handing results to other agents ---------- */
 
 /** Appended to a stored result when the model stopped at its output limit. */

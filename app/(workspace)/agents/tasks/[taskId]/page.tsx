@@ -43,7 +43,7 @@ async function TaskDetail({ params }: { params: Promise<{ taskId: string }> }) {
   const ctx = await getWorkspaceContext();
   const [detail, agents] = await Promise.all([getTaskDetail(ctx, taskId), listAssignableAgents(ctx)]);
   if (!detail) notFound();
-  const { task, dependencies, readiness, runs, events } = detail;
+  const { task, dependencies, readiness, retryBlock, runs, events } = detail;
   const assignable = ["pending", "queued", "failed"].includes(task.status);
   const assignedAgent = agents.find((a) => a.id === task.agentId);
 
@@ -83,13 +83,24 @@ async function TaskDetail({ params }: { params: Promise<{ taskId: string }> }) {
             ) : null}
           </p>
         </div>
-        <TaskControls task={task} ready={readiness.ready} readyReason={readiness.ready ? undefined : readiness.reason} />
+        <TaskControls
+          task={task}
+          ready={readiness.ready}
+          readyReason={readiness.ready ? undefined : readiness.reason}
+          retryBlock={retryBlock}
+        />
       </header>
 
       {!readiness.ready && (task.status === "pending" || task.status === "queued") ? (
         <p role="status" className="mb-6 flex items-start gap-2 rounded-2xl bg-surface-tint p-4 text-sm text-ink-muted ring-1 ring-inset ring-line">
           <Icon name="clock" className="mt-0.5 size-4 shrink-0" />
           Not ready to run: {readiness.reason}
+        </p>
+      ) : null}
+      {task.status === "failed" && retryBlock ? (
+        <p role="status" className="mb-6 flex items-start gap-2 rounded-2xl bg-surface-tint p-4 text-sm text-ink-muted ring-1 ring-inset ring-line">
+          <Icon name="ban" className="mt-0.5 size-4 shrink-0" />
+          Cannot be retried: {retryBlock}
         </p>
       ) : null}
       {assignedAgent && assignedAgent.status !== "active" && (task.status === "pending" || task.status === "queued") ? (

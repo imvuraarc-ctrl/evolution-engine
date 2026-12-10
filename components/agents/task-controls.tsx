@@ -12,7 +12,18 @@ import { ActionButton } from "./action-button";
  * Lifecycle controls for one task. Buttons appear only when the action is
  * valid for the task's status; the server re-checks every one.
  */
-export function TaskControls({ task, ready, readyReason }: { task: AgentTask; ready: boolean; readyReason?: string }) {
+export function TaskControls({
+  task,
+  ready,
+  readyReason,
+  retryBlock,
+}: {
+  task: AgentTask;
+  ready: boolean;
+  readyReason?: string;
+  /** Set when the task's coordination no longer lets it run: Retry is not offered (the server refuses it too). */
+  retryBlock?: string | null;
+}) {
   const startable = task.status === "pending" || task.status === "queued";
   return (
     <div className="flex flex-wrap gap-2">
@@ -34,7 +45,7 @@ export function TaskControls({ task, ready, readyReason }: { task: AgentTask; re
           Add to queue
         </ActionButton>
       ) : null}
-      {canRetry(task) ? (
+      {canRetry(task) && !retryBlock ? (
         <ActionButton
           action={retryTaskAction.bind(null, task.id)}
           pendingLabel="Re-queueing…"

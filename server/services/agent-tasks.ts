@@ -6,6 +6,7 @@ import {
   canCancel,
   canRetry,
   compareQueueOrder,
+  coordinationRetryBlock,
   hasUsableResult,
   INCOMPLETE_RESULT_NOTE,
   TASK_LIMITS,
@@ -93,10 +94,13 @@ export async function getTaskDetail(ctx: WorkspaceContext, id: string) {
   const dependencies = task.dependsOn
     .map((dependencyId) => repo.findTask(db, ctx.workspaceId, dependencyId))
     .filter((t): t is AgentTask => t !== null);
+  const coordination = task.coordinationId ? findCoordination(db, ctx.workspaceId, task.coordinationId) : null;
   return {
     task,
     dependencies,
     readiness: loadReadiness(ctx, task),
+    /** Set when the task's coordination no longer lets it run, so Retry is not offered. */
+    retryBlock: coordinationRetryBlock(coordination?.status),
     runs: repo.listRuns(db, ctx.workspaceId, { taskId: id, limit: 30 }),
     events: agentsRepo.listAgentEvents(db, ctx.workspaceId, { entityId: id, limit: 20 }),
   };
@@ -313,9 +317,8 @@ export function retryTask(ctx: WorkspaceContext, taskId: string): { ok: true } |
   return transaction((db) => {
     // A coordination task can only run while its coordination is active; re-queueing it otherwise would leave it stuck.
     const coordination = task.coordinationId ? findCoordination(db, ctx.workspaceId, task.coordinationId) : null;
-    if (coordination && coordination.status !== "active") {
-      return { ok: false, message: `This task's coordination is ${coordination.status}, so the task can no longer run.` };
-    }
+    const blocked = coordinationRetryBlock(coordination?.status);
+    if (blocked) return { ok: false, message: blocked };
     const now = nowIso();
     if (!repo.transitionTask(db, ctx.workspaceId, taskId, ["failed"], "queued", now)) {
       return { ok: false, message: "This task changed in the meantime. Refresh and try again." };
