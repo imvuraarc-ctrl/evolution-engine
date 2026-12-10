@@ -1,6 +1,7 @@
 import "server-only";
 import { io } from "next/cache";
 import { ROLE_DEFINITIONS, SPECIALIST_ROLES } from "@/lib/domain/agents";
+import { requiredPart } from "@/lib/domain/token-budget";
 import { buildReportInput, TASK_LIMITS, type AgentTask } from "@/lib/domain/agent-tasks";
 import {
   isValidTaskLimit,
@@ -148,15 +149,20 @@ export async function proposeTasks(ctx: WorkspaceContext, id: string): Promise<{
     taskId: null,
     coordinationId: id,
     focusProjectId: coordination.projectId,
+    // Goal, team and task-limit rules are all required: none may be shortened.
     prompt: [
-      `Shared goal: ${coordination.goal}`,
-      coordination.projectName ? `Project: ${coordination.projectName}` : "",
-      coordination.objectiveTitle ? `Objective: ${coordination.objectiveTitle}` : "",
-      `\nAvailable specialist agents:\n${teamText}`,
-      `\nBreak the goal into at most ${taskLimitText}. Proposals with more tasks are rejected. Each task goes to one specialist role (${SPECIALIST_ROLES.join(", ")}) and must be achievable as a written deliverable.`,
-    ]
-      .filter(Boolean)
-      .join("\n"),
+      requiredPart(
+        [
+          `Shared goal: ${coordination.goal}`,
+          coordination.projectName ? `Project: ${coordination.projectName}` : "",
+          coordination.objectiveTitle ? `Objective: ${coordination.objectiveTitle}` : "",
+          `\nAvailable specialist agents:\n${teamText}`,
+          `\nBreak the goal into at most ${taskLimitText}. Proposals with more tasks are rejected. Each task goes to one specialist role (${SPECIALIST_ROLES.join(", ")}) and must be achievable as a written deliverable.`,
+        ]
+          .filter(Boolean)
+          .join("\n"),
+      ),
+    ],
     outputInstructions: `Respond with ONLY a JSON object, no prose and no code fences, in exactly this shape:\n${PROPOSAL_JSON_SHAPE}\nThe "tasks" array must contain at most ${taskLimitText}. Dependencies may only reference earlier tasks' refs.`,
     // JSON mode (local provider only) guarantees syntax at most; parseCoordinationProposal still validates every field.
     responseFormat: "json",
@@ -337,13 +343,18 @@ export async function consolidateReport(ctx: WorkspaceContext, id: string): Prom
     taskId: null,
     coordinationId: id,
     focusProjectId: coordination.projectId,
+    // Goal, task-record notes and report rules are required; completed results may shrink, with a marker.
     prompt: [
-      `Shared goal: ${coordination.goal}`,
-      "",
-      input.text,
-      "\nWhere a result is marked as shortened or possibly incomplete, say so rather than assuming the missing part.",
-      "\nWrite a consolidated report: what was produced, how the pieces fit together, gaps or contradictions between results, what is still missing, and recommended next steps for the person.",
-    ].join("\n"),
+      requiredPart(`Shared goal: ${coordination.goal}\n\n`),
+      ...input.parts,
+      requiredPart(
+        [
+          "",
+          "\nWhere a result is marked as shortened or possibly incomplete, say so rather than assuming the missing part.",
+          "\nWrite a consolidated report: what was produced, how the pieces fit together, gaps or contradictions between results, what is still missing, and recommended next steps for the person.",
+        ].join("\n"),
+      ),
+    ],
   });
   if (!result.ok) {
     repo.updateCoordination(db, ctx.workspaceId, id, { lastError: result.message }, nowIso());

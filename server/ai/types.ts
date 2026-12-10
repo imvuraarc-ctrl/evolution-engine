@@ -37,5 +37,10 @@ export interface AIProvider {
   readonly id: ProviderId;
   readonly label: string;
   readonly model: string;
+  /** The model's context window in tokens (prompt and reply together), from configuration. */
+  readonly contextWindow: number;
   generate(request: GenerateRequest): Promise<GenerateResult>;
 }
+
+/** What a vendor adapter builds; the factory adds the configured context window. */
+export type ProviderAdapter = Omit<AIProvider, "contextWindow">;

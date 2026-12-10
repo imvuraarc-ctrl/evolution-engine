@@ -27,13 +27,56 @@ export function parseLocalTimeout(raw: string | null): { ok: true; timeoutMs: nu
   return value >= LOCAL_TIMEOUT_LIMITS.min && value <= LOCAL_TIMEOUT_LIMITS.max ? { ok: true, timeoutMs: value } : { ok: false };
 }
 
+/** Bounds for *_CONTEXT_TOKENS settings. */
+export const CONTEXT_TOKEN_LIMITS = { min: 1_024, max: 2_000_000 } as const;
+
+/**
+ * Context windows (prompt + reply, in tokens) used when no *_CONTEXT_TOKENS
+ * setting is given. Cloud values are deliberately conservative for current
+ * models; the local default matches Ollama's own default of 4096, so it must
+ * be raised to match OLLAMA_CONTEXT_LENGTH when that is set.
+ */
+export const DEFAULT_CONTEXT_TOKENS: Record<ProviderId, number> = {
+  anthropic: 200_000,
+  openai: 128_000,
+  gemini: 128_000,
+  local: 4_096,
+};
+
+/** Environment variable that overrides each provider's context window. */
+export const CONTEXT_TOKENS_ENV: Record<ProviderId, string> = {
+  anthropic: "ANTHROPIC_CONTEXT_TOKENS",
+  openai: "OPENAI_CONTEXT_TOKENS",
+  gemini: "GEMINI_CONTEXT_TOKENS",
+  local: "LOCAL_AI_CONTEXT_TOKENS",
+};
+
+/**
+ * Parses a *_CONTEXT_TOKENS value. Unset means the provider's default; a value
+ * outside the bounds or not a whole number is invalid rather than silently ignored.
+ */
+export function parseContextTokens(raw: string | null, fallback: number): { ok: true; tokens: number } | { ok: false } {
+  if (raw === null) return { ok: true, tokens: fallback };
+  if (!/^\d+$/.test(raw)) return { ok: false };
+  const value = Number(raw);
+  return value >= CONTEXT_TOKEN_LIMITS.min && value <= CONTEXT_TOKEN_LIMITS.max ? { ok: true, tokens: value } : { ok: false };
+}
+
 type ResolvedProvider = {
   status: ProviderStatus;
   apiKey: string | null;
   baseUrl: string | null;
   /** Request timeout override. Only the local provider sets one; cloud providers use the shared default. */
   timeoutMs: number | null;
+  /** The model's context window in tokens (prompt and reply together). */
+  contextWindow: number;
 };
+
+/** The context window for a provider, and the variable to report when its setting is invalid. */
+function contextFor(id: ProviderId): { tokens: number; invalid: string | null } {
+  const parsed = parseContextTokens(env(CONTEXT_TOKENS_ENV[id]), DEFAULT_CONTEXT_TOKENS[id]);
+  return parsed.ok ? { tokens: parsed.tokens, invalid: null } : { tokens: DEFAULT_CONTEXT_TOKENS[id], invalid: CONTEXT_TOKENS_ENV[id] };
+}
 
 function env(name: string): string | null {
   const value = process.env[name]?.trim();
@@ -55,16 +98,19 @@ function resolve(id: ProviderId): ResolvedProvider {
     case "anthropic": {
       const apiKey = env("ANTHROPIC_API_KEY");
       const model = env("ANTHROPIC_MODEL") ?? DEFAULT_ANTHROPIC_MODEL;
+      const context = contextFor(id);
+      const missing = [!apiKey && "ANTHROPIC_API_KEY", context.invalid].filter((v): v is string => Boolean(v));
       return {
         apiKey,
         baseUrl: null,
         timeoutMs: null,
+        contextWindow: context.tokens,
         status: {
           id,
           label: "Anthropic",
-          configured: Boolean(apiKey),
+          configured: missing.length === 0,
           model,
-          missing: apiKey ? [] : ["ANTHROPIC_API_KEY"],
+          missing,
           hint: `Claude models. ANTHROPIC_MODEL is optional (default ${DEFAULT_ANTHROPIC_MODEL}).`,
         },
       };
@@ -72,13 +118,15 @@ function resolve(id: ProviderId): ResolvedProvider {
     case "openai": {
       const apiKey = env("OPENAI_API_KEY");
       const model = env("OPENAI_MODEL");
-      const missing = [!apiKey && "OPENAI_API_KEY", !model && "OPENAI_MODEL"].filter(
+      const context = contextFor(id);
+      const missing = [!apiKey && "OPENAI_API_KEY", !model && "OPENAI_MODEL", context.invalid].filter(
         (v): v is string => Boolean(v),
       );
       return {
         apiKey,
         baseUrl: "https://api.openai.com/v1",
         timeoutMs: null,
+        contextWindow: context.tokens,
         status: {
           id,
           label: "OpenAI",
@@ -92,13 +140,15 @@ function resolve(id: ProviderId): ResolvedProvider {
     case "gemini": {
       const apiKey = env("GEMINI_API_KEY");
       const model = env("GEMINI_MODEL");
-      const missing = [!apiKey && "GEMINI_API_KEY", !model && "GEMINI_MODEL"].filter(
+      const context = contextFor(id);
+      const missing = [!apiKey && "GEMINI_API_KEY", !model && "GEMINI_MODEL", context.invalid].filter(
         (v): v is string => Boolean(v),
       );
       return {
         apiKey,
         baseUrl: null,
         timeoutMs: null,
+        contextWindow: context.tokens,
         status: {
           id,
           label: "Google Gemini",
@@ -113,22 +163,25 @@ function resolve(id: ProviderId): ResolvedProvider {
       const baseUrl = env("LOCAL_AI_BASE_URL");
       const model = env("LOCAL_AI_MODEL");
       const timeout = parseLocalTimeout(env("LOCAL_AI_TIMEOUT_MS"));
+      const context = contextFor(id);
       const missing = [
         !isHttpUrl(baseUrl) && "LOCAL_AI_BASE_URL",
         !model && "LOCAL_AI_MODEL",
         !timeout.ok && "LOCAL_AI_TIMEOUT_MS",
+        context.invalid,
       ].filter((v): v is string => Boolean(v));
       return {
         apiKey: env("LOCAL_AI_API_KEY"),
         baseUrl,
         timeoutMs: timeout.ok ? timeout.timeoutMs : null,
+        contextWindow: context.tokens,
         status: {
           id,
           label: "Local model",
           configured: missing.length === 0,
           model,
           missing,
-          hint: "Any OpenAI-compatible server (Ollama, LM Studio, llama.cpp), e.g. http://127.0.0.1:11434/v1. Optional LOCAL_AI_TIMEOUT_MS: whole milliseconds from 1000 to 600000 (default 90000).",
+          hint: "Any OpenAI-compatible server (Ollama, LM Studio, llama.cpp), e.g. http://127.0.0.1:11434/v1. Optional LOCAL_AI_TIMEOUT_MS: whole milliseconds from 1000 to 600000 (default 90000). Optional LOCAL_AI_CONTEXT_TOKENS: the model's context window, matching OLLAMA_CONTEXT_LENGTH (default 4096).",
         },
       };
     }

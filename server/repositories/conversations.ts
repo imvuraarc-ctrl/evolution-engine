@@ -8,6 +8,8 @@ import type {
   MessageStatus,
 } from "@/lib/domain/conversations";
 import type { Plan, PlanProposal, PlanStatus } from "@/lib/domain/plans";
+import type { BudgetRecord } from "@/lib/domain/token-budget";
+import { BUDGET_COLUMNS, budgetValues } from "./agent-tasks";
 
 /* ---------- conversations ---------- */
 
@@ -93,15 +95,19 @@ export function listMessages(db: DatabaseSync, workspaceId: string, conversation
     .map(toMessage);
 }
 
-export type NewMessage = Omit<Message, "id" | "createdAt"> & { authorId: string | null };
+export type NewMessage = Omit<Message, "id" | "createdAt"> & {
+  authorId: string | null;
+  /** Context-budget diagnostics; only assistant replies carry them. */
+  budget?: BudgetRecord;
+};
 
 export function insertMessage(db: DatabaseSync, workspaceId: string, message: NewMessage, now: string): string {
   const id = crypto.randomUUID();
   db.prepare(
     `INSERT INTO messages
        (id, workspace_id, conversation_id, role, kind, status, content, author_id,
-        provider, model, input_tokens, output_tokens, error_code, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        provider, model, input_tokens, output_tokens, error_code, created_at, ${BUDGET_COLUMNS})
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   ).run(
     id,
     workspaceId,
@@ -117,6 +123,7 @@ export function insertMessage(db: DatabaseSync, workspaceId: string, message: Ne
     message.outputTokens,
     message.errorCode,
     now,
+    ...budgetValues(message.budget),
   );
   return id;
 }

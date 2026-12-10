@@ -1,7 +1,7 @@
 import "server-only";
 import { AIProviderError } from "../errors";
 import { asArray, asNumber, asRecord, postJson, REQUEST_TIMEOUT_MS } from "../http";
-import type { AIProvider, GenerateRequest, GenerateResult, ProviderId } from "../types";
+import type { GenerateRequest, GenerateResult, ProviderAdapter, ProviderId } from "../types";
 
 type Options = {
   id: Extract<ProviderId, "openai" | "local">;
@@ -25,7 +25,7 @@ type Options = {
  * Chat Completions adapter. Serves OpenAI and any OpenAI-compatible local
  * runtime (Ollama, LM Studio, llama.cpp server, vLLM) via a base URL.
  */
-export function createOpenAICompatibleProvider(options: Options): AIProvider {
+export function createOpenAICompatibleProvider(options: Options): ProviderAdapter {
   const {
     id,
     label,

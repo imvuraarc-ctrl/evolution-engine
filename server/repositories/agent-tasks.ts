@@ -1,6 +1,45 @@
 import "server-only";
 import type { DatabaseSync, SQLRow } from "node:sqlite";
 import type { AgentRun, AgentTask, RunStatus, TaskInput, TaskPriority, TaskStatus } from "@/lib/domain/agent-tasks";
+import type { BudgetRecord } from "@/lib/domain/token-budget";
+
+/* ---------- context-budget diagnostics (shared with messages) ---------- */
+
+export const EMPTY_BUDGET: BudgetRecord = {
+  estimatedInputTokens: null,
+  contextWindow: null,
+  replyTokenLimit: null,
+  promptChars: null,
+  budgetNotes: null,
+  responseTruncated: null,
+};
+
+const optionalNumber = (value: SQLRow[string]) => (value == null ? null : Number(value));
+
+/** Reads the v5 budget columns of an agent run or message row. */
+export function toBudgetRecord(row: SQLRow): BudgetRecord {
+  return {
+    estimatedInputTokens: optionalNumber(row.estimated_input_tokens),
+    contextWindow: optionalNumber(row.context_window),
+    replyTokenLimit: optionalNumber(row.reply_token_limit),
+    promptChars: optionalNumber(row.prompt_chars),
+    budgetNotes: row.budget_notes == null ? null : String(row.budget_notes),
+    responseTruncated: row.response_truncated == null ? null : Number(row.response_truncated) === 1,
+  };
+}
+
+/** Values for the v5 budget columns, in the order of BUDGET_COLUMNS. */
+export const BUDGET_COLUMNS = "estimated_input_tokens, context_window, reply_token_limit, prompt_chars, budget_notes, response_truncated";
+export function budgetValues(budget: BudgetRecord = EMPTY_BUDGET): (number | string | null)[] {
+  return [
+    budget.estimatedInputTokens,
+    budget.contextWindow,
+    budget.replyTokenLimit,
+    budget.promptChars,
+    budget.budgetNotes,
+    budget.responseTruncated == null ? null : budget.responseTruncated ? 1 : 0,
+  ];
+}
 
 /* ---------- tasks ---------- */
 
@@ -218,6 +257,7 @@ function toRun(row: SQLRow): AgentRun {
     errorMessage: nullable(row.error_message),
     inputTokens: row.input_tokens == null ? null : Number(row.input_tokens),
     outputTokens: row.output_tokens == null ? null : Number(row.output_tokens),
+    budget: toBudgetRecord(row),
     triggeredBy: String(row.triggered_by),
     startedAt: String(row.started_at),
     finishedAt: nullable(row.finished_at),
@@ -282,13 +322,16 @@ export function finishRun(
   id: string,
   values: Pick<AgentRun, "status" | "output" | "errorCode" | "errorMessage" | "inputTokens" | "outputTokens"> & {
     model?: string | null;
+    /** Context-budget diagnostics; omitted when the run never reached budgeting. */
+    budget?: BudgetRecord;
   },
   now: string,
   startedAt: string,
 ): void {
   db.prepare(
     `UPDATE agent_runs SET status = ?, output = ?, error_code = ?, error_message = ?, input_tokens = ?, output_tokens = ?,
-       model = COALESCE(?, model), finished_at = ?, duration_ms = ?
+       model = COALESCE(?, model), finished_at = ?, duration_ms = ?,
+       estimated_input_tokens = ?, context_window = ?, reply_token_limit = ?, prompt_chars = ?, budget_notes = ?, response_truncated = ?
      WHERE workspace_id = ? AND id = ?`,
   ).run(
     values.status,
@@ -300,6 +343,7 @@ export function finishRun(
     values.model ?? null,
     now,
     Math.max(0, Date.parse(now) - Date.parse(startedAt)),
+    ...budgetValues(values.budget),
     workspaceId,
     id,
   );

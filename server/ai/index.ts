@@ -3,7 +3,7 @@ import { resolveActiveProvider, resolveProviderById } from "./config";
 import { createAnthropicProvider } from "./providers/anthropic";
 import { createGeminiProvider } from "./providers/gemini";
 import { createOpenAICompatibleProvider } from "./providers/openai-compatible";
-import type { AIProvider, ProviderId } from "./types";
+import type { AIProvider, ProviderAdapter, ProviderId } from "./types";
 
 export { describeConfiguration } from "./config";
 export { AIProviderError } from "./errors";
@@ -12,7 +12,11 @@ export type { AIProvider, ChatTurn, GenerateRequest, GenerateResult, ProviderId 
 type Settings = NonNullable<ReturnType<typeof resolveActiveProvider>>;
 
 /** Adding a provider means writing one adapter and one case here. */
-function build({ status, apiKey, baseUrl, timeoutMs }: Settings, model: string): AIProvider {
+function build(settings: Settings, model: string): AIProvider {
+  return { ...adapter(settings, model), contextWindow: settings.contextWindow };
+}
+
+function adapter({ status, apiKey, baseUrl, timeoutMs }: Settings, model: string): ProviderAdapter {
   switch (status.id) {
     case "anthropic":
       return createAnthropicProvider(apiKey!, model);

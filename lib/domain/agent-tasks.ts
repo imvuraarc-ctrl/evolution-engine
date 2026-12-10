@@ -1,4 +1,5 @@
 import { OBJECTIVE_PRIORITIES, type ObjectivePriority } from "./objectives";
+import { joinParts, requiredPart, type BudgetRecord, type PromptPart } from "./token-budget";
 import { isOneOf, readString, type FieldErrors, type FieldSource, type ValidationResult } from "./validation";
 
 /**
@@ -90,6 +91,8 @@ export type AgentRun = {
   errorMessage: string | null;
   inputTokens: number | null;
   outputTokens: number | null;
+  /** Context-budget diagnostics (all null for runs recorded before they existed). */
+  budget: BudgetRecord;
   triggeredBy: string;
   startedAt: string;
   finishedAt: string | null;
@@ -193,6 +196,35 @@ function resultSection(task: ResultTask, maxChars: number, heading: string): str
 }
 
 /**
+ * A task result as a prompt part. A usable result may be shortened further by
+ * the context budget (never past `maxChars`), always with the visible handoff
+ * marker; a missing result is a required notice.
+ */
+function resultPart(task: ResultTask, maxChars: number, heading: string, prefix: string): PromptPart {
+  if (!hasUsableResult(task)) return requiredPart(prefix + resultSection(task, maxChars, heading));
+  const policyCap = Math.max(0, Math.floor(maxChars));
+  return {
+    kind: "shrinkable",
+    label: `result of “${task.title}”`,
+    text: prefix + resultSection(task, policyCap, heading),
+    size: Math.min(task.result!.length, policyCap),
+    shorten: (cap) => prefix + resultSection(task, Math.min(policyCap, cap), heading),
+  };
+}
+
+/** The dependency handoff as prompt parts; see buildDependencyHandoff. */
+export function dependencyHandoffParts(
+  dependencies: readonly ResultTask[],
+  maxCharsEach: number = TASK_LIMITS.dependencyContextChars,
+): PromptPart[] {
+  if (dependencies.length === 0) return [];
+  return [
+    requiredPart(`\n\nResults from earlier tasks you depend on (${dependencies.length}):`),
+    ...dependencies.map((d) => resultPart(d, maxCharsEach, `Result of “${d.title}” (by ${d.agentName ?? "an agent"})`, "\n\n")),
+  ];
+}
+
+/**
  * The results of a task's direct dependencies, in dependency order, for its
  * prompt. Every dependency appears: one without a usable result is named
  * explicitly rather than dropped (readiness normally prevents that case).
@@ -201,11 +233,7 @@ export function buildDependencyHandoff(
   dependencies: readonly ResultTask[],
   maxCharsEach: number = TASK_LIMITS.dependencyContextChars,
 ): string {
-  if (dependencies.length === 0) return "";
-  const sections = dependencies.map((d) =>
-    resultSection(d, maxCharsEach, `Result of “${d.title}” (by ${d.agentName ?? "an agent"})`),
-  );
-  return `\n\nResults from earlier tasks you depend on (${dependencies.length}):\n\n${sections.join("\n\n")}`;
+  return joinParts(dependencyHandoffParts(dependencies, maxCharsEach));
 }
 
 type ReportTask = ResultTask & Pick<AgentTask, "errorMessage">;
@@ -213,6 +241,8 @@ type ReportTask = ResultTask & Pick<AgentTask, "errorMessage">;
 export type ReportInput = {
   /** Prompt text listing every task in the coordination by outcome. */
   text: string;
+  /** The same text as prompt parts: completed results may shrink; task-record notes are required. */
+  parts: PromptPart[];
   completed: ReportTask[];
   /** Not completed and not cancelled: pending, queued, running or failed. */
   unfinished: ReportTask[];
@@ -230,18 +260,20 @@ export function buildReportInput(tasks: readonly ReportTask[], totalChars: numbe
   const unfinished = tasks.filter((t) => t.status !== "completed" && t.status !== "cancelled");
   const perTask = Math.floor(totalChars / Math.max(1, completed.length));
 
-  const parts = [
-    `Completed work (${completed.length} task${completed.length === 1 ? "" : "s"}):\n`,
-    ...completed.map((t) => resultSection(t, perTask, `${t.title} (by ${t.agentName ?? "an agent"})`)),
+  const parts: PromptPart[] = [
+    requiredPart(`Completed work (${completed.length} task${completed.length === 1 ? "" : "s"}):\n`),
+    ...completed.map((t) => resultPart(t, perTask, `${t.title} (by ${t.agentName ?? "an agent"})`, "\n")),
   ];
   if (unfinished.length) {
     parts.push(
-      `\nUnfinished tasks (from task records):\n${unfinished
-        .map((t) => `- ${t.title} [${t.status}]${t.errorMessage ? `: ${t.errorMessage}` : ""}`)
-        .join("\n")}`,
+      requiredPart(
+        `\n\nUnfinished tasks (from task records):\n${unfinished
+          .map((t) => `- ${t.title} [${t.status}]${t.errorMessage ? `: ${t.errorMessage}` : ""}`)
+          .join("\n")}`,
+      ),
     );
   }
-  if (cancelled.length) parts.push(`\nCancelled tasks (not run):\n${cancelled.map((t) => `- ${t.title}`).join("\n")}`);
-  if (!unfinished.length) parts.push("\nAll tasks that were not cancelled are complete.");
-  return { text: parts.join("\n"), completed, unfinished, cancelled };
+  if (cancelled.length) parts.push(requiredPart(`\n\nCancelled tasks (not run):\n${cancelled.map((t) => `- ${t.title}`).join("\n")}`));
+  if (!unfinished.length) parts.push(requiredPart("\n\nAll tasks that were not cancelled are complete."));
+  return { text: joinParts(parts), parts, completed, unfinished, cancelled };
 }

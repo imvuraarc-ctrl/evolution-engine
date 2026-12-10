@@ -1,12 +1,12 @@
 import "server-only";
 import { AIProviderError } from "../errors";
 import { asArray, asNumber, asRecord, postJson } from "../http";
-import type { AIProvider, GenerateRequest, GenerateResult } from "../types";
+import type { GenerateRequest, GenerateResult, ProviderAdapter } from "../types";
 
 const BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models";
 
 /** Google Gemini generateContent adapter. The key travels in a header, never the URL. */
-export function createGeminiProvider(apiKey: string, model: string): AIProvider {
+export function createGeminiProvider(apiKey: string, model: string): ProviderAdapter {
   const endpoint = `${BASE_URL}/${encodeURIComponent(model)}:generateContent`;
 
   return {

@@ -1,13 +1,13 @@
 import "server-only";
 import { AIProviderError } from "../errors";
 import { asArray, asNumber, asRecord, postJson } from "../http";
-import type { AIProvider, GenerateRequest, GenerateResult } from "../types";
+import type { GenerateRequest, GenerateResult, ProviderAdapter } from "../types";
 
 const ENDPOINT = "https://api.anthropic.com/v1/messages";
 const API_VERSION = "2023-06-01";
 
 /** Anthropic Messages API adapter. */
-export function createAnthropicProvider(apiKey: string, model: string): AIProvider {
+export function createAnthropicProvider(apiKey: string, model: string): ProviderAdapter {
   return {
     id: "anthropic",
     label: "Anthropic",

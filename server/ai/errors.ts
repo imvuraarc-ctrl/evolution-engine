@@ -8,7 +8,8 @@ export type AIErrorCode =
   | "invalid_request"
   | "unavailable"
   | "timeout"
-  | "bad_response";
+  | "bad_response"
+  | "context_overflow";
 
 const userMessages: Record<AIErrorCode, string> = {
   not_configured: "No AI provider is configured.",
@@ -18,6 +19,7 @@ const userMessages: Record<AIErrorCode, string> = {
   unavailable: "The AI provider could not be reached. Check your connection and try again.",
   timeout: "The AI provider took too long to respond. Try again.",
   bad_response: "The AI provider returned a response that could not be read.",
+  context_overflow: "This request is too large for the AI model's context window.",
 };
 
 /**

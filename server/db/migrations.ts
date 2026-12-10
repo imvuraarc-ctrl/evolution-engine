@@ -249,6 +249,26 @@ const migrations: { version: number; name: string; sql: string }[] = [
         CHECK (typeof(max_tasks) = 'integer' AND max_tasks BETWEEN 1 AND 8);
     `,
   },
+  {
+    version: 5,
+    name: "context-budget diagnostics on agent runs and messages",
+    // Additive only: nullable columns; rows from before this migration keep NULL (not recorded).
+    sql: `
+      ALTER TABLE agent_runs ADD COLUMN estimated_input_tokens INTEGER;
+      ALTER TABLE agent_runs ADD COLUMN context_window INTEGER;
+      ALTER TABLE agent_runs ADD COLUMN reply_token_limit INTEGER;
+      ALTER TABLE agent_runs ADD COLUMN prompt_chars INTEGER;
+      ALTER TABLE agent_runs ADD COLUMN budget_notes TEXT;
+      ALTER TABLE agent_runs ADD COLUMN response_truncated INTEGER CHECK (response_truncated IN (0, 1));
+
+      ALTER TABLE messages ADD COLUMN estimated_input_tokens INTEGER;
+      ALTER TABLE messages ADD COLUMN context_window INTEGER;
+      ALTER TABLE messages ADD COLUMN reply_token_limit INTEGER;
+      ALTER TABLE messages ADD COLUMN prompt_chars INTEGER;
+      ALTER TABLE messages ADD COLUMN budget_notes TEXT;
+      ALTER TABLE messages ADD COLUMN response_truncated INTEGER CHECK (response_truncated IN (0, 1));
+    `,
+  },
 ];
 
 export const LATEST_SCHEMA_VERSION = migrations[migrations.length - 1].version;

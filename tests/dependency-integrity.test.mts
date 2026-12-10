@@ -226,6 +226,8 @@ describe("dependency execution with a fake local model", () => {
       EVOLUTION_AI_PROVIDER: "local",
       LOCAL_AI_BASE_URL: "http://127.0.0.1:9/v1",
       LOCAL_AI_MODEL: "test-model",
+      // The context window the real local setup uses (OLLAMA_CONTEXT_LENGTH=8192), so policy caps apply unchanged.
+      LOCAL_AI_CONTEXT_TOKENS: "8192",
     });
     globalThis.fetch = (async (_url: string | URL | Request, init: RequestInit = {}) => {
       const body = JSON.parse(String(init.body)) as Body;

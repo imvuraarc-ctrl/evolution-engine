@@ -2,10 +2,11 @@ import "server-only";
 import { io } from "next/cache";
 import { titleFromMessage, type ComposerMode, type Message, type MessageInput } from "@/lib/domain/conversations";
 import { objectiveDescriptionFromPlan, parsePlan, planAsText } from "@/lib/domain/plans";
+import { budgetRecord, planBudget, requiredPart, type BudgetRecord } from "@/lib/domain/token-budget";
 import { AIProviderError, describeConfiguration, getActiveProvider, type AIProvider, type ChatTurn } from "../ai";
 import { getDb, transaction } from "../db/connection";
 import { buildWorkspaceContext } from "../intelligence/context";
-import { chatSystemPrompt, planSystemPrompt } from "../intelligence/prompts";
+import { chatSystemParts, planSystemParts } from "../intelligence/prompts";
 import { recordActivity } from "../repositories/activity";
 import * as conversations from "../repositories/conversations";
 import { insertObjective } from "../repositories/objectives";
@@ -181,8 +182,11 @@ export async function retryLastReply(ctx: WorkspaceContext, conversationId: stri
   return { ok: true, conversationId, ...reply };
 }
 
-/** Converts stored messages into provider turns within a size budget. */
-function toTurns(messages: Message[]): ChatTurn[] {
+/**
+ * Converts stored messages into provider turns within a size cap. Returns how
+ * many older turns the cap left out, so the context budget can say so.
+ */
+function toTurns(messages: Message[]): { turns: ChatTurn[]; omitted: number } {
   const turns: ChatTurn[] = [];
   for (const message of messages) {
     if (message.status !== "complete") continue;
@@ -201,7 +205,7 @@ function toTurns(messages: Message[]): ChatTurn[] {
     kept.unshift(turns[i]);
   }
   while (kept.length && kept[0].role !== "user") kept.shift();
-  return kept;
+  return { turns: kept, omitted: turns.length - kept.length };
 }
 
 async function generateReply(
@@ -214,7 +218,7 @@ async function generateReply(
   const db = getDb();
   const limits = getPolicyLimits();
   const context = buildWorkspaceContext(db, ctx.workspaceId, projectId);
-  const turns = toTurns(conversations.listMessages(db, ctx.workspaceId, conversationId));
+  const { turns, omitted } = toTurns(conversations.listMessages(db, ctx.workspaceId, conversationId));
   const kind = mode === "plan" ? "plan" : "chat";
 
   const base = {
@@ -234,6 +238,7 @@ async function generateReply(
     model?: string;
     errorCode?: string | null;
     plan?: ReturnType<typeof parsePlan>;
+    budget?: BudgetRecord;
   }) =>
     transaction((tx) => {
       const now = nowIso();
@@ -248,6 +253,7 @@ async function generateReply(
           inputTokens: values.inputTokens ?? null,
           outputTokens: values.outputTokens ?? null,
           errorCode: values.errorCode ?? null,
+          budget: values.budget,
         },
         now,
       );
@@ -263,13 +269,31 @@ async function generateReply(
       conversations.touchConversation(tx, ctx.workspaceId, conversationId, now);
     });
 
+  // Fit the request to the model's context window before sending. The latest message and the rules are
+  // required; older turns are dropped first, then the workspace snapshot is shortened, each with a marker.
+  const latest = turns.at(-1)?.role === "user" ? turns.at(-1)! : null;
+  const plan = planBudget({
+    contextWindow: provider.contextWindow,
+    maxReplyTokens: mode === "plan" ? limits.maxPlanTokens : limits.maxReplyTokens,
+    system: mode === "plan" ? planSystemParts(context.text) : chatSystemParts(context.text),
+    history: latest ? turns.slice(0, -1) : turns,
+    historyOmitted: omitted,
+    user: latest ? [requiredPart(latest.content)] : [],
+  });
+  if (!plan.ok) {
+    save({ status: "error", content: plan.message, errorCode: plan.code, budget: budgetRecord(plan.diagnostics) });
+    return { replyStatus: "error", replyMessage: plan.message };
+  }
+  let budget = budgetRecord(plan.diagnostics);
+
   try {
     const result = await provider.generate({
-      system: mode === "plan" ? planSystemPrompt(context.text) : chatSystemPrompt(context.text),
-      messages: turns,
-      maxOutputTokens: mode === "plan" ? limits.maxPlanTokens : limits.maxReplyTokens,
+      system: plan.system,
+      messages: plan.messages,
+      maxOutputTokens: plan.maxOutputTokens,
     });
-    const usage = { inputTokens: result.usage.inputTokens, outputTokens: result.usage.outputTokens, model: result.model };
+    budget = budgetRecord(plan.diagnostics, result.truncated);
+    const usage = { inputTokens: result.usage.inputTokens, outputTokens: result.usage.outputTokens, model: result.model, budget };
 
     if (mode === "plan") {
       const plan = parsePlan(result.text);
@@ -291,12 +315,12 @@ async function generateReply(
     if (error instanceof AIProviderError) {
       // Server log only: code, HTTP status and a trimmed vendor message. Never the key.
       console.error(`[ai] ${provider.id} request failed`, { code: error.code, status: error.status, detail: error.detail });
-      save({ status: "error", content: error.message, errorCode: error.code });
+      save({ status: "error", content: error.message, errorCode: error.code, budget });
       return { replyStatus: "error", replyMessage: error.message };
     }
     console.error("[ai] unexpected failure", error);
     const message = "Something went wrong while generating a reply. Try again.";
-    save({ status: "error", content: message, errorCode: "unexpected" });
+    save({ status: "error", content: message, errorCode: "unexpected", budget });
     return { replyStatus: "error", replyMessage: message };
   }
 }

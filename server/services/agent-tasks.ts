@@ -1,7 +1,8 @@
 import "server-only";
 import { io } from "next/cache";
+import { requiredPart } from "@/lib/domain/token-budget";
 import {
-  buildDependencyHandoff,
+  dependencyHandoffParts,
   canCancel,
   canRetry,
   compareQueueOrder,
@@ -328,17 +329,22 @@ export async function runTask(ctx: WorkspaceContext, taskId: string): Promise<Ru
   if (!agent) return { ok: false, code: "not_ready", message: "The assigned agent no longer exists." };
 
   const coordination = task.coordinationId ? findCoordination(db, ctx.workspaceId, task.coordinationId) : null;
+  // The task itself is required; dependency results may be shortened (with a marker) to fit the context window.
   const prompt = [
-    `Task: ${task.title}`,
-    `Priority: ${task.priority}`,
-    task.projectName ? `Project: ${task.projectName}` : "",
-    task.objectiveTitle ? `Objective: ${task.objectiveTitle}` : "",
-    coordination ? `This task is part of a shared goal: ${coordination.goal}` : "",
-    `\nWhat to produce:\n${task.description}`,
-  ]
-    .filter(Boolean)
-    .join("\n")
-    .concat(buildDependencyHandoff(dependencies));
+    requiredPart(
+      [
+        `Task: ${task.title}`,
+        `Priority: ${task.priority}`,
+        task.projectName ? `Project: ${task.projectName}` : "",
+        task.objectiveTitle ? `Objective: ${task.objectiveTitle}` : "",
+        coordination ? `This task is part of a shared goal: ${coordination.goal}` : "",
+        `\nWhat to produce:\n${task.description}`,
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    ),
+    ...dependencyHandoffParts(dependencies),
+  ];
 
   const result = await executeAgent({
     ctx,

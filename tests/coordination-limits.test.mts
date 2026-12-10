@@ -136,8 +136,8 @@ describe("migration v4: existing coordinations keep working", () => {
        VALUES ('k1', 'personal', 'Old plan', 'Old goal', 'c1', 'proposed', 'Old summary', 'user:local-user', ?, ?)`,
     ).run(now, now);
 
-    migrate(db);
-    assert.equal(LATEST_SCHEMA_VERSION, 4);
+    migrate(db, 4);
+    assert.ok(LATEST_SCHEMA_VERSION >= 4);
     assert.equal(Number(db.prepare("PRAGMA user_version").get()?.user_version), 4);
     const old = repo.findCoordination(db, "personal", "k1");
     assert.ok(old);
