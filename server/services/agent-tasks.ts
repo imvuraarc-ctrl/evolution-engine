@@ -311,6 +311,11 @@ export function retryTask(ctx: WorkspaceContext, taskId: string): { ok: true } |
     };
   }
   return transaction((db) => {
+    // A coordination task can only run while its coordination is active; re-queueing it otherwise would leave it stuck.
+    const coordination = task.coordinationId ? findCoordination(db, ctx.workspaceId, task.coordinationId) : null;
+    if (coordination && coordination.status !== "active") {
+      return { ok: false, message: `This task's coordination is ${coordination.status}, so the task can no longer run.` };
+    }
     const now = nowIso();
     if (!repo.transitionTask(db, ctx.workspaceId, taskId, ["failed"], "queued", now)) {
       return { ok: false, message: "This task changed in the meantime. Refresh and try again." };
