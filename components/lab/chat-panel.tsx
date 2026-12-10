@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { startTransition, useActionState, useEffect, useId, useRef, useState, useTransition } from "react";
 import { retryReplyAction, sendMessageAction, type ChatActionState } from "@/app/(workspace)/evolution-lab/actions";
 import { useToast } from "@/components/feedback/toast";
+import { BudgetDetails } from "@/components/ui/budget-details";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Spinner } from "@/components/ui/spinner";
@@ -322,6 +323,7 @@ export function MessageBubble({ message }: { message: Message }) {
           </span>
         </div>
         <ModelMeta message={message} />
+        <MessageBudget message={message} />
       </div>
     );
   }
@@ -332,7 +334,20 @@ export function MessageBubble({ message }: { message: Message }) {
         {message.content}
       </div>
       <ModelMeta message={message} />
+      <MessageBudget message={message} />
     </div>
+  );
+}
+
+/** Context-window diagnostics for an assistant reply (chat or plan), collapsed. */
+function MessageBudget({ message, className }: { message: Message; className?: string }) {
+  return (
+    <BudgetDetails
+      budget={message.budget}
+      inputTokens={message.inputTokens}
+      errorCode={message.errorCode}
+      className={className ?? "mt-1 px-1"}
+    />
   );
 }
 

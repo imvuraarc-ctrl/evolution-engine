@@ -1,3 +1,4 @@
+import type { BudgetRecord } from "./token-budget";
 import { readString, type FieldErrors, type FieldSource, type ValidationResult } from "./validation";
 
 export const MESSAGE_MAX_LENGTH = 8000;
@@ -33,6 +34,8 @@ export type Message = {
   inputTokens: number | null;
   outputTokens: number | null;
   errorCode: string | null;
+  /** Context-budget diagnostics (all null for user messages and older replies). */
+  budget: BudgetRecord;
   createdAt: string;
 };
 

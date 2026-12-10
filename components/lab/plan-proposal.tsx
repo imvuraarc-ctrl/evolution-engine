@@ -5,6 +5,7 @@ import { useId, useState, useTransition } from "react";
 import { applyPlanAction, dismissPlanAction } from "@/app/(workspace)/evolution-lab/actions";
 import { ConfirmDialog } from "@/components/feedback/confirm-dialog";
 import { useToast } from "@/components/feedback/toast";
+import { BudgetDetails } from "@/components/ui/budget-details";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Spinner } from "@/components/ui/spinner";
@@ -224,6 +225,7 @@ export function PlanProposalCard({
         {message.model ? <span className="font-mono">{message.model}</span> : null}
         <time dateTime={message.createdAt}>· {formatDateTime(message.createdAt)}</time>
       </p>
+      <BudgetDetails budget={message.budget} inputTokens={message.inputTokens} errorCode={message.errorCode} className="mt-1" />
     </article>
   );
 }

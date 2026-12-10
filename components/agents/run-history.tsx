@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BudgetDetails } from "@/components/ui/budget-details";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { AgentRun } from "@/lib/domain/agent-tasks";
 import { formatDateTime } from "@/lib/format";
@@ -53,6 +54,7 @@ export function RunHistory({ runs, showTask = true }: { runs: AgentRun[]; showTa
               {duration(run.durationMs) ? <span>· {duration(run.durationMs)}</span> : null}
               {tokens != null ? <span>· {tokens.toLocaleString("en")} tokens</span> : null}
             </p>
+            <BudgetDetails budget={run.budget} inputTokens={run.inputTokens} errorCode={run.errorCode} className="mt-1.5" />
             {run.errorMessage ? (
               <p className="mt-1.5 text-xs text-danger">
                 <span className="font-mono">{run.errorCode}</span>: {run.errorMessage}

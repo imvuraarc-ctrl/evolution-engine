@@ -9,7 +9,7 @@ import type {
 } from "@/lib/domain/conversations";
 import type { Plan, PlanProposal, PlanStatus } from "@/lib/domain/plans";
 import type { BudgetRecord } from "@/lib/domain/token-budget";
-import { BUDGET_COLUMNS, budgetValues } from "./agent-tasks";
+import { BUDGET_COLUMNS, budgetValues, toBudgetRecord } from "./agent-tasks";
 
 /* ---------- conversations ---------- */
 
@@ -81,6 +81,7 @@ function toMessage(row: SQLRow): Message {
     inputTokens: row.input_tokens == null ? null : Number(row.input_tokens),
     outputTokens: row.output_tokens == null ? null : Number(row.output_tokens),
     errorCode: row.error_code == null ? null : String(row.error_code),
+    budget: toBudgetRecord(row),
     createdAt: String(row.created_at),
   };
 }
@@ -95,7 +96,7 @@ export function listMessages(db: DatabaseSync, workspaceId: string, conversation
     .map(toMessage);
 }
 
-export type NewMessage = Omit<Message, "id" | "createdAt"> & {
+export type NewMessage = Omit<Message, "id" | "createdAt" | "budget"> & {
   authorId: string | null;
   /** Context-budget diagnostics; only assistant replies carry them. */
   budget?: BudgetRecord;
