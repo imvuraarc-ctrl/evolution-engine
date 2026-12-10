@@ -387,6 +387,9 @@ export async function runTask(ctx: WorkspaceContext, taskId: string): Promise<Ru
     const code = result.ok ? "denied" : result.code;
     const message = result.ok ? "The agent was not allowed to record its result." : result.message;
     repo.transitionTask(tx, ctx.workspaceId, task.id, ["running"], "failed", now, { errorCode: code, errorMessage: message });
+    // Refused before sending: nothing ran, so the attempt is given back. Batches never pick up failed tasks, so
+    // there is no automatic retry; a person may retry after shortening the task or raising the context window.
+    if (code === "context_overflow") repo.refundAttempt(tx, ctx.workspaceId, task.id);
     agentsRepo.recordAgentEvent(
       tx,
       ctx.workspaceId,

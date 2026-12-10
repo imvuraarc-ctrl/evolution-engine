@@ -2,7 +2,7 @@ import "server-only";
 import { io } from "next/cache";
 import { titleFromMessage, type ComposerMode, type Message, type MessageInput } from "@/lib/domain/conversations";
 import { objectiveDescriptionFromPlan, parsePlan, planAsText } from "@/lib/domain/plans";
-import { budgetRecord, planBudget, requiredPart, type BudgetRecord } from "@/lib/domain/token-budget";
+import { budgetRecord, planBudget, REPLY_FLOORS, requiredPart, type BudgetRecord } from "@/lib/domain/token-budget";
 import { AIProviderError, describeConfiguration, getActiveProvider, type AIProvider, type ChatTurn } from "../ai";
 import { getDb, transaction } from "../db/connection";
 import { buildWorkspaceContext } from "../intelligence/context";
@@ -275,6 +275,8 @@ async function generateReply(
   const plan = planBudget({
     contextWindow: provider.contextWindow,
     maxReplyTokens: mode === "plan" ? limits.maxPlanTokens : limits.maxReplyTokens,
+    replyFloor: mode === "plan" ? REPLY_FLOORS.plan : REPLY_FLOORS.chat,
+    subject: "lab",
     system: mode === "plan" ? planSystemParts(context.text) : chatSystemParts(context.text),
     history: latest ? turns.slice(0, -1) : turns,
     historyOmitted: omitted,

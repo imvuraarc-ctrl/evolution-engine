@@ -43,3 +43,6 @@ next-env.d.ts
 
 # local database (Evolution Engine)
 /.data/
+
+# Claude Code local settings and launch configuration
+/.claude/

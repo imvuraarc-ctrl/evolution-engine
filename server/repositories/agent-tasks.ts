@@ -265,6 +265,14 @@ function toRun(row: SQLRow): AgentRun {
   };
 }
 
+/**
+ * Gives back the attempt a run used when the run was refused before anything
+ * was sent (context_overflow): no AI work happened, so it must not count.
+ */
+export function refundAttempt(db: DatabaseSync, workspaceId: string, id: string): void {
+  db.prepare("UPDATE agent_tasks SET attempts = MAX(attempts - 1, 0) WHERE workspace_id = ? AND id = ?").run(workspaceId, id);
+}
+
 export function listRuns(
   db: DatabaseSync,
   workspaceId: string,

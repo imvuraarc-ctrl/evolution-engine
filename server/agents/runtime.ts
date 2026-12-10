@@ -5,6 +5,7 @@ import {
   budgetRecord,
   joinParts,
   planBudget,
+  REPLY_FLOORS,
   requiredPart,
   workspaceSnapshotPart,
   type BudgetRecord,
@@ -96,6 +97,13 @@ export function agentSystemPrompt(agent: Agent, workspaceSnapshot: string, outpu
   return joinParts(agentSystemParts(agent, workspaceSnapshot, outputInstructions));
 }
 
+/** How far each kind of agent reply may shrink before prompt content is cut. */
+const REPLY_FLOOR_BY_PURPOSE: Record<AgentRun["purpose"], number> = {
+  task: REPLY_FLOORS.task,
+  coordination_plan: REPLY_FLOORS.coordinationPlan,
+  coordination_report: REPLY_FLOORS.coordinationReport,
+};
+
 export async function executeAgent<T = string>(options: ExecuteOptions<T>): Promise<RuntimeResult<T>> {
   const { ctx, agent } = options;
   const db = getDb();
@@ -163,6 +171,7 @@ export async function executeAgent<T = string>(options: ExecuteOptions<T>): Prom
     const plan = planBudget({
       contextWindow: resolved.provider.contextWindow,
       maxReplyTokens: getPolicyLimits().maxAgentTokens,
+      replyFloor: REPLY_FLOOR_BY_PURPOSE[options.purpose],
       system: agentSystemParts(agent, snapshot, options.outputInstructions),
       user: options.prompt,
     });

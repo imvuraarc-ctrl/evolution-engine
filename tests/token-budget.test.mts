@@ -9,6 +9,9 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { after, before, describe, it } from "node:test";
 import {
+  CALIBRATED_CHARS_PER_TOKEN,
+  ESTIMATE_SAFETY_MARGIN,
+  REPLY_FLOORS,
   estimatePromptTokens,
   estimateTokens,
   planBudget,
@@ -27,7 +30,7 @@ import * as tasksRepo from "@/server/repositories/agent-tasks";
 import * as conversationsRepo from "@/server/repositories/conversations";
 import * as coordinationsRepo from "@/server/repositories/coordinations";
 import { createAgent } from "@/server/services/agents";
-import { runTask } from "@/server/services/agent-tasks";
+import { retryTask, runReadyTasks, runTask } from "@/server/services/agent-tasks";
 import { approveCoordination, consolidateReport, createCoordination, proposeTasks, runNextBatch } from "@/server/services/coordination";
 import { sendMessage } from "@/server/services/intelligence";
 import type { WorkspaceContext } from "@/server/workspace-context";
@@ -37,23 +40,26 @@ const MARKER = "[Shortened to fit the model's context window";
 /* ---------------- estimator ---------------- */
 
 describe("token estimator", () => {
-  it("counts about one token per three characters, rounding up", () => {
+  it("counts about one token per four characters, rounding up (the live calibration)", () => {
+    assert.equal(CALIBRATED_CHARS_PER_TOKEN, 4);
+    assert.equal(ESTIMATE_SAFETY_MARGIN, 0.15);
     assert.equal(estimateTokens(""), 0);
-    assert.equal(estimateTokens("abc"), 1);
-    assert.equal(estimateTokens("abcd"), 2);
-    assert.equal(estimateTokens("x".repeat(3001)), 1001);
+    assert.equal(estimateTokens("abcd"), 1);
+    assert.equal(estimateTokens("abcde"), 2);
+    assert.equal(estimateTokens("x".repeat(4001)), 1001);
   });
 
-  it("adds per-message overhead and the safety margin", () => {
-    assert.equal(estimatePromptTokens("", []), Math.ceil(TOKEN_BUDGET.perMessageTokens * 1.1));
-    const system = "s".repeat(300);
-    const messages = [{ content: "u".repeat(600) }];
-    assert.equal(estimatePromptTokens(system, messages), Math.ceil((100 + 200 + 2 * TOKEN_BUDGET.perMessageTokens) * 1.1));
+  it("adds per-message overhead and the 15% safety margin", () => {
+    assert.equal(estimatePromptTokens("", []), Math.ceil(TOKEN_BUDGET.perMessageTokens * 1.15));
+    const system = "s".repeat(400);
+    const messages = [{ content: "u".repeat(800) }];
+    assert.equal(estimatePromptTokens(system, messages), Math.ceil((100 + 200 + 2 * TOKEN_BUDGET.perMessageTokens) * 1.15));
   });
 
-  it("estimates high for ordinary English (more tokens than a 4-characters-per-token tokenizer would count)", () => {
+  it("still estimates above the densest English measured live (4.4 characters per token)", () => {
     const english = "The coordinator reviews each result and writes a short, practical report for the person. ".repeat(40);
-    assert.ok(estimateTokens(english) > english.length / 4);
+    const measuredWorstCase = english.length / 4.4;
+    assert.ok(estimatePromptTokens(english, []) > measuredWorstCase * 1.2, "at least 20% above the real count");
   });
 });
 
@@ -181,6 +187,102 @@ describe("budget planner", () => {
       user: [requiredPart("Task"), shrinkablePart("dep", "d".repeat(12000))],
     };
     assert.deepEqual(JSON.stringify(planBudget(request)), JSON.stringify(planBudget(request)));
+  });
+
+  it("CHARLIE: drops exactly the oldest pair that must go, counting the shortening note", () => {
+    // Sizes from the live 2,048-window pressure test: ~1,121-character Lab rules, three ~700-character messages.
+    const history: BudgetTurn[] = [
+      { role: "user", content: `ALPHA ${"a".repeat(679)}` },
+      { role: "assistant", content: "r".repeat(97) },
+      { role: "user", content: `BRAVO ${"b".repeat(679)}` },
+      { role: "assistant", content: "s".repeat(86) },
+    ];
+    const request = {
+      contextWindow: 2048,
+      maxReplyTokens: 2048,
+      replyFloor: REPLY_FLOORS.chat,
+      system: [requiredPart("L".repeat(1121))],
+      history,
+      user: [requiredPart(`CHARLIE ${"c".repeat(749)}`)],
+    };
+    // Keeping everything would leave less than the reply floor…
+    const everything = estimatePromptTokens("L".repeat(1121), [...history, { content: request.user[0].text }]);
+    assert.ok(everything + REPLY_FLOORS.chat > 2048, "the full history really does not fit");
+
+    const plan = planBudget(request);
+    assert.ok(plan.ok);
+    // ALPHA and its reply dropped; BRAVO, its reply and CHARLIE kept.
+    assert.deepEqual(
+      plan.messages.map((m) => [m.role, m.content.slice(0, 7)]),
+      [
+        ["user", "BRAVO b"],
+        ["assistant", "sssssss"],
+        ["user", "CHARLIE"],
+      ],
+    );
+    assert.ok(plan.system.includes("[Earlier conversation shortened: 2 older messages were left out"));
+    assert.deepEqual(plan.diagnostics.notes, ["Left out 2 older conversation messages."]);
+    // …and the note is part of the estimate that had to fit.
+    assert.equal(plan.diagnostics.estimatedInputTokens, estimatePromptTokens(plan.system, plan.messages));
+    assert.ok(plan.diagnostics.estimatedInputTokens + REPLY_FLOORS.chat <= 2048);
+  });
+
+  it("shrinks the reply allowance to the floor before cutting any content", () => {
+    const base = {
+      contextWindow: 8192,
+      maxReplyTokens: 4096,
+      replyFloor: REPLY_FLOORS.coordinationReport,
+      system: [requiredPart("Rules.")],
+    };
+    // ~5,000 tokens of results: does not fit with the full 4,096 reply, does fit with a smaller one.
+    const medium = planBudget({ ...base, user: [shrinkablePart("results", "m".repeat(17000))] });
+    assert.ok(medium.ok);
+    assert.deepEqual(medium.diagnostics.notes, [], "nothing cut");
+    assert.ok(medium.maxOutputTokens < 4096 && medium.maxOutputTokens > REPLY_FLOORS.coordinationReport, "reply gave way instead");
+    assert.equal(medium.maxOutputTokens, 8192 - medium.diagnostics.estimatedInputTokens);
+
+    // ~7,500 tokens: content must be cut, but only down to what leaves the floor.
+    const large = planBudget({ ...base, user: [shrinkablePart("results", "l".repeat(26000))] });
+    assert.ok(large.ok);
+    assert.match(large.diagnostics.notes.join(" "), /Shortened results/);
+    assert.ok(large.maxOutputTokens >= REPLY_FLOORS.coordinationReport, "reply kept at least the floor");
+    assert.ok(large.maxOutputTokens < REPLY_FLOORS.coordinationReport + 100, "and content kept everything else");
+  });
+
+  it("uses each path's floor, and goes below a floor only for protected parts (never below 512)", () => {
+    assert.deepEqual(REPLY_FLOORS, { chat: 1024, plan: 1536, task: 1024, coordinationPlan: 1024, coordinationReport: 1536 });
+    const content = [shrinkablePart("results", "x".repeat(40000))];
+    for (const floor of [REPLY_FLOORS.task, REPLY_FLOORS.coordinationReport]) {
+      const plan = planBudget({ contextWindow: 8192, maxReplyTokens: 4096, replyFloor: floor, system: [requiredPart("Rules.")], user: content });
+      assert.ok(plan.ok);
+      assert.ok(plan.maxOutputTokens >= floor && plan.maxOutputTokens < floor + 100, `floor ${floor} respected`);
+    }
+    // Protected parts that leave only ~700 tokens: the floor gives way, the 512 minimum does not.
+    const tight = planBudget({ contextWindow: 4096, maxReplyTokens: 4096, replyFloor: 1536, system: [requiredPart("R".repeat(11500))], user: [requiredPart("Task.")] });
+    assert.ok(tight.ok);
+    assert.ok(tight.maxOutputTokens >= TOKEN_BUDGET.minReplyTokens && tight.maxOutputTokens < 1536);
+    // A floor above the policy limit is capped by the policy limit.
+    const capped = planBudget({ contextWindow: 8192, maxReplyTokens: 700, replyFloor: 1536, system: [requiredPart("Rules.")], user: content });
+    assert.ok(capped.ok);
+    assert.equal(capped.maxOutputTokens, 700);
+  });
+
+  it("Lab refusal names the message and gives a character limit that really fits", () => {
+    const rules = [requiredPart("L".repeat(1121)), workspaceSnapshotPart("Projects: none")];
+    const refused = planBudget({ contextWindow: 2048, maxReplyTokens: 2048, subject: "lab", system: rules, user: [requiredPart("w".repeat(7253))] });
+    assert.equal(refused.ok, false);
+    assert.ok(!refused.ok);
+    const match = /a message can be about ([\d,]+) characters at most; yours has 7,253\./.exec(refused.message);
+    assert.ok(match, refused.message);
+    assert.match(refused.message, /^Your message is too long for the current model\./);
+    const limit = Number(match[1].replace(/,/g, ""));
+    assert.ok(limit > 3000 && limit < 7253);
+    const atLimit = planBudget({ contextWindow: 2048, maxReplyTokens: 2048, subject: "lab", system: rules, user: [requiredPart("w".repeat(limit))] });
+    assert.ok(atLimit.ok, "a message at the stated limit is accepted");
+    // Agent paths keep the agent wording.
+    const agent = planBudget({ contextWindow: 1024, maxReplyTokens: 4096, system: rules, user: [requiredPart("w".repeat(7253))] });
+    assert.ok(!agent.ok);
+    assert.match(agent.message, /required parts \(instructions, task and output rules\)/);
   });
 
   it("shortenWithMarker leaves text that fits unchanged and cuts at a nearby line break", () => {
@@ -334,8 +436,10 @@ describe("budgeted requests with a fake local model", () => {
     assert.ok(budget.estimatedInputTokens! + budget.replyTokenLimit! <= window, "prompt + reply within the window");
   }
 
-  it("agent task: a long dependency result is shortened with a marker at the default 4096 window", async () => {
+  it("agent task: a long dependency result is shortened with a marker when the window is small (2048)", async () => {
     const { ctx, plannerId } = workspace("ws-task");
+    // At 4096 the policy-capped handoff (6,000 characters) now fits; 2048 forces a budget cut.
+    setWindow("2048");
     const a = addTask(ctx, plannerId, "Research A", "Collect the facts.");
     const b = addTask(ctx, plannerId, "Plan B", "Turn A's facts into a plan.", [a]);
     const longResult = `${"Finding line with detail.\n".repeat(400)}END-OF-A`;
@@ -354,8 +458,9 @@ describe("budgeted requests with a fake local model", () => {
 
     const run = lastRun(ctx, { taskId: b });
     assert.equal(run.status, "succeeded");
-    assertMatchesRequest(run.budget, body, 4096);
+    assertMatchesRequest(run.budget, body, 2048);
     assert.match(run.budget.budgetNotes ?? "", /Shortened result of “Research A”/);
+    assert.ok(run.budget.replyTokenLimit! >= REPLY_FLOORS.task, "content was cut only after the reply reached the task floor");
     assert.equal(run.budget.responseTruncated, false);
     assert.equal(run.inputTokens, 1234, "provider usage still recorded");
     assert.equal(run.outputTokens, 56);
@@ -382,7 +487,36 @@ describe("budgeted requests with a fake local model", () => {
 
     const task = tasksRepo.findTask(getDb(), ctx.workspaceId, id)!;
     assert.equal(task.status, "failed");
+    assert.equal(task.errorCode, "context_overflow");
     assert.match(task.errorMessage ?? "", /context window/);
+    assert.equal(task.attempts, 0, "a refused run does not use up an attempt");
+    console.log("overflowed task:", JSON.stringify({ status: task.status, attempts: task.attempts, errorCode: task.errorCode, errorMessage: task.errorMessage }));
+
+    // No automatic retry: batches only pick pending or queued tasks, so the failed task is left alone.
+    const batch = await runReadyTasks(ctx, {});
+    assert.equal(batch.completed + batch.failed, 0);
+    assert.equal(requests.length, 0, "still nothing sent");
+    assert.equal(tasksRepo.findTask(getDb(), ctx.workspaceId, id)!.status, "failed");
+
+    // A person may still retry (e.g. after raising the window); refused again, it still costs no attempt.
+    assert.ok(retryTask(ctx, id).ok);
+    const again = await runTask(ctx, id);
+    assert.ok(again.ok && again.status === "failed");
+    const after = tasksRepo.findTask(getDb(), ctx.workspaceId, id)!;
+    assert.equal(after.attempts, 0);
+    assert.equal(after.errorCode, "context_overflow");
+    assert.equal(requests.length, 0);
+  });
+
+  it("agent task: an ordinary failure still uses an attempt (only refusals are given back)", async () => {
+    const { ctx, plannerId } = workspace("ws-attempts");
+    const id = addTask(ctx, plannerId, "Empty", "Say something.");
+    respond = () => ({ content: "   " });
+    const outcome = await runTask(ctx, id);
+    assert.ok(outcome.ok && outcome.status === "failed");
+    const task = tasksRepo.findTask(getDb(), ctx.workspaceId, id)!;
+    assert.equal(task.errorCode, "empty_output");
+    assert.equal(task.attempts, 1);
   });
 
   it("agent task: a reply cut off at the length limit is recorded as truncated", async () => {
@@ -512,7 +646,11 @@ describe("budgeted requests with a fake local model", () => {
     const result = await sendMessage(ctx, null, { content: "word ".repeat(1600), mode: "ask", projectId: null });
     assert.ok(result.ok);
     assert.equal(result.replyStatus, "error");
-    assert.match(result.replyMessage ?? "", /too large for the model's context window of 2,048 tokens/);
+    assert.match(
+      result.replyMessage ?? "",
+      /^Your message is too long for the current model\. With its 2,048-token context window, a message can be about [\d,]+ characters at most; yours has [\d,]+\. Shorten it or split it into smaller messages\.$/,
+    );
+    assert.doesNotMatch(result.replyMessage ?? "", /instructions, task and output rules/, "agent wording is not used for Lab");
     assert.equal(requests.length, 0);
 
     const row = lastAssistant(ctx, result.conversationId);

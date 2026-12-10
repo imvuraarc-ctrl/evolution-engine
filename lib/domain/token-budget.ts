@@ -15,19 +15,47 @@
  * refused before anything is sent.
  */
 
+/**
+ * Live calibration (December 2026, Ollama qwen2.5:3b): ordinary English
+ * prompts measured 4.4–4.8 characters per token. Code, JSON, numbers and
+ * non-English text pack more tokens into each character, so the estimate
+ * assumes 4 and adds a 15% margin on top.
+ */
+export const CALIBRATED_CHARS_PER_TOKEN = 4;
+export const ESTIMATE_SAFETY_MARGIN = 0.15;
+
 export const TOKEN_BUDGET = {
-  /** English averages about 4 characters per token; 3 keeps estimates on the high side. */
-  charsPerToken: 3,
+  charsPerToken: CALIBRATED_CHARS_PER_TOKEN,
   /** Added on top of every estimate. */
-  safetyMargin: 0.1,
+  safetyMargin: ESTIMATE_SAFETY_MARGIN,
   /** Role and formatting overhead per message (the system prompt counts as one). */
   perMessageTokens: 8,
   /** A request is refused rather than allowed a smaller reply than this. */
   minReplyTokens: 512,
-  /** When flexible content competes for space, at most this share of the window goes to it… */
-  replyShare: 0.5,
-  /** …and no shrinkable part is cut below this many characters. */
+  /** Reply floor when a request names none (see REPLY_FLOORS). */
+  defaultReplyFloor: 1_024,
+  /** No shrinkable part is cut below this many characters. */
   minShrinkChars: 200,
+} as const;
+
+/**
+ * Per-path reply floors. When a prompt does not fit with the full policy
+ * reply, the reply allowance shrinks to this floor before any content is cut.
+ * Below the floor (down to minReplyTokens) only when the protected parts
+ * alone need the room. Live replies for reference: chat 15–60 tokens, tasks
+ * 90–770, proposals about 290, reports 410–540.
+ */
+export const REPLY_FLOORS = {
+  /** Lab answers are short prose. */
+  chat: 1_024,
+  /** A Lab plan is JSON with several objectives and their tasks. */
+  plan: 1_536,
+  /** One written deliverable. */
+  task: 1_024,
+  /** A JSON task list of at most 8 tasks. */
+  coordinationPlan: 1_024,
+  /** Consolidates several results, so it needs the most room. */
+  coordinationReport: 1_536,
 } as const;
 
 export function estimateTokens(text: string): number {
@@ -108,6 +136,10 @@ export type BudgetRequest = {
   historyOmitted?: number;
   /** The final user message. */
   user: readonly PromptPart[];
+  /** Reply allowance the planner gives up content to keep (see REPLY_FLOORS). Default 1,024. */
+  replyFloor?: number;
+  /** Who the refusal explanation addresses: a person's Lab message, or an agent request (default). */
+  subject?: "lab" | "agent";
 };
 
 export type BudgetDiagnostics = {
@@ -144,6 +176,19 @@ function shareCaps(sizes: number[], total: number, floor: number): number[] {
     remaining -= cap;
   });
   return caps;
+}
+
+/**
+ * Refusal for a Lab message: names the message as the problem and gives a
+ * rough character limit — what the message could be with everything else at
+ * its minimum and the smallest reply, rounded down to the nearest 100.
+ */
+function labOverflowMessage(window: number, minReply: number, minimalSystem: string, user: readonly PromptPart[]): string {
+  const userChars = user.reduce((n, p) => n + p.text.length, 0);
+  const rawAvailable = (window - minReply) / (1 + TOKEN_BUDGET.safetyMargin);
+  const fixed = estimateTokens(minimalSystem) + TOKEN_BUDGET.perMessageTokens * 2;
+  const limit = Math.max(0, Math.floor(((rawAvailable - fixed) * TOKEN_BUDGET.charsPerToken) / 100) * 100);
+  return `Your message is too long for the current model. With its ${window.toLocaleString("en")}-token context window, a message can be about ${limit.toLocaleString("en")} characters at most; yours has ${userChars.toLocaleString("en")}. Shorten it or split it into smaller messages.`;
 }
 
 function historyNote(dropped: number): string {
@@ -213,7 +258,10 @@ export function planBudget(request: BudgetRequest): BudgetPlan {
     return {
       ok: false,
       code: "context_overflow",
-      message: `This request is too large for the model's context window of ${window.toLocaleString("en")} tokens: its required parts (instructions, task and output rules) need about ${minimal.estimate.toLocaleString("en")} tokens, plus at least ${minReply.toLocaleString("en")} for the reply. Shorten the task or instructions, or use a model with a larger context window.`,
+      message:
+        request.subject === "lab"
+          ? labOverflowMessage(window, minReply, minimal.system, request.user)
+          : `This request is too large for the model's context window of ${window.toLocaleString("en")} tokens: its required parts (instructions, task and output rules) need about ${minimal.estimate.toLocaleString("en")} tokens, plus at least ${minReply.toLocaleString("en")} for the reply. Shorten the task or instructions, or use a model with a larger context window.`,
       diagnostics: {
         contextWindow: window,
         estimatedInputTokens: minimal.estimate,
@@ -224,9 +272,11 @@ export function planBudget(request: BudgetRequest): BudgetPlan {
     };
   }
 
-  // Flexible content may use the window minus a reply reservation, but required content always gets its room.
-  const desiredReply = Math.min(policyReply, Math.max(minReply, Math.floor(window * TOKEN_BUDGET.replyShare)));
-  const inputBudget = Math.min(window - minReply, Math.max(minimal.estimate, window - desiredReply));
+  // The reply gives way first: content may use everything but the reply floor, so the allowance shrinks from the
+  // policy limit towards the floor before any history or content is cut. Protected parts always get their room,
+  // even if that leaves the reply below the floor (never below minReply, checked above).
+  const replyFloor = Math.min(policyReply, Math.max(minReply, Math.floor(request.replyFloor ?? TOKEN_BUDGET.defaultReplyFloor)));
+  const inputBudget = Math.min(window - minReply, Math.max(minimal.estimate, window - replyFloor));
 
   const finish = (rendered: Rendered, caps: Map<number, number> | null, keptHistory: number): BudgetPlan => {
     const maxOutputTokens = Math.min(policyReply, window - rendered.estimate);
