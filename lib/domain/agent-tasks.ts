@@ -34,8 +34,6 @@ export const TASK_LIMITS = {
   maxAttempts: 3,
   /** Tasks executed per "run queue" request. */
   runBatch: 3,
-  /** A run older than this that never finished is treated as interrupted. */
-  staleRunMinutes: 5,
   /** Characters of each dependency's result passed to the next agent. */
   dependencyContextChars: 6000,
   /** Characters of completed results passed to the coordinator's report, shared across tasks. */

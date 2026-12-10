@@ -223,10 +223,19 @@ export function transitionTask(
   return Number(statement.run(params).changes) > 0;
 }
 
-/** Tasks stuck in `running` (e.g. the server stopped mid-run). */
+/**
+ * Tasks stuck in `running` (e.g. the server stopped mid-run). A task whose
+ * run is still marked running is left alone: the task and its run are only
+ * ever recovered together, so they cannot disagree. (Call after
+ * `failStaleRuns`.)
+ */
 export function listStaleRunningTasks(db: DatabaseSync, workspaceId: string, olderThanIso: string): string[] {
   return db
-    .prepare("SELECT id FROM agent_tasks WHERE workspace_id = ? AND status = 'running' AND started_at < ?")
+    .prepare(
+      `SELECT t.id FROM agent_tasks t
+        WHERE t.workspace_id = ? AND t.status = 'running' AND t.started_at < ?
+          AND NOT EXISTS (SELECT 1 FROM agent_runs r WHERE r.task_id = t.id AND r.status = 'running')`,
+    )
     .all(workspaceId, olderThanIso)
     .map((row) => String(row.id));
 }
@@ -335,12 +344,13 @@ export function finishRun(
   },
   now: string,
   startedAt: string,
-): void {
-  db.prepare(
+): boolean {
+  // Only a run still marked running is finished: one already recovered as interrupted keeps that outcome.
+  const result = db.prepare(
     `UPDATE agent_runs SET status = ?, output = ?, error_code = ?, error_message = ?, input_tokens = ?, output_tokens = ?,
        model = COALESCE(?, model), finished_at = ?, duration_ms = ?,
        estimated_input_tokens = ?, context_window = ?, reply_token_limit = ?, prompt_chars = ?, budget_notes = ?, response_truncated = ?
-     WHERE workspace_id = ? AND id = ?`,
+     WHERE workspace_id = ? AND id = ? AND status = 'running'`,
   ).run(
     values.status,
     values.output,
@@ -355,6 +365,39 @@ export function finishRun(
     workspaceId,
     id,
   );
+  return Number(result.changes) > 0;
+}
+
+/**
+ * Notes on a run that was already finished (recovered as interrupted) that
+ * the provider answered after all. The outcome is not changed; tokens the
+ * late answer used are recorded so the daily budget stays accurate.
+ */
+export function noteLateResult(
+  db: DatabaseSync,
+  workspaceId: string,
+  id: string,
+  usage: { inputTokens: number | null; outputTokens: number | null },
+): void {
+  db.prepare(
+    `UPDATE agent_runs SET
+       error_message = TRIM(COALESCE(error_message, '') || ' ' || ?),
+       input_tokens = COALESCE(input_tokens, ?), output_tokens = COALESCE(output_tokens, ?)
+     WHERE workspace_id = ? AND id = ? AND status <> 'running'`,
+  ).run(LATE_RESULT_NOTE, usage.inputTokens, usage.outputTokens, workspaceId, id);
+}
+
+export const LATE_RESULT_NOTE = "A late result arrived after the run was marked interrupted; it was not applied.";
+
+/**
+ * Marks a finished run as failed when its result could not be applied to its
+ * task, so run and task never disagree.
+ */
+export function failFinishedRun(db: DatabaseSync, workspaceId: string, id: string, code: string, message: string): void {
+  db.prepare(
+    `UPDATE agent_runs SET status = 'failed', error_code = ?, error_message = ?
+     WHERE workspace_id = ? AND id = ? AND status = 'succeeded'`,
+  ).run(code, message, workspaceId, id);
 }
 
 /** Runs left `running` by an interrupted process. */
@@ -362,7 +405,7 @@ export function failStaleRuns(db: DatabaseSync, workspaceId: string, olderThanIs
   const result = db
     .prepare(
       `UPDATE agent_runs SET status = 'failed', error_code = 'interrupted',
-         error_message = 'The run was interrupted before it finished (for example, the server restarted).',
+         error_message = 'The run was interrupted before it finished (for example, the server restarted or the AI provider took longer than allowed).',
          finished_at = ?
        WHERE workspace_id = ? AND status = 'running' AND started_at < ?`,
     )

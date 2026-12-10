@@ -14,7 +14,7 @@ import {
 import { AIProviderError, getProviderFor } from "../ai";
 import { getDb } from "../db/connection";
 import { buildWorkspaceContext } from "../intelligence/context";
-import { finishRun, insertRun } from "../repositories/agent-tasks";
+import { finishRun, insertRun, noteLateResult } from "../repositories/agent-tasks";
 import { authorize, getPolicyLimits } from "../security/permissions";
 import { nowIso } from "../services/result";
 import type { WorkspaceContext } from "../workspace-context";
@@ -33,6 +33,8 @@ import type { WorkspaceContext } from "../workspace-context";
 
 export type RuntimeFailureCode =
   | "denied"
+  /** The run was recovered as interrupted before it finished; its late outcome was not applied. */
+  | "interrupted"
   | "conflict"
   | "agent_inactive"
   | "invalid_configuration"
@@ -144,7 +146,7 @@ export async function executeAgent<T = string>(options: ExecuteOptions<T>): Prom
     message: string,
     extra: { output?: string | null; inputTokens?: number | null; outputTokens?: number | null; budget?: BudgetRecord } = {},
   ): RuntimeResult<T> => {
-    finishRun(
+    const applied = finishRun(
       db,
       ctx.workspaceId,
       runId,
@@ -160,8 +162,16 @@ export async function executeAgent<T = string>(options: ExecuteOptions<T>): Prom
       nowIso(),
       startedAt,
     );
-    return { ok: false, runId, code, message };
+    return applied ? { ok: false, runId, code, message } : notApplied();
   };
+
+  /** The run was already recovered as interrupted: it stays failed, and the caller must not act on this outcome. */
+  const notApplied = (): RuntimeResult<T> => ({
+    ok: false,
+    runId,
+    code: "interrupted",
+    message: "The run took longer than allowed and was marked interrupted; its late result was not applied. You can retry it.",
+  });
 
   if (!resolved.ok) return fail("invalid_configuration", `Agent configuration problem: ${resolved.reason}`);
 
@@ -196,7 +206,7 @@ export async function executeAgent<T = string>(options: ExecuteOptions<T>): Prom
       value = checked.value;
     }
 
-    finishRun(
+    const applied = finishRun(
       db,
       ctx.workspaceId,
       runId,
@@ -204,6 +214,10 @@ export async function executeAgent<T = string>(options: ExecuteOptions<T>): Prom
       nowIso(),
       startedAt,
     );
+    if (!applied) {
+      noteLateResult(db, ctx.workspaceId, runId, usage);
+      return notApplied();
+    }
     return { ok: true, runId, text, value, truncated: result.truncated };
   } catch (error) {
     if (error instanceof AIProviderError) {

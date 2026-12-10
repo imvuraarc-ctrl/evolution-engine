@@ -15,6 +15,7 @@ import {
   type TaskStatus,
 } from "@/lib/domain/agent-tasks";
 import { executeAgent } from "../agents/runtime";
+import { longestRequestTimeoutMs } from "../ai/config";
 import { getDb, transaction } from "../db/connection";
 import * as agentsRepo from "../repositories/agents";
 import * as repo from "../repositories/agent-tasks";
@@ -37,19 +38,38 @@ type Denied = { ok: false; reason: "denied"; message: string };
 
 /* ---------------- recovery ---------------- */
 
-/** Marks runs and tasks left `running` by a stopped server as failed. */
+/** Safety margin added to the longest provider timeout (time spent before and after the AI request itself). */
+export const STALE_RUN_MARGIN_MS = 2 * 60_000;
+
+/**
+ * How old a still-running run must be before it is treated as interrupted:
+ * the longest any AI request is allowed to take with the current settings
+ * (see `longestRequestTimeoutMs`), plus `STALE_RUN_MARGIN_MS`. A run that is
+ * slow but still within its provider's timeout is therefore never recovered.
+ * With the defaults that is 90 s + 2 min = 3.5 min; with
+ * LOCAL_AI_TIMEOUT_MS=300000 it is 7 min (at most 12 min).
+ */
+export function staleRunCutoffMs(): number {
+  return longestRequestTimeoutMs() + STALE_RUN_MARGIN_MS;
+}
+
+/**
+ * Marks runs and tasks left `running` by a stopped server (or a request that
+ * outlived every timeout) as failed — a run and its task together.
+ */
 export function recoverInterruptedRuns(ctx: WorkspaceContext): void {
-  const cutoff = new Date(Date.now() - TASK_LIMITS.staleRunMinutes * 60_000).toISOString();
-  const db = getDb();
-  const stale = repo.listStaleRunningTasks(db, ctx.workspaceId, cutoff);
-  const now = nowIso();
-  repo.failStaleRuns(db, ctx.workspaceId, cutoff, now);
-  for (const id of stale) {
-    repo.transitionTask(db, ctx.workspaceId, id, ["running"], "failed", now, {
-      errorCode: "interrupted",
-      errorMessage: "The run was interrupted before it finished (for example, the server restarted). You can retry it.",
-    });
-  }
+  const cutoff = new Date(Date.now() - staleRunCutoffMs()).toISOString();
+  transaction((db) => {
+    const now = nowIso();
+    repo.failStaleRuns(db, ctx.workspaceId, cutoff, now);
+    for (const id of repo.listStaleRunningTasks(db, ctx.workspaceId, cutoff)) {
+      repo.transitionTask(db, ctx.workspaceId, id, ["running"], "failed", now, {
+        errorCode: "interrupted",
+        errorMessage:
+          "The run was interrupted before it finished (for example, the server restarted or the AI provider took longer than allowed). You can retry it.",
+      });
+    }
+  });
 }
 
 /* ---------------- reads ---------------- */
@@ -363,18 +383,29 @@ export async function runTask(ctx: WorkspaceContext, taskId: string): Promise<Ru
     return { ok: false, code, message: result.message };
   }
 
+  if (!result.ok && result.code === "interrupted") {
+    // Recovery already failed this run and its task together. Leave the task alone: it may have been retried since.
+    return { ok: true, status: "failed", message: result.message };
+  }
+
   // The agent records its own outcome — the only write it is allowed to make.
   const agentCtx: WorkspaceContext = { workspaceId: ctx.workspaceId, actor: { type: "agent", id: agent.id } };
   const recording = authorize(agentCtx, "tasks.record_result");
   const now = nowIso();
-  return transaction((tx) => {
+  return transaction((tx): RunOutcome => {
     if (result.ok && recording.allowed) {
       const output = result.truncated ? `${result.text}\n\n${INCOMPLETE_RESULT_NOTE}` : result.text;
-      repo.transitionTask(tx, ctx.workspaceId, task.id, ["running"], "completed", now, {
+      const recorded = repo.transitionTask(tx, ctx.workspaceId, task.id, ["running"], "completed", now, {
         result: output,
         errorCode: null,
         errorMessage: null,
       });
+      if (!recorded) {
+        // The task left `running` while the agent worked: never report success, and fail the run so both agree.
+        const message = "The task changed while the agent was working, so its result was not applied. You can retry it.";
+        repo.failFinishedRun(tx, ctx.workspaceId, result.runId, "not_applied", message);
+        return { ok: true, status: "failed", message };
+      }
       agentsRepo.recordAgentEvent(
         tx,
         ctx.workspaceId,
@@ -386,7 +417,11 @@ export async function runTask(ctx: WorkspaceContext, taskId: string): Promise<Ru
     }
     const code = result.ok ? "denied" : result.code;
     const message = result.ok ? "The agent was not allowed to record its result." : result.message;
-    repo.transitionTask(tx, ctx.workspaceId, task.id, ["running"], "failed", now, { errorCode: code, errorMessage: message });
+    if (result.ok) repo.failFinishedRun(tx, ctx.workspaceId, result.runId, code, message);
+    if (!repo.transitionTask(tx, ctx.workspaceId, task.id, ["running"], "failed", now, { errorCode: code, errorMessage: message })) {
+      // Already moved on (e.g. recovered as interrupted): its recorded state stands.
+      return { ok: true, status: "failed", message };
+    }
     // Refused before sending: nothing ran, so the attempt is given back. Batches never pick up failed tasks, so
     // there is no automatic retry; a person may retry after shortening the task or raising the context window.
     if (code === "context_overflow") repo.refundAttempt(tx, ctx.workspaceId, task.id);

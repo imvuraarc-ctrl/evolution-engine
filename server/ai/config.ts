@@ -1,5 +1,6 @@
 import "server-only";
 import type { AIConfiguration, ProviderStatus } from "@/lib/domain/ai";
+import { REQUEST_TIMEOUT_MS } from "./http";
 import { PROVIDER_IDS, type ProviderId } from "./types";
 
 /**
@@ -25,6 +26,18 @@ export function parseLocalTimeout(raw: string | null): { ok: true; timeoutMs: nu
   if (!/^\d+$/.test(raw)) return { ok: false };
   const value = Number(raw);
   return value >= LOCAL_TIMEOUT_LIMITS.min && value <= LOCAL_TIMEOUT_LIMITS.max ? { ok: true, timeoutMs: value } : { ok: false };
+}
+
+/**
+ * The longest a single AI request may take with the current settings: the
+ * shared timeout every cloud provider uses, or LOCAL_AI_TIMEOUT_MS when that
+ * is valid and longer. Any agent may pin any provider, so this is the largest
+ * timeout across all of them, not just the selected one.
+ */
+export function longestRequestTimeoutMs(): number {
+  const local = parseLocalTimeout(env("LOCAL_AI_TIMEOUT_MS"));
+  const localMs = local.ok && local.timeoutMs !== null ? local.timeoutMs : REQUEST_TIMEOUT_MS;
+  return Math.max(REQUEST_TIMEOUT_MS, localMs);
 }
 
 /** Bounds for *_CONTEXT_TOKENS settings. */
