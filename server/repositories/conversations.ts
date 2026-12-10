@@ -133,14 +133,6 @@ export function deleteMessage(db: DatabaseSync, workspaceId: string, id: string)
   db.prepare("DELETE FROM messages WHERE workspace_id = ? AND id = ?").run(workspaceId, id);
 }
 
-/** Requests sent by people in the workspace since `sinceIso` (rate limiting). */
-export function countUserMessagesSince(db: DatabaseSync, workspaceId: string, sinceIso: string): number {
-  const row = db
-    .prepare("SELECT COUNT(*) AS n FROM messages WHERE workspace_id = ? AND role = 'user' AND created_at >= ?")
-    .get(workspaceId, sinceIso);
-  return Number(row?.n ?? 0);
-}
-
 /** Tokens consumed by the workspace since `sinceIso` (daily budget). */
 export function sumTokensSince(db: DatabaseSync, workspaceId: string, sinceIso: string): number {
   const row = db

@@ -176,7 +176,15 @@ describe("per-minute rate limit", () => {
         { conversationId, role, kind: "chat", status: "complete", content: "hi", authorId: "local-user", provider: null, model: null, inputTokens: null, outputTokens: null, errorCode: null },
         at(msAgo),
       );
-    return { ...ws, run, message };
+    /** A chat request permitted `msAgo` ms ago, recorded as authorize() records it. */
+    const chat = (msAgo = 0, action: "ai.reply" | "ai.plan" = "ai.reply") =>
+      getDb()
+        .prepare(
+          `INSERT INTO authorization_log (id, workspace_id, actor_type, actor_id, action, tier, decision, reason, created_at)
+           VALUES (?, ?, 'user', 'local-user', ?, 'policy', 'allowed', 'test', ?)`,
+        )
+        .run(crypto.randomUUID(), ws.id, action, at(msAgo));
+    return { ...ws, run, message, chat };
   }
 
   it("is 8 requests per minute", () => {
@@ -186,35 +194,46 @@ describe("per-minute rate limit", () => {
   it("allows the 8th request and refuses the 9th (exact boundary), for every AI action", () => {
     const { user, run } = setup();
     for (let i = 0; i < 7; i++) run();
-    for (const action of ["ai.reply", "ai.plan", "agent.run"] as const) assert.ok(authorize(user, action).allowed, `${action} at 7`);
-    run();
+    // Checking an agent run does not use a request: the run itself is counted when it starts.
+    assert.ok(authorize(user, "agent.run").allowed, "agent.run at 7");
+    // An allowed chat request is counted the moment it is permitted: this is the 8th.
+    assert.ok(authorize(user, "ai.reply").allowed, "ai.reply at 7");
     for (const action of ["ai.reply", "ai.plan", "agent.run"] as const) {
       const decision = authorize(user, action);
       assert.equal(decision.allowed, false, `${action} at 8`);
       assert.match(!decision.allowed ? decision.reason : "", /Rate limit reached \(8 requests per minute\)/);
     }
-    // Non-AI actions are not rate limited.
+    // Refusals are not requests, and non-AI actions are not rate limited.
     assert.ok(authorize(user, "tasks.manage").allowed);
     assert.ok(authorize(user, "plan.apply", { confirmed: true }).allowed);
   });
 
-  it("shares one limit between chat messages and agent runs; replies do not count", () => {
-    const { user, run, message } = setup();
+  it("an allowed ai.plan counts like ai.reply", () => {
+    const { user, run } = setup();
+    for (let i = 0; i < 7; i++) run();
+    assert.ok(authorize(user, "ai.plan").allowed);
+    assert.equal(authorize(user, "agent.run").allowed, false);
+  });
+
+  it("shares one limit between chat requests and agent runs; stored messages themselves do not count", () => {
+    const { user, run, message, chat } = setup();
     for (let i = 0; i < 4; i++) run();
-    for (let i = 0; i < 3; i++) message("user");
-    for (let i = 0; i < 5; i++) message("assistant");
-    assert.ok(authorize(user, "ai.reply").allowed, "7 counted requests");
-    message("user");
+    for (let i = 0; i < 3; i++) chat(0, i === 0 ? "ai.plan" : "ai.reply");
+    for (let i = 0; i < 6; i++) message("user");
+    for (let i = 0; i < 6; i++) message("assistant");
+    assert.ok(authorize(user, "agent.run").allowed, "7 counted requests");
+    chat();
     assert.equal(authorize(user, "agent.run").allowed, false, "8 counted requests");
   });
 
   it("only counts the last 60 seconds", () => {
-    const { user, run, message } = setup();
+    const { user, run, chat } = setup();
     for (let i = 0; i < 6; i++) run(61_000);
-    for (let i = 0; i < 4; i++) message("user", 60_500);
-    for (let i = 0; i < 7; i++) run(59_000);
+    for (let i = 0; i < 4; i++) chat(60_500);
+    for (let i = 0; i < 4; i++) run(59_000);
+    for (let i = 0; i < 3; i++) chat(59_000);
     assert.ok(authorize(user, "agent.run").allowed, "7 within the minute, 10 just outside");
-    message("user", 59_000);
+    chat(59_000);
     assert.equal(authorize(user, "agent.run").allowed, false);
   });
 });
@@ -396,12 +415,22 @@ describe("authorization log", () => {
     }
   });
 
-  it("does not log routine allowed actions (autonomous or within policy) — by design, to keep the log about decisions", () => {
+  it("logs every allowed chat request (what the rate limit counts), but not other routine allowed actions", () => {
     const { id, user, agent } = workspace();
     authorize(user, "tasks.manage");
-    authorize(user, "agent.run");
+    authorize(user, "agent.run"); // the run itself is recorded in agent_runs
+    authorize(user, "workspace.read");
     authorize(agent, "tasks.record_result");
     authorize(agent, "tasks.propose");
     assert.equal(logOf(id).length, 0);
+    authorize(user, "ai.reply");
+    authorize(user, "ai.plan");
+    assert.deepEqual(
+      logOf(id).map((r) => [r.actor_type, r.action, r.tier, r.decision, r.reason]),
+      [
+        ["user", "ai.reply", "policy", "allowed", "AI request within the rate and daily limits"],
+        ["user", "ai.plan", "policy", "allowed", "AI request within the rate and daily limits"],
+      ],
+    );
   });
 });

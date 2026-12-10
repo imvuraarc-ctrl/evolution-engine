@@ -3,7 +3,7 @@ import { ACTIONS, type ActionId, type PolicyLimits } from "@/lib/domain/permissi
 import { MESSAGE_MAX_LENGTH } from "@/lib/domain/conversations";
 import { getDb } from "../db/connection";
 import { countRunsSince, sumRunTokensSince } from "../repositories/agent-tasks";
-import { countUserMessagesSince, sumTokensSince } from "../repositories/conversations";
+import { sumTokensSince } from "../repositories/conversations";
 import type { WorkspaceContext } from "../workspace-context";
 
 /**
@@ -83,12 +83,26 @@ function evaluate(ctx: WorkspaceContext, action: ActionId, options: AuthorizeOpt
   }
 }
 
-/** Decides and records the decision. Denials and protected approvals are logged. */
+/**
+ * Chat requests to the AI provider. Each allowed one is logged when it is
+ * permitted — immediately before the request is sent — so the log is the
+ * record the per-minute rate limit counts. (Agent runs are counted from
+ * `agent_runs`, which records each run as it starts.)
+ */
+const CHAT_REQUEST_ACTIONS: readonly ActionId[] = ["ai.reply", "ai.plan"];
+
+const ALLOWED_REASON = {
+  protected: "Explicitly confirmed by the user",
+  chatRequest: "AI request within the rate and daily limits",
+} as const;
+
+/** Decides and records the decision. Denials, protected approvals and allowed chat requests are logged. */
 export function authorize(ctx: WorkspaceContext, action: ActionId, options: AuthorizeOptions = {}): Decision {
   const decision = evaluate(ctx, action, options);
   const tier = ACTIONS[action].tier;
+  const chatRequest = CHAT_REQUEST_ACTIONS.includes(action);
 
-  if (!decision.allowed || tier === "protected") {
+  if (!decision.allowed || tier === "protected" || chatRequest) {
     getDb()
       .prepare(
         `INSERT INTO authorization_log (id, workspace_id, actor_type, actor_id, action, tier, decision, reason, created_at)
@@ -102,17 +116,32 @@ export function authorize(ctx: WorkspaceContext, action: ActionId, options: Auth
         action,
         tier,
         decision.allowed ? "allowed" : "denied",
-        decision.allowed ? "Explicitly confirmed by the user" : decision.reason,
+        !decision.allowed ? decision.reason : tier === "protected" ? ALLOWED_REASON.protected : ALLOWED_REASON.chatRequest,
         new Date().toISOString(),
       );
   }
   return decision;
 }
 
-/** AI requests (chat messages and agent runs) since a time — shared rate limit. */
+/** Chat requests permitted since a time: new messages, plans and retries alike. */
+function countChatRequestsSince(ctx: WorkspaceContext, sinceIso: string): number {
+  const placeholders = CHAT_REQUEST_ACTIONS.map(() => "?").join(", ");
+  const row = getDb()
+    .prepare(
+      `SELECT COUNT(*) AS n FROM authorization_log
+        WHERE workspace_id = ? AND decision = 'allowed' AND action IN (${placeholders}) AND created_at >= ?`,
+    )
+    .get(ctx.workspaceId, ...CHAT_REQUEST_ACTIONS, sinceIso);
+  return Number(row?.n ?? 0);
+}
+
+/**
+ * AI requests since a time — the shared per-minute rate limit. Chat requests
+ * (including failed and retried replies) plus agent runs, each counted the
+ * moment it is permitted or started, so simultaneous requests see each other.
+ */
 function aiRequestsSince(ctx: WorkspaceContext, sinceIso: string): number {
-  const db = getDb();
-  return countUserMessagesSince(db, ctx.workspaceId, sinceIso) + countRunsSince(db, ctx.workspaceId, sinceIso);
+  return countChatRequestsSince(ctx, sinceIso) + countRunsSince(getDb(), ctx.workspaceId, sinceIso);
 }
 
 /** Tokens used by chat and agent runs since a time — shared daily budget. */

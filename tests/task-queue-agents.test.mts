@@ -17,7 +17,7 @@ import { insertObjective } from "@/server/repositories/objectives";
 import { insertProject } from "@/server/repositories/projects";
 import { createAgent, installStarterTeam, setAgentStatus, updateAgent } from "@/server/services/agents";
 import { assignTask, createTask, queueTask, runTask } from "@/server/services/agent-tasks";
-import { sendMessage } from "@/server/services/intelligence";
+import { retryLastReply, sendMessage } from "@/server/services/intelligence";
 import type { WorkspaceContext } from "@/server/workspace-context";
 
 const form = (values: Record<string, string>) => new Map(Object.entries(values));
@@ -127,6 +127,8 @@ describe("task queue and agents (services)", () => {
   const realFetch = globalThis.fetch;
   let dir = "";
   let requests = 0;
+  /** When set, the fake model answers with a 503 error. */
+  let failing = false;
   let seq = 0;
 
   before(() => {
@@ -144,6 +146,7 @@ describe("task queue and agents (services)", () => {
     globalThis.fetch = (async () => {
       requests++;
       await new Promise((resolve) => setTimeout(resolve, 20));
+      if (failing) return new Response("model unavailable", { status: 503 });
       return new Response(
         JSON.stringify({
           model: "test-model",
@@ -166,6 +169,7 @@ describe("task queue and agents (services)", () => {
   function workspace() {
     const id = `ws-queue-${++seq}`;
     requests = 0;
+    failing = false;
     const now = new Date().toISOString();
     getDb().prepare("INSERT INTO workspaces (id, name, created_at, updated_at) VALUES (?, ?, ?, ?)").run(id, id, now, now);
     const ctx: WorkspaceContext = { workspaceId: id, actor: { type: "user", id: "local-user" } };
@@ -407,5 +411,45 @@ describe("task queue and agents (services)", () => {
     assert.equal(results.filter((r) => !r.ok && r.reason === "denied").length, 2);
     assert.equal(requests, 8);
     assert.equal(Number(getDb().prepare("SELECT COUNT(*) AS n FROM messages WHERE workspace_id = ? AND role = 'user'").get(id)?.n), 8);
+  });
+
+  it("a chat retry counts toward the per-minute limit like any other AI request", async () => {
+    const { id, ctx } = workspace();
+    failing = true;
+    const sent = await sendMessage(ctx, null, { content: "Hello?", mode: "ask", projectId: null });
+    assert.ok(sent.ok && sent.replyStatus === "error");
+    const conversationId = sent.conversationId;
+    // 1 message + 7 retries = 8 requests, all allowed even though each reply failed.
+    for (let i = 0; i < 7; i++) {
+      const retried = await retryLastReply(ctx, conversationId);
+      assert.ok(retried.ok && retried.replyStatus === "error", `retry ${i + 1}`);
+    }
+    assert.equal(requests, 8);
+    const refused = await retryLastReply(ctx, conversationId);
+    assert.ok(!refused.ok && refused.reason === "denied", "the 9th request (a retry) is refused");
+    assert.match(!refused.ok ? refused.message : "", /Rate limit reached/);
+    assert.equal(requests, 8, "no request was sent");
+    // The failed reply is still there to retry later, and only one person's message was ever stored.
+    const messages = getDb().prepare("SELECT role, status FROM messages WHERE conversation_id = ? ORDER BY created_at").all(conversationId);
+    assert.deepEqual(messages.map((m) => `${m.role}:${m.status}`), ["user:complete", "assistant:error"]);
+    const allowed = getDb().prepare("SELECT COUNT(*) AS n FROM authorization_log WHERE workspace_id = ? AND decision = 'allowed' AND action = 'ai.reply'").get(id);
+    assert.equal(Number(allowed?.n), 8);
+  });
+
+  it("a chat request refused because no provider is configured is not counted", async () => {
+    const { id, ctx } = workspace();
+    const saved = process.env.EVOLUTION_AI_PROVIDER;
+    delete process.env.EVOLUTION_AI_PROVIDER;
+    try {
+      for (let i = 0; i < 9; i++) {
+        const result = await sendMessage(ctx, null, { content: "Hi", mode: "ask", projectId: null });
+        assert.ok(!result.ok && result.reason === "not_configured");
+      }
+    } finally {
+      process.env.EVOLUTION_AI_PROVIDER = saved;
+    }
+    assert.equal(Number(getDb().prepare("SELECT COUNT(*) AS n FROM authorization_log WHERE workspace_id = ?").get(id)?.n), 0);
+    const sent = await sendMessage(ctx, null, { content: "Now configured", mode: "ask", projectId: null });
+    assert.ok(sent.ok, "the limit was not used up");
   });
 });

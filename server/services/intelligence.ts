@@ -77,11 +77,12 @@ export async function getContextSummary(ctx: WorkspaceContext, projectId: string
 
 /* ---------------- conversation turns ---------------- */
 
+/**
+ * Checks a chat request just before it is sent. An allowed `ai.reply` /
+ * `ai.plan` decision is what the per-minute rate limit counts, so the
+ * provider is checked first: a request that cannot be sent is not counted.
+ */
 function preflight(ctx: WorkspaceContext, mode: ComposerMode): { provider: AIProvider } | SendFailure {
-  const decision = authorize(ctx, mode === "plan" ? "ai.plan" : "ai.reply");
-  if (!decision.allowed) return { ok: false, reason: "denied", message: decision.reason };
-  authorize(ctx, "workspace.read");
-
   const provider = getActiveProvider();
   if (!provider) {
     return {
@@ -90,6 +91,10 @@ function preflight(ctx: WorkspaceContext, mode: ComposerMode): { provider: AIPro
       message: "No AI provider is configured. Add an API key on the server to use the Evolution Lab.",
     };
   }
+
+  const decision = authorize(ctx, mode === "plan" ? "ai.plan" : "ai.reply");
+  if (!decision.allowed) return { ok: false, reason: "denied", message: decision.reason };
+  authorize(ctx, "workspace.read");
   return { provider };
 }
 
