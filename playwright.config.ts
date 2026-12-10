@@ -1,0 +1,66 @@
+import os from "node:os";
+import path from "node:path";
+import { defineConfig, devices } from "@playwright/test";
+
+/**
+ * End-to-end tests. Run them with `npm run test:e2e` (see e2e/run.mjs),
+ * which creates a fresh temporary folder for this run's database and deletes
+ * it afterwards. The app never touches the main or the shared test database
+ * here, and its AI provider is the fake model server in e2e/support.
+ */
+const runDir = process.env.E2E_RUN_DIR ? path.resolve(process.env.E2E_RUN_DIR) : "";
+if (!runDir || !runDir.startsWith(path.resolve(os.tmpdir()) + path.sep)) {
+  throw new Error("Start the end-to-end tests with `npm run test:e2e`: it creates a fresh temporary database for the run.");
+}
+
+export const APP_PORT = 3123;
+const FAKE_MODEL_PORT = 3124;
+/** A small context window, so a long Lab message is refused; every other flow still fits. */
+export const E2E_CONTEXT_TOKENS = 3072;
+
+export default defineConfig({
+  testDir: "./e2e",
+  outputDir: "./.e2e-artifacts/test-results",
+  fullyParallel: false,
+  workers: 1,
+  retries: 0,
+  forbidOnly: true,
+  reporter: [["list"]],
+  timeout: 60_000,
+  expect: { timeout: 15_000 },
+  use: {
+    baseURL: `http://127.0.0.1:${APP_PORT}`,
+    trace: "retain-on-failure",
+    screenshot: "only-on-failure",
+  },
+  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } }],
+  webServer: [
+    {
+      command: "node e2e/support/fake-model-server.mjs",
+      url: `http://127.0.0.1:${FAKE_MODEL_PORT}/health`,
+      env: { FAKE_MODEL_PORT: String(FAKE_MODEL_PORT) },
+      reuseExistingServer: false,
+      timeout: 20_000,
+    },
+    {
+      command: `node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port ${APP_PORT}`,
+      url: `http://127.0.0.1:${APP_PORT}`,
+      // Never attach to a server that is already running: it would use another database.
+      reuseExistingServer: false,
+      timeout: 60_000,
+      // Process variables win over .env.local, so every AI setting is pinned here.
+      env: {
+        EVOLUTION_ENGINE_DB_PATH: path.join(runDir, "e2e.sqlite"),
+        EVOLUTION_AI_PROVIDER: "local",
+        LOCAL_AI_BASE_URL: `http://127.0.0.1:${FAKE_MODEL_PORT}/v1`,
+        LOCAL_AI_MODEL: "fake-e2e-model",
+        LOCAL_AI_CONTEXT_TOKENS: String(E2E_CONTEXT_TOKENS),
+        LOCAL_AI_TIMEOUT_MS: "20000",
+        LOCAL_AI_API_KEY: "",
+        ANTHROPIC_API_KEY: "",
+        OPENAI_API_KEY: "",
+        GEMINI_API_KEY: "",
+      },
+    },
+  ],
+});

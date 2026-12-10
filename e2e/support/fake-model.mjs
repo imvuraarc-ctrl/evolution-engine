@@ -1,0 +1,130 @@
+// A deterministic stand-in for an OpenAI-compatible model server (the API
+// Ollama serves at /v1), used ONLY by the end-to-end tests.
+//
+// It is a separate process on 127.0.0.1. The app never imports this file: in
+// e2e runs the app's normal "local" provider is simply pointed at this
+// server through LOCAL_AI_BASE_URL, so no fake code exists inside the app
+// and nothing here can activate in normal use.
+//
+// Replies are chosen from the request text, so every run gets the same
+// answers:
+// - a Lab plan request        -> a valid plan JSON (one objective, two tasks)
+// - a coordinator plan request -> a valid proposal JSON (two tasks, t2 needs t1)
+// - a coordinator report       -> a short consolidated report
+// - an agent task              -> "Fake result for <task title>."
+// - anything else (Lab chat)   -> a one-sentence reply
+import { createServer } from "node:http";
+
+export const FAKE_MODEL = "fake-e2e-model";
+
+/** Exact text the fake server returns, exported so tests can look for it. */
+export const FAKE_TEXT = {
+  chat: "Fake reply: a context window is how much text the model can consider at once.",
+  report: "Fake final report: the research and the plan fit together; no gaps found.",
+  planObjective: "Launch the community newsletter",
+  coordinationTasks: ["Research newsletter tools", "Plan the first issue"],
+};
+
+const PLAN = {
+  summary: "A small plan to launch the newsletter.",
+  objectives: [
+    {
+      title: FAKE_TEXT.planObjective,
+      description: "The first issue is sent to subscribers.",
+      priority: "high",
+      deadline: null,
+      tasks: [{ title: "Choose a newsletter tool" }, { title: "Write the first issue" }],
+    },
+  ],
+  assumptions: ["The audience is local."],
+  risks: ["Few early subscribers."],
+};
+
+const PROPOSAL = {
+  summary: "Research the tools first, then plan the first issue.",
+  tasks: [
+    {
+      ref: "t1",
+      title: FAKE_TEXT.coordinationTasks[0],
+      description: "List three newsletter tools with their costs.",
+      role: "researcher",
+      priority: "high",
+      depends_on: [],
+    },
+    {
+      ref: "t2",
+      title: FAKE_TEXT.coordinationTasks[1],
+      description: "Outline the sections of the first issue.",
+      role: "planner",
+      priority: "medium",
+      depends_on: ["t1"],
+    },
+  ],
+};
+
+/**
+ * The reply text for one chat-completions request body.
+ * @param {{ messages?: { role: string; content: string }[] }} body
+ * @returns {string}
+ */
+export function fakeReplyText(body) {
+  const messages = Array.isArray(body?.messages) ? body.messages : [];
+  const system = messages.find((m) => m.role === "system")?.content ?? "";
+  const user = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
+
+  if (system.includes("structured plan proposal")) return JSON.stringify(PLAN);
+  if (user.includes("Available specialist agents:")) return JSON.stringify(PROPOSAL);
+  if (user.includes("Write a consolidated report")) return FAKE_TEXT.report;
+  const task = /^Task: (.*)$/m.exec(user);
+  if (task) return `Fake result for ${task[1]}.`;
+  return FAKE_TEXT.chat;
+}
+
+/**
+ * A full chat-completions response, in the OpenAI-compatible shape.
+ * @param {{ messages?: { role: string; content: string }[] }} body
+ */
+export function fakeCompletion(body) {
+  const content = fakeReplyText(body);
+  return {
+    model: FAKE_MODEL,
+    choices: [{ index: 0, message: { role: "assistant", content }, finish_reason: "stop" }],
+    usage: { prompt_tokens: 100, completion_tokens: Math.ceil(content.length / 4) },
+  };
+}
+
+/**
+ * Starts the fake server on 127.0.0.1. GET /health answers "ok";
+ * POST /v1/chat/completions answers with fakeCompletion.
+ * @param {number} port
+ * @returns {Promise<import("node:http").Server>}
+ */
+export function startFakeModelServer(port) {
+  const server = createServer((req, res) => {
+    if (req.method === "GET" && req.url === "/health") {
+      res.writeHead(200, { "content-type": "text/plain" }).end("ok");
+      return;
+    }
+    if (req.method !== "POST" || req.url !== "/v1/chat/completions") {
+      res.writeHead(404).end();
+      return;
+    }
+    let raw = "";
+    req.setEncoding("utf8");
+    req.on("data", (chunk) => (raw += chunk));
+    req.on("end", () => {
+      let body;
+      try {
+        body = JSON.parse(raw);
+      } catch {
+        res.writeHead(400).end();
+        return;
+      }
+      res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(fakeCompletion(body)));
+    });
+  });
+  return new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(port, "127.0.0.1", () => resolve(server));
+  });
+}

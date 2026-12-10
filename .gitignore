@@ -46,3 +46,6 @@ next-env.d.ts
 
 # Claude Code local settings and launch configuration
 /.claude/
+
+# end-to-end test output (screenshots, traces)
+/.e2e-artifacts/

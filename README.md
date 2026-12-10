@@ -78,6 +78,20 @@ npm.cmd run build             # production build
 The tests never call a real AI provider (they use a fake model) and never touch your databases: each
 test file creates a temporary database and deletes it afterwards.
 
+### End-to-end tests (in a real browser)
+
+```powershell
+npx.cmd playwright install chromium   # once, after npm install (downloads the test browser)
+npm.cmd run test:e2e                  # builds the app, then runs the browser tests
+```
+
+These click through the main flows (projects, objectives, Lab chat and plans, agents, tasks,
+coordination) in Chromium. Each run starts the app on `127.0.0.1:3123` with its own fresh temporary
+database, deleted when the run ends, and a small fake AI server on `127.0.0.1:3124`. Neither Ollama nor
+a paid provider is involved. Ports 3123 and 3124 must be free. Full-page screenshots of every main screen
+are saved to `.e2e-artifacts/screenshots/` (not committed). Add `-- --no-build` to reuse the last build,
+or `-- --headed` to watch.
+
 ## Databases
 
 - **Main database:** `.data/evolution-engine.sqlite`, used whenever `EVOLUTION_ENGINE_DB_PATH` is not
