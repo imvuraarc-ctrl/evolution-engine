@@ -1,36 +1,123 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Evolution Engine
 
-## Getting Started
+Evolution Engine is a personal workspace that turns objectives into organized work. You keep projects
+and objectives in it, ask the **Evolution Lab** about them or have it propose plans that you approve,
+and hand written tasks to a small team of AI **agents** under your supervision. It runs on your own
+computer, stores everything in a local SQLite file, and can use a local model (Ollama) so nothing
+leaves the machine.
 
-First, run the development server:
+## Roadmap
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+The phases come from `lib/navigation.ts` (`roadmapPhases`), which is also what the app shows.
+The app is currently in **Phase 3**.
+
+| Phase | Name | Goal | Status |
+| --- | --- | --- | --- |
+| 0 | Foundation | Workspace shell, navigation and design system | Done |
+| 1 | Persistent workspace | Projects, objectives and an activity log, saved locally | Done (no dedicated automated tests yet) |
+| 2 | Intelligence foundation | AI conversations with workspace context and plan proposals | Done (chat budgeting and limits tested; plan flow lightly tested) |
+| 3 | Agent workforce | Configurable agents, task queue, runtime and supervised coordination | In progress, see [docs/phase-3-checklist.md](docs/phase-3-checklist.md) |
+| 4 | Accounts & cloud data | Sign-in, hosted database and multiple workspaces | Not started |
+| 5 | Sandboxed execution | Build and test in isolated environments | Not started |
+| 6 | Deploy & maintain | Ship to your own destinations with rollback | Not started |
+| 7 | Graduated autonomy | Policy-governed autonomy that keeps improving | Not started |
+
+## Requirements
+
+- **Windows** (the commands below use PowerShell; the app itself is plain Node.js).
+- **Node.js 22.13 or newer** (`package.json` → `engines`). The database uses Node's built-in
+  `node:sqlite`, so no database server is needed.
+- **Ollama** with the **`qwen2.5:3b`** model for local AI (`ollama pull qwen2.5:3b`). Cloud providers
+  (Anthropic, OpenAI, Gemini) are supported but optional, and they cost money.
+
+## Setup (Windows)
+
+```powershell
+cd C:\dev\evolution-engine
+npm.cmd ci
+Copy-Item .env.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then edit `.env.local`. It is git-ignored and read only by the server. `.env.example` explains every
+setting. The ones that matter for a local setup:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Setting | What it is for |
+| --- | --- |
+| `EVOLUTION_AI_PROVIDER` | Which provider answers: `local`, `anthropic`, `openai` or `gemini`. Empty means AI is off. |
+| `LOCAL_AI_BASE_URL` | The Ollama endpoint (use `127.0.0.1`, not `localhost`, on Windows). |
+| `LOCAL_AI_MODEL` | The model name, e.g. `qwen2.5:3b`. |
+| `LOCAL_AI_CONTEXT_TOKENS` | The model's context window. Match Ollama's `OLLAMA_CONTEXT_LENGTH`. |
+| `LOCAL_AI_TIMEOUT_MS` | How long one local request may take. Slow CPU-only models need more than the default. |
+| `EVOLUTION_AI_DAILY_TOKEN_LIMIT` | Optional daily token budget (default 300,000). |
+| `EVOLUTION_ENGINE_DB_PATH` | Optional database file; leave it unset (commented out) for the main database. |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+API keys for cloud providers go in `.env.local` too, and are never sent to the browser.
 
-## Learn More
+## Running
 
-To learn more about Next.js, take a look at the following resources:
+```powershell
+cd C:\dev\evolution-engine
+npm.cmd run dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Open <http://localhost:3000> (or <http://127.0.0.1:3000>). The database is created and migrated
+automatically on first use.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**Local only:** `npm run dev` and `npm run start` bind to `127.0.0.1`, so other devices on your network
+cannot reach the app. That is deliberate until sign-in exists (Phase 4).
 
-## Deploy on Vercel
+## Testing
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```powershell
+npm.cmd test                  # all tests (Node's built-in test runner)
+npm.cmd run lint              # ESLint
+npx.cmd tsc --noEmit --strict # strict type check
+npm.cmd run build             # production build
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The tests never call a real AI provider (they use a fake model) and never touch your databases: each
+test file creates a temporary database and deletes it afterwards.
+
+## Databases
+
+- **Main database:** `.data/evolution-engine.sqlite`, used whenever `EVOLUTION_ENGINE_DB_PATH` is not
+  set. This is your real workspace.
+- **Test database:** `.data/local-ai-test.sqlite`, an isolated copy for trying things against a live
+  model. Point a server at it with the `EVOLUTION_ENGINE_DB_PATH` environment variable, on a different
+  port, so the main database is never touched:
+
+  ```powershell
+  $env:EVOLUTION_ENGINE_DB_PATH = "C:\dev\evolution-engine\.data\local-ai-test.sqlite"
+  npm.cmd run dev -- --port 3123
+  ```
+
+- `.data/` is git-ignored: the databases are not in the repository and are not backed up by Git.
+
+**Backup habit:** before anything that changes the database's structure (a new migration ships with
+the code and runs on the next start), stop the server and copy the file, e.g.
+`.data/evolution-engine.backup-before-v6-YYYY-MM-DD.sqlite`. Copy it only while the server is stopped.
+
+## Safety
+
+What the AI can and cannot do today, as enforced by the server (`lib/domain/permissions.ts`,
+`server/security/permissions.ts`):
+
+- **No external actions.** Agents and the Lab only produce text for you to review. Acting in other
+  apps or accounts, publishing anything, and spending or transferring money exist only as switched-off
+  permissions, refused for everyone. Agents have no tools, no web access and cannot run code.
+- **Three permission levels.** *Autonomous* actions are routine and stay inside the app. *Policy*
+  actions are allowed within enforced limits. *Protected* actions always need your explicit
+  confirmation.
+- **Confirmation required** to turn a plan's objectives into real objectives (`plan.apply`) and to
+  approve a coordination's task plan (`coordination.approve`). An agent can never give that
+  confirmation.
+- **People only:** only a person can start agent runs, manage agents and tasks, or chat with the
+  Lab. An agent may only record its own task result and, as a coordinator, propose tasks that stay
+  inactive until you approve them.
+- **Rate limit:** 8 AI requests per minute, shared by chat (including retries) and agent runs.
+- **Daily budget:** a daily token budget (default 300,000, `EVOLUTION_AI_DAILY_TOKEN_LIMIT`) shared by
+  chat and agents; it resets at local midnight.
+- **Audit trail:** refusals, confirmed protected actions and every permitted chat request are written
+  to an authorization log in the database; agent runs and task changes are recorded with who did them.
+- **Size limits:** every request is fitted to the model's context window before it is sent, and
+  refused with a clear message if it cannot fit.
