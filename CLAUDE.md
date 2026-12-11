@@ -54,11 +54,19 @@ The owner is learning to program and pastes assignments written by an architect 
 > allowed only if it is at least as easy to use as the familiar one it
 > replaces. Usability always wins over aesthetics.
 
-Thesis: a precision instrument for directing intelligence. Spec: `docs/design/design-language.md`;
+Thesis (v3, "Console 2050"): a home console for directing intelligence, as if a beloved
+turn-of-the-millennium console maker had released its successor in 2050. Optimistic, friendly and
+tactile, with atelier restraint; one coherent object, never retro. Spec: `docs/design/design-language.md`;
 creative direction: `docs/design/2040-design-brief.md`; preview: `/design-preview`. The language is
 **awaiting owner approval**: existing screens keep their current style until the spec's migration plan
 is approved. Never restyle a screen ahead of that.
 
+- **IP boundary:** the console inspiration may be named in `docs/design` only. No console brand names,
+  logos, swirls, brand orange, start-up sounds, typefaces or hardware shapes anywhere in the product
+  (a unit test checks the names).
+- **Ceramic body + obsidian displays:** the frame (navigation rail, top bar, Companion Module) is warm
+  ivory ceramic; content always sits on obsidian displays. Use the ceramic tokens on the body, including
+  the deep signal colours.
 - **Never imply a feature the app doesn't have.** Show only real data and real states; label sample
   data. Memory, learning, integrations and autonomy levels are not drawn until they exist.
 - **Semantic light:** colour carries meaning, never decoration.
@@ -68,11 +76,14 @@ is approved. Never restyle a screen ahead of that.
   - **Amber = needs attention. Oxide = errors only.** Completed is calm ivory, not green.
   - Status is never colour alone: always a shape and a word. Every text pair meets WCAG 2.2 AA
     (`tests/design-tokens.test.mts`).
-- **Three type voices:**
+- **Four type voices:**
   - Instrument Sans for all interface text.
   - Cormorant Garamond for display moments only: titles, empty states, the Overview headline. Never
     for controls or data.
   - JetBrains Mono with tabular figures for every number and measurement.
+  - Doto (dot-matrix) only in the Companion Module and the start-up ritual.
+- **Tactile controls:** every control has rest, hover, pressed, focus and disabled states; a press
+  moves it 1px towards its bottom-right shadow.
 - **Motion only to communicate:**
   - Responses take 120–200ms, spatial moves 300–500ms; one easing, no bounce.
   - Animate only `opacity` and `transform`.
@@ -85,7 +96,8 @@ is approved. Never restyle a screen ahead of that.
   - Anything structurally new is a proposal that needs owner approval.
 - **NEVER:** neon, saturated gradients, glowing borders, HUD clutter, floating random windows, glass on
   content, gamer aesthetics, decorative animation, fake metrics, fake AI activity, stock "AI sparkle"
-  icons.
+  icons. Also: retro pixel art beyond the dot-matrix voice, toy-like or cartoonish elements, mascots,
+  chrome logo effects.
 
 ## 5. Report format
 
