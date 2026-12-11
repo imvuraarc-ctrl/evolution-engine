@@ -60,6 +60,24 @@ every social screen.
 
 ---
 
+## The feed is the soul
+
+Owner direction, 2026-12-11 (verbatim):
+
+"When people open the home screen, they should see a social media feed that
+AI has determined aligns with their personal interests and benefits their
+workflow, using our colour system. All the tabs on the left of the screen
+should be at the top of the screen, horizontally. The social media feed is
+the soul of the entire website. Anyone can post anything. The Evolution
+Engine is analysing the posts you leave, the thoughts you have, and studying
+your workflow habits and fears for you, and making live suggestions that can
+improve your life. Instead of you speaking to the AI, the AI speaks to you,
+and always has your best interest in mind."
+
+Spec (proposal): [feed.md](feed.md). Preview: `/design-preview/home` (sample data).
+
+---
+
 ## Notes (not part of the verbatim text)
 
 - Status: **vision only**. Nothing in the app implements it yet; the concept preview at

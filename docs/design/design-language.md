@@ -2,7 +2,7 @@
 
 Status: **approved by the owner; rolling out in stages.** Stage 1 (done): the console shell, the Companion Module with real
 data, the start-up ritual with real checks, the Overview as the Home screen, and requests-this-minute on Settings. Every
-other screen keeps its old style inside a light display until its own stage (see §11a).
+other screen kept its old style inside a light display until its own stage; Stage 2 finished that (see §11a).
 The tokens exist in `lib/design/tokens.ts` and the "Design DNA" sections of `app/globals.css`, and the hidden page `/design-preview`
 shows them. Creative direction: [`2040-design-brief.md`](./2040-design-brief.md).
 
@@ -100,9 +100,15 @@ proposals.
 1. **Gold means the owner decides.** Use it for the single primary action on a screen, approval and
    confirmation buttons, and the "You" mark in change history. Never use it for decoration, links,
    headings or the logo. A screen normally shows one gold element.
-2. **Sapphire means a model is working right now.** It marks a run in progress, a reply being generated,
-   or the slow pulse on the motif. When nothing is running there is no blue on screen, and finished AI
-   work is ivory, not blue.
+2. **Sapphire is the machine's voice.** (Amended by the owner, 2026-12-11.)
+   - **Live:** glow, pulse, orbit and filled sapphire marks appear only while a model is working right
+     now: a run in progress, a reply being generated, the slow pulse on the motif. Finished AI work is
+     ivory, not blue.
+   - **Static voice:** one thin, static sapphire edge marks a card written by the engine (feed cards,
+     docs/social/feed.md). It never glows, never moves and is never filled; human cards carry the gold
+     edge instead.
+   - Apart from those two uses there is no blue on screen. A unit test keeps the sapphire classes to the
+     live-work components and the engine-card edge.
 3. **Amber means look here.** It marks a coordination awaiting approval, shortened context, a budget at
    80% or more, a blocked dependency, and setup that is missing.
 4. **Oxide means something failed.** It marks failed runs, failed tasks, refused requests and form
@@ -561,8 +567,13 @@ commit.
   in `app/globals.css`). This keeps every unconverted screen exactly as it was.
 - **Translucency (owner direction, after Stage 1):** §5b. The owner chose Strong (2026-12-11); the switch stays in
   Settings → Appearance as a permanent preference (and in /design-preview).
-- **Stage 2 (next):** step 4 onwards: Agents, Tasks and Coordination, then the Lab, then Projects, Objectives, Activity and
-  Settings; `components/ui` moves over with the first screen that needs each part. Step 8 removes the old tokens.
+- **Stage 2 (done, 2026-12-11):** step 4 onwards, in three groups: Agents, Tasks and Coordination; the Evolution Lab;
+  Projects, Objectives, Activity and Settings. `components/ui` moved over with the first screen that needed each part.
+  Step 8 removed the old violet tokens: the app's semantic colour names now resolve to the obsidian palette at the root,
+  so every content display is obsidian. Screens keep their `data-display="obsidian"` marker (a unit test checks the
+  layouts). Owner steer: the owner's Lab messages carry a gold hairline, and the Lab's only gold is "Apply plan".
+- **Next:** Home & the engine's voice (docs/social/feed.md) moves navigation to the top bar; it is not started until the
+  owner approves the preview.
 - The guard test (`tests/design-tokens.test.mts`) lists the files allowed to use the `dna` tokens; each stage adds its
   screens there.
 

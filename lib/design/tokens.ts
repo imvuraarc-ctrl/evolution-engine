@@ -11,7 +11,8 @@
  *
  * Semantic light: colour carries meaning, never decoration.
  *   gold     = human authority (the owner's decisions; rare)
- *   sapphire = machine intelligence at work (live AI activity only)
+ *   sapphire = the machine's voice: glow and motion only while AI work is live;
+ *              a thin static edge on engine-written cards (owner decision 2026-12-11)
  *   amber    = needs attention
  *   oxide    = error
  */

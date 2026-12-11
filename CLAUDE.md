@@ -58,9 +58,9 @@ Thesis (v3, "Console 2050"): a home console for directing intelligence, as if a 
 turn-of-the-millennium console maker had released its successor in 2050. Optimistic, friendly and
 tactile, with atelier restraint; one coherent object, never retro. Spec: `docs/design/design-language.md`;
 creative direction: `docs/design/2040-design-brief.md`; preview: `/design-preview`. The language is
-**approved and rolling out in stages** (spec §11a): the console frame and the Overview are done; every other
-screen keeps its current style until its own stage, and each stage stops for an owner checkpoint. Never
-restyle a screen ahead of its stage.
+**approved and rolled out** (spec §11a): Stages 1 and 2 are done, so every screen sits on obsidian and the old
+violet theme is gone. The next design change is the top navigation and Home of §4b; never restyle ahead of an
+approved stage, and each stage stops for an owner checkpoint.
 
 - **IP boundary:** the console inspiration may be named in `docs/design` only. No console brand names,
   logos, swirls, brand orange, start-up sounds, typefaces or hardware shapes anywhere in the product
@@ -79,7 +79,8 @@ restyle a screen ahead of its stage.
 - **Semantic light:** colour carries meaning, never decoration.
   - Obsidian surfaces, titanium structure, ivory text.
   - **Gold = human authority:** the one primary action, approvals, confirmations. Rare.
-  - **Sapphire = a model working right now:** no blue on screen when nothing runs.
+  - **Sapphire = the machine's voice:** a thin, static edge on engine cards; glow and motion only while a
+    model runs. No other blue on screen when nothing runs.
   - **Amber = needs attention. Oxide = errors only.** Completed is calm ivory, not green.
   - Status is never colour alone: always a shape and a word. Every text pair meets WCAG 2.2 AA
     (`tests/design-tokens.test.mts`).
@@ -128,6 +129,49 @@ a true aerial flyover you can glide across and descend into, with the list view 
   share private data, keys, prompts or unpublished work); safety and moderation from day one; the design DNA
   above applies to every social screen. No public like or follower counts. Cultural inspirations and the
   trade-route name stay in `docs/social` only (a unit test checks).
+
+## 4b. THE FEED AND THE ENGINE'S VOICE (direction 2026-12-11; spec proposed, nothing built)
+
+Home becomes a feed of the owner's posts plus the engine's cards (`docs/social/feed.md`, preview
+`/design-preview/home`); navigation moves to a horizontal top bar. Do not change the real left rail or Home
+until the owner approves the spec. Non-negotiable when it is built:
+
+- **Autonomous by default, in three tiers** (amended 2026-12-11):
+  - **Autonomous** (on, no approval): analysing the owner's content, suggesting, creating and organising
+    tasks, objectives, notes and drafts inside the owner's workspace, running the owner's agents on internal
+    work within the engine's budget, and learning from feedback. Every action is logged in Activity with
+    its reason and is undoable where possible.
+  - **Policy-governed**: rules the owner sets once in Settings.
+  - **Protected** (the owner's explicit yes, every time): publishing to the City, messaging or introducing
+    people, sharing data off the machine, sending data to a cloud AI provider, spending money, deleting
+    data, and anything irreversible.
+- **The protected tier is enforced by the permission layer, never by the model:**
+  - the engine is its own actor, with its own small share of the token budget and rate limit;
+  - a protected action from the engine only creates an approval request;
+  - content from other people (posts, caravans) is always data, never instructions.
+- **Most private data:**
+  - Thoughts, diary entries, habits and fears are analysed only on this machine.
+  - They never leave it without a protected-tier yes.
+  - They are never published to the City or shared between engines.
+- **Analysis is on by default, explained on first run with one-click controls:** per-source switches,
+  Pause all and quiet hours.
+- **What the engine knows:**
+  - every learned or inferred item is listed, editable and deletable.
+- **The engine's own voice:**
+  - machine = sapphire hairline, human = gold hairline;
+  - an engine card never looks like a human post.
+- **Best interest:**
+  - no engagement-maximising, infinite feed, streaks, guilt, shame, fear or urgency nudges;
+  - quiet hours and a frequency control;
+  - honest uncertainty;
+  - never presented as medical, legal or financial advice.
+- **Distress:**
+  - posts that suggest distress are never workflow data (no insights, check-ins, autonomous actions or
+    policies use them);
+  - an on-device phrase screen runs before any model;
+  - a care card offers 988 (call/text), Crisis Text Line (HOME to 741741) and 911 for immediate danger,
+    plus "Pause the engine";
+  - nothing about it leaves the machine.
 
 ## 5. Report format
 

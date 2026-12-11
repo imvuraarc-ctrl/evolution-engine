@@ -40,6 +40,25 @@ Status: **approved by the owner on 2026-12-11** (decisions below). The app's roa
 | 11 | Graduated autonomy | L | 10, 9 |
 | 12 | Federation (optional) | L | 5–8 stable, moderation proven |
 
+### Approved (2026-12-11): Home & the engine's voice is Phase 4
+
+The owner's direction "the feed is the soul" ([vision.md](vision.md#the-feed-is-the-soul), spec
+[feed.md](feed.md)) is the next build after Stage 2 and the Phase 3 close-out (owner approval 2026-12-11). It would be
+local-first, need no accounts, and come **before** Accounts & cloud data, so the City later plugs into an
+existing feed:
+
+| Phase | Name | Size | Depends on |
+| --- | --- | --- | --- |
+| (now) | Console 2050 Stage 2, then the Phase 3 close-out | M | – |
+| **4 (new)** | **Home & the engine's voice**: top navigation, the feed, consent, "What the engine knows", the care card, the autonomous engine in three tiers (autonomous · policy · protected) with the `engine` permission actor | L | Stage 2; migration v6 approved |
+| 5 | Accounts & cloud data | L | 4 |
+| 6 | Social: Rooms & the City (adds "Publish to the City" per post and the Feed · Fly over switch) | L | 5, launch gates |
+| 7–13 | Sandboxed execution, Caravans & Waystations, Frequency & Encounters, Joint rooms, Deploy & maintain, Graduated autonomy, Federation (each moves down by one) | – | as above |
+
+`lib/navigation.ts` and the README follow this order once Stage 2 is pushed; `CURRENT_PHASE` stays 3.
+Migration v6 (feed.md §E) is approved as a design and applied only when this phase is built, after a fresh,
+verified backup of the main database.
+
 The rest of this file is the proposal as first written, kept for the record.
 Sizes are for one developer working with an AI assistant: **S** ≈ 1–2 weeks, **M** ≈ 3–5 weeks, **L** ≈ 6–10
 weeks. They are estimates, not commitments.
