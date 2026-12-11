@@ -30,6 +30,19 @@ async function shot(page: Page, name: string) {
   await page.screenshot({ path: path.join(SCREENSHOTS, `${name}.png`), fullPage: true });
 }
 
+/**
+ * Success and error notices: at most one at a time, drawn in the top bar so
+ * it never covers the page's content.
+ */
+async function expectOneNoticeOutsideContent(page: Page) {
+  const notices = page.locator("[data-notice]");
+  await expect(notices).toHaveCount(1);
+  const notice = await notices.boundingBox();
+  const main = await page.locator("#main-content").boundingBox();
+  expect(notice && main, "notice and main are on screen").toBeTruthy();
+  expect(notice!.y + notice!.height, "notice ends above the content").toBeLessThanOrEqual(main!.y + 1);
+}
+
 /** The Lab message box (its placeholder changes with the mode). */
 const composer = (page: Page) => page.locator("textarea[name=content]");
 
@@ -209,8 +222,12 @@ test("coordination: propose, approve, run, final report", async ({ page }) => {
   const runBatch = page.getByRole("button", { name: "Run next batch" });
   await runBatch.click();
   await expect(page.getByText("1/2 completed · 1 ready now", { exact: false })).toBeVisible();
+  await expectOneNoticeOutsideContent(page);
   await runBatch.click();
   await expect(page.getByText("2/2 completed · 0 ready now", { exact: false })).toBeVisible();
+  // Several actions in a row still leave one notice, and it goes away by itself.
+  await expectOneNoticeOutsideContent(page);
+  await expect(page.locator("[data-notice]")).toHaveCount(0, { timeout: 8_000 });
   await page.getByRole("button", { name: "Consolidate report" }).click();
 
   await expect(page.getByRole("region", { name: "Final report" })).toContainText(FAKE_TEXT.report);

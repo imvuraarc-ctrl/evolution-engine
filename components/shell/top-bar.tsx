@@ -1,3 +1,4 @@
+import { ToastOutlet } from "@/components/feedback/toast";
 import { PHASE } from "@/lib/navigation";
 import { Brand } from "./brand";
 import { MobileNav } from "./mobile-nav";
@@ -36,6 +37,7 @@ export function TopBar() {
           </span>
         </div>
       </div>
+      <ToastOutlet />
     </header>
   );
 }
