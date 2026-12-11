@@ -1,5 +1,5 @@
 import { cn } from "@/lib/cn";
-import { arcPath, polar } from "./meridian";
+import { arcPath, polar } from "@/components/console/meridian";
 
 /**
  * Instrument gauges built on the Meridian: the ring becomes a dial, the

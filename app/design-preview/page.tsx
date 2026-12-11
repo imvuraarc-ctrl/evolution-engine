@@ -5,7 +5,7 @@ import { AGENT_ROLES, AGENT_STATUSES, ROLE_DEFINITIONS } from "@/lib/domain/agen
 import { COORDINATION_STATUSES } from "@/lib/domain/coordination";
 import { DNA_COLOR_ROLES, DNA_COLORS, measuredPairs, type DnaColor } from "@/lib/design/tokens";
 import { AgentsComposition, CompositionFrame, OverviewComposition } from "./_components/compositions";
-import { BudgetGauge, ContextGauge, RateGauge } from "./_components/gauges";
+import { BudgetGauge, ContextGauge, RateGauge } from "@/components/console/gauges";
 import {
   AgentIdentity,
   AgentStatusWord,
@@ -16,8 +16,8 @@ import {
   TaskStatusLabel,
   type RunOutcome,
 } from "./_components/marks";
-import { Meridian, polar } from "./_components/meridian";
-import { CompanionModule } from "./_components/companion";
+import { Meridian, polar } from "@/components/console/meridian";
+import { CompanionModule } from "@/components/console/companion";
 import { MotionDemo } from "./_components/motion-demo";
 import { StartupDemo } from "./_components/startup";
 
@@ -400,13 +400,13 @@ export default function DesignPreviewPage() {
         <div className="grid gap-6 lg:grid-cols-[5fr_4fr]">
           <div className="dna-ceramic grid gap-4 rounded-dna-body p-4 sm:grid-cols-3 sm:p-5">
             <figure className="flex flex-col gap-2">
-              <CompanionModule
+              <CompanionModule sample
                 state={{ context: { input: 2_310, window: 8_192 }, budget: { used: 21_141, limit: 300_000 }, model: { name: "qwen2.5:3b", reachable: true } }}
               />
               <figcaption className="text-dna-xs text-dna-titanium-on-ceramic">Nothing running</figcaption>
             </figure>
             <figure className="flex flex-col gap-2">
-              <CompanionModule
+              <CompanionModule sample
                 state={{
                   running: { agent: "Researcher", elapsed: "00:14" },
                   context: { input: 5_980, window: 8_192 },
@@ -417,7 +417,7 @@ export default function DesignPreviewPage() {
               <figcaption className="text-dna-xs text-dna-titanium-on-ceramic">A run in progress; budget near its limit</figcaption>
             </figure>
             <figure className="flex flex-col gap-2">
-              <CompanionModule state={{ budget: { used: 0, limit: 300_000 }, model: { name: "claude-sonnet-5-5" } }} />
+              <CompanionModule sample state={{ budget: { used: 0, limit: 300_000 }, model: { name: "claude-sonnet-5-5" } }} />
               <figcaption className="text-dna-xs text-dna-titanium-on-ceramic">
                 Fresh workspace, cloud model: no AI call yet and no reachability check, so those rows are absent
               </figcaption>

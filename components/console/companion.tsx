@@ -11,7 +11,9 @@ import { Meridian } from "./meridian";
  * ritual). Every value has a plain sentence for screen readers, and a value
  * the app does not have is left out, never filled with a placeholder.
  *
- * In this preview it shows SAMPLE data only; it reads nothing.
+ * It only draws what it is given. The console frame passes real data
+ * (components/console/live-companion.tsx); the design preview passes labelled
+ * samples with `sample`.
  */
 
 export type CompanionState = {
@@ -55,12 +57,12 @@ function Row({ label, value, spoken, children }: { label: string; value: string;
 
 export function CompanionModule({
   state,
-  sample = true,
+  sample = false,
   compact = false,
   defaultOpen = true,
 }: {
   state: CompanionState;
-  /** Shows the "sample data" note (always on in this preview). */
+  /** Shows the "sample data" note (the design preview only). */
   sample?: boolean;
   /** Narrow screens: a one-line pill in the top bar that opens the details. */
   compact?: boolean;

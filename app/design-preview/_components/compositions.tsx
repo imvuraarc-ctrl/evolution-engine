@@ -4,7 +4,7 @@ import { cn } from "@/lib/cn";
 import type { AgentRole, AgentStatus } from "@/lib/domain/agents";
 import { ROLE_DEFINITIONS } from "@/lib/domain/agents";
 import { CURRENT_PHASE, roadmapPhases, workspaceNav } from "@/lib/navigation";
-import { BudgetGauge, ContextBar, type ContextReading } from "./gauges";
+import { BudgetGauge, ContextBar, type ContextReading } from "@/components/console/gauges";
 import {
   AgentIdentity,
   AgentStatusWord,
@@ -15,8 +15,9 @@ import {
   TaskMark,
   type RunOutcome,
 } from "./marks";
-import { CompanionModule, type CompanionState } from "./companion";
-import { Meridian } from "./meridian";
+import { CompanionModule, type CompanionState } from "@/components/console/companion";
+import { LabIcon } from "@/components/console/lab-icon";
+import { Meridian } from "@/components/console/meridian";
 
 /**
  * Two realistic compositions with SAMPLE data. They are static pictures of
@@ -62,17 +63,6 @@ export function CompositionFrame({
   );
 }
 
-/** The Lab's new icon: a ring with a centre point (no "AI sparkle"). */
-export function LabIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden className={className}>
-      <circle cx={12} cy={12} r={7.5} />
-      <circle cx={12} cy={12} r={1.5} fill="currentColor" stroke="none" />
-      <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 function NavIcon({ icon, className }: { icon: (typeof workspaceNav)[number]["icon"]; className?: string }) {
   return icon === "lab" ? <LabIcon className={className} /> : <Icon name={icon} className={className} />;
 }
@@ -103,7 +93,7 @@ function Shell({
             Menu
           </span>
         </div>
-        <CompanionModule state={companion} compact />
+        <CompanionModule state={companion} compact sample />
       </div>
 
       {/* Wide: the ceramic rail, same seven destinations and order, labels visible. */}
@@ -144,7 +134,7 @@ function Shell({
             Phase <span className="dna-figure text-dna-on-ceramic">{CURRENT_PHASE}</span> of{" "}
             <span className="dna-figure">{roadmapPhases.length - 1}</span>: Agent workforce
           </span>
-          <CompanionModule state={companion} />
+          <CompanionModule state={companion} sample />
         </div>
       </nav>
 
@@ -303,7 +293,7 @@ export function OverviewComposition({ variant = "console" }: { variant?: ShellVa
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-1">
                     <span className="text-dna-md font-semibold break-words text-dna-ivory">{item.label}</span>
-                    <span className={cn("dna-figure text-dna-xs", item.attention ? "font-medium text-dna-amber" : "text-dna-titanium")}>
+                    <span className={cn("text-dna-xs", item.attention ? "font-medium text-dna-amber" : "text-dna-titanium")}>
                       {item.fact}
                     </span>
                   </span>

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
-import { Meridian } from "./meridian";
+import { Meridian } from "@/components/console/meridian";
 
 /**
  * Motion examples. Nothing here calls the server: the "agent run" is a

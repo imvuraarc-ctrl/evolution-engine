@@ -6,7 +6,7 @@ import type { CoordinationStatus } from "@/lib/domain/coordination";
 import { coordinationStatusLabels } from "@/lib/domain/coordination";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { arcPath, Meridian, polar, ROLE_ANGLE } from "./meridian";
+import { arcPath, Meridian, polar, ROLE_ANGLE } from "@/components/console/meridian";
 
 /**
  * Status marks: every state has a shape, a colour and a word. Marks are
