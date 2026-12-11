@@ -6,6 +6,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
 import { contrastRatio, DNA_COLORS, measuredPairs, relativeLuminance } from "@/lib/design/tokens";
+import { workspaceNav } from "@/lib/navigation";
 
 const root = path.resolve(import.meta.dirname, "..");
 const css = readFileSync(path.join(root, "app", "globals.css"), "utf8");
@@ -64,12 +65,23 @@ describe("Design DNA tokens", () => {
   });
 });
 
-describe("Design DNA is not applied to existing screens yet", () => {
+describe("Design DNA is preview-only until approved", () => {
   it("no existing screen or shared component uses the dna tokens", () => {
     const users = [path.join(root, "components"), ...readdirSync(path.join(root, "app")).filter((n) => n !== "design-preview").map((n) => path.join(root, "app", n))]
       .filter((p) => statSync(p).isDirectory())
       .flatMap(files)
       .filter((file) => /\bdna-|--dna-|font-dna|text-dna|bg-dna/.test(readFileSync(file, "utf8")));
     assert.deepEqual(users, []);
+  });
+
+  it("the preview is not in the navigation and is not indexed", () => {
+    assert.ok(workspaceNav.every((item) => !(item.href as string).includes("design-preview")));
+    const layout = readFileSync(path.join(root, "app", "design-preview", "layout.tsx"), "utf8");
+    assert.match(layout, /robots: \{ index: false, follow: false \}/);
+  });
+
+  it("the preview never touches the database or the AI", () => {
+    const preview = files(path.join(root, "app", "design-preview")).map((f) => readFileSync(f, "utf8")).join("\n");
+    assert.doesNotMatch(preview, /@\/server\/|server-only|node:sqlite|fetch\(|"use server"/);
   });
 });
