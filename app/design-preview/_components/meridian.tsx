@@ -9,20 +9,9 @@ import type { AgentRole } from "@/lib/domain/agents";
  * node r3.5, centre point r1.75. Ticks are dropped below 32px.
  */
 
-const C = 24;
+import { arcPath, MERIDIAN_CENTRE as C, meridianTicks, polar } from "@/lib/design/meridian-geometry";
 
-export function polar(radius: number, degrees: number, centre = C): [number, number] {
-  const rad = (degrees * Math.PI) / 180;
-  return [centre + radius * Math.cos(rad), centre + radius * Math.sin(rad)];
-}
-
-/** SVG path of a clockwise arc from `from` to `to` degrees. */
-export function arcPath(radius: number, from: number, to: number, centre = C): string {
-  const [x0, y0] = polar(radius, from, centre);
-  const [x1, y1] = polar(radius, to, centre);
-  const large = to - from > 180 ? 1 : 0;
-  return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${radius} ${radius} 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
-}
+export { arcPath, polar };
 
 /** Each role's node angle, so a role is recognisable before its label is read. */
 export const ROLE_ANGLE: Record<AgentRole, number> = {
@@ -88,25 +77,19 @@ export function Meridian({
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" fill="none" className={className} {...a11y}>
       {showTicks
-        ? Array.from({ length: 12 }, (_, i) => {
-            const deg = i * 30 - 90;
-            const cardinal = i % 3 === 0;
-            const [x0, y0] = polar(cardinal ? 18.5 : 19.5, deg);
-            const [x1, y1] = polar(cardinal ? 22 : 21, deg);
-            return (
-              <line
-                key={i}
-                x1={x0}
-                y1={y0}
-                x2={x1}
-                y2={y1}
-                stroke={TONE[tickTone]}
-                strokeWidth={1}
-                vectorEffect="non-scaling-stroke"
-                opacity={cardinal ? 0.9 : 0.55}
-              />
-            );
-          })
+        ? meridianTicks().map((tick, i) => (
+            <line
+              key={i}
+              x1={tick.x1}
+              y1={tick.y1}
+              x2={tick.x2}
+              y2={tick.y2}
+              stroke={TONE[tickTone]}
+              strokeWidth={1}
+              vectorEffect="non-scaling-stroke"
+              opacity={tick.cardinal ? 0.9 : 0.55}
+            />
+          ))
         : null}
       {ring === "gap" ? (
         <path
