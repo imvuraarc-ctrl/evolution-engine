@@ -1,10 +1,35 @@
-# Evolution Engine design language: "The Instrument" (Design DNA v2)
+# Evolution Engine design language: "Console 2050" (Design DNA v3, built on v2 "The Instrument")
 
-Status: **proposal for owner review.** Nothing in this document is applied to the existing screens yet.
-The tokens exist in `lib/design/tokens.ts` and the "Design DNA v2" section of `app/globals.css`, and the hidden page `/design-preview`
+Status: **proposal for owner review; rollout on hold.** Nothing in this document is applied to the existing screens yet.
+The tokens exist in `lib/design/tokens.ts` and the "Design DNA" sections of `app/globals.css`, and the hidden page `/design-preview`
 shows them. Creative direction: [`2040-design-brief.md`](./2040-design-brief.md).
 
 > Distinctive in look, familiar in use. Usability always wins over aesthetics.
+
+**Thesis (v3, replaces v2's):** Evolution Engine is a home console for directing intelligence, as if a
+beloved turn-of-the-millennium console maker had released its successor in 2050. The owner's reference
+is the Sega Dreamcast; it is named **here and in the brief only**, never in the product (see the IP
+boundary in section 0). v2's obsidian instrument becomes the *display*; v3 adds the *body* around it.
+
+## 0. Console 2050 at a glance (what v3 adds)
+
+| Upgrade | In one line | Where |
+| --- | --- | --- |
+| Ceramic body, obsidian displays | The frame (rail, top bar, Companion surround) is warm ivory ceramic; content sits on obsidian displays set into it | §2 tokens, §5 materials, `dna-ceramic`, `dna-display`, `dna-polymer` |
+| Tactility | Every control sits proud with a bottom-right shadow; pressing moves it 1px towards the shadow; five states on both surfaces | §5a, `dna-btn`, `dna-btn-ceramic`, `dna-tactile` |
+| Companion Module | A small smoked-polymer status screen at the foot of the rail, real data only | §9a |
+| Start-up ritual | The Meridian assembles in about a second while real checks run | §6a |
+| Fourth voice: dot-matrix | Doto, for the Companion and the start-up only | §3 |
+| Overview as Home | Big destination tiles with one real fact each (**needs owner approval**) | §9b |
+
+**IP boundary (strict).** No logo or swirl, no orange as branding, no start-up sound, no typefaces of
+the console, no console, controller or memory-unit shapes, no console brand names in the UI, assets, file
+names or code identifiers. A unit test (`tests/design-tokens.test.mts`) fails if a brand name appears in
+`app`, `components`, `lib`, `server`, `e2e`, `tests` or `public`. Everything drawn is original:
+the Meridian, the ceramic forms and the Companion window are this project's own.
+
+**Also never (v3 adds):** retro pixel art beyond the dot-matrix voice, toy-like or cartoonish elements,
+mascots, chrome logo effects, anything resembling an existing console brand's marks.
 
 ## 1. What the app has today (inspection summary)
 
@@ -117,17 +142,49 @@ proposals.
 | `oxide` #ea7a6c | `overlay` #1d1f24 | Error text and marks | **5.89:1** | 4.5:1 | Pass |
 | `lineStrong` #6c717a | `overlay` #1d1f24 | Control boundaries, gauge tracks | **3.36:1** | 3:1 | Pass |
 | `onGold` #1a150b | `gold` #d6b878 | Label on the gold primary button | **9.50:1** | 4.5:1 | Pass |
+| `onCeramic` #1f1d19 | `ceramic` #e6e0d4 | Text on the console body | **12.80:1** | 4.5:1 | Pass |
+| `titaniumOnCeramic` #4f5259 | `ceramic` #e6e0d4 | Secondary text on the body | **5.95:1** | 4.5:1 | Pass |
+| `goldOnCeramic` #6d4f19 | `ceramic` #e6e0d4 | Human authority on the body | **5.74:1** | 4.5:1 | Pass |
+| `sapphireOnCeramic` #2449b0 | `ceramic` #e6e0d4 | Live AI work on the body | **6.02:1** | 4.5:1 | Pass |
+| `amberOnCeramic` #804507 | `ceramic` #e6e0d4 | Attention on the body | **5.76:1** | 4.5:1 | Pass |
+| `oxideOnCeramic` #953125 | `ceramic` #e6e0d4 | Errors on the body | **5.82:1** | 4.5:1 | Pass |
+| `lineOnCeramic` #6e7076 | `ceramic` #e6e0d4 | Control boundaries on the body | **3.77:1** | 3:1 | Pass |
+| `onCeramic` #1f1d19 | `ceramicRaised` #f0ebe1 | Text on the console body | **14.16:1** | 4.5:1 | Pass |
+| `titaniumOnCeramic` #4f5259 | `ceramicRaised` #f0ebe1 | Secondary text on the body | **6.59:1** | 4.5:1 | Pass |
+| `goldOnCeramic` #6d4f19 | `ceramicRaised` #f0ebe1 | Human authority on the body | **6.35:1** | 4.5:1 | Pass |
+| `sapphireOnCeramic` #2449b0 | `ceramicRaised` #f0ebe1 | Live AI work on the body | **6.66:1** | 4.5:1 | Pass |
+| `amberOnCeramic` #804507 | `ceramicRaised` #f0ebe1 | Attention on the body | **6.38:1** | 4.5:1 | Pass |
+| `oxideOnCeramic` #953125 | `ceramicRaised` #f0ebe1 | Errors on the body | **6.44:1** | 4.5:1 | Pass |
+| `lineOnCeramic` #6e7076 | `ceramicRaised` #f0ebe1 | Control boundaries on the body | **4.17:1** | 3:1 | Pass |
+| `onCeramic` #1f1d19 | `ceramicPressed` #d8d1c3 | Text on the console body | **11.08:1** | 4.5:1 | Pass |
+| `titaniumOnCeramic` #4f5259 | `ceramicPressed` #d8d1c3 | Secondary text on the body | **5.15:1** | 4.5:1 | Pass |
+| `goldOnCeramic` #6d4f19 | `ceramicPressed` #d8d1c3 | Human authority on the body | **4.97:1** | 4.5:1 | Pass |
+| `sapphireOnCeramic` #2449b0 | `ceramicPressed` #d8d1c3 | Live AI work on the body | **5.21:1** | 4.5:1 | Pass |
+| `amberOnCeramic` #804507 | `ceramicPressed` #d8d1c3 | Attention on the body | **4.99:1** | 4.5:1 | Pass |
+| `oxideOnCeramic` #953125 | `ceramicPressed` #d8d1c3 | Errors on the body | **5.04:1** | 4.5:1 | Pass |
+| `lineOnCeramic` #6e7076 | `ceramicPressed` #d8d1c3 | Control boundaries on the body | **3.26:1** | 3:1 | Pass |
+| `base` #0d0e11 | `ceramic` #e6e0d4 | Display edge against the body | **14.68:1** | 3:1 | Pass |
 
 Smoked-glass overlays are at least as dark as the `overlay` fallback (86% opacity over `base`), so their
-contrast is at least what the table shows for `overlay`.
+contrast is at least what the table shows for `overlay`. The smoked-polymer Companion window is darker
+than `raised` at every point (94–97% opacity, near-obsidian), so the `raised` rows apply to it.
 
-## 3. Typography: three voices
+**Ceramic tokens (v3).** `ceramic` #e6e0d4 (body), `ceramicRaised` #f0ebe1 (controls on the body),
+`ceramicPressed` #d8d1c3 (held control, current page), `onCeramic` #1f1d19 (text), `titaniumOnCeramic`
+#4f5259 (secondary text, titanium details), `lineOnCeramic` #6e7076 (control boundaries), and the four
+signals deepened for the body: `goldOnCeramic` #6d4f19, `sapphireOnCeramic` #2449b0, `amberOnCeramic`
+#804507, `oxideOnCeramic` #953125. Meanings never change with the surface. Focus on ceramic is a 2px
+graphite (`onCeramic`) outline. All 47 pairs above pass; the lowest is 3.26:1 (a
+boundary, minimum 3:1).
+
+## 3. Typography: four voices
 
 | Voice | Font | Licence | Job |
 | --- | --- | --- | --- |
 | Interface | **Instrument Sans** (variable, wght 400–700, wdth 75–100) | SIL Open Font License 1.1 | All interface text: navigation, labels, body, buttons |
 | Display | **Cormorant Garamond** (variable, wght 300–700) | SIL Open Font License 1.1 | Page titles, empty-state titles, the Overview headline. Never controls or data, never below 25px |
 | Instrument | **JetBrains Mono** (variable, wght 100–800) | SIL Open Font License 1.1 | Every number and measurement: tokens, durations, counts, times, IDs, model names. Always `tabular-nums` |
+| Companion (v3) | **Doto** (variable, wght 100–900, ROND 0–100; used at 800, ROND 100) | SIL Open Font License 1.1 (checked in the built file: openfontlicense.org; © 2024 The Doto Project Authors) | **Only** the Companion Module and the start-up ritual. Uppercase, at least 14px. Round dots, never square pixels |
 
 Why these fonts:
 - **Instrument Sans** is a crisp Swiss-style grotesque with a narrower width axis, so it stays calm in
@@ -137,7 +194,10 @@ Why these fonts:
 - **JetBrains Mono** has unambiguous figures (slashed zero, distinct 1/l/I) and true tabular spacing,
   which suits the instrument cluster.
 
-All three load through `next/font/google`. No package is needed, and the files are downloaded once at
+- **Doto** is a true dot-matrix face built from round dots (the ROND axis set to fully round), so it reads as
+  a small display screen without becoming pixel art. It is limited to short words and numbers.
+
+All four load through `next/font/google`. No package is needed, and the files are downloaded once at
 build time and served by the app itself, so the browser never calls a font CDN. They are loaded only by
 `/design-preview` for now, so other pages do not download them.
 
@@ -208,8 +268,26 @@ bottom-right. At most three surface levels.
 }
 ```
 
-The full recipes are in the "Design DNA v2" section of `app/globals.css` (`dna-surface-base`, `dna-surface-raised`,
+The full recipes are in the "Design DNA" sections of `app/globals.css` (`dna-surface-base`, `dna-surface-raised`,
 `dna-surface-overlay`). No glass on content, no glow, no saturated gradients.
+
+## 5a. Tactility (v3)
+
+Every control sits slightly proud of its surface with a soft shadow to the bottom-right, drawn on a
+pseudo-element so only its **opacity** changes. Pressing moves the control **1px right and 1px down**
+(towards the shadow, away from the top-left light) and fades the shadow: 120ms, `transform` and
+`opacity` only, no bounce.
+
+| State | Display (obsidian) | Body (ceramic) |
+| --- | --- | --- |
+| Rest | Gold primary or graphite secondary with a top-left inner highlight | Raised ceramic, titanium boundary (3.77:1) |
+| Hover | A light overlay fades in (160ms) | A faint dark overlay fades in |
+| Pressed | 1px into the surface, shadow at 20% | Same, and the face turns `ceramicPressed` |
+| Focus | 2px ivory outline, 2px offset | 2px graphite outline, 2px offset |
+| Disabled | 45% opacity, no hover or press, `not-allowed` cursor | Same |
+
+Destination tiles (`dna-tactile`) press the same way. The preview's state matrix pins each state with
+`data-hover`, `data-pressed` and `data-focus` so all of them can be seen at once.
 
 ## 6. Motion
 
@@ -228,6 +306,23 @@ The full recipes are in the "Design DNA v2" section of `app/globals.css` (`dna-s
 - **Reduced motion:** every animation is replaced by its end state. The live node stays still and
   sapphire, and the word "Running" carries the meaning. The "Design DNA v2" section of `app/globals.css` handles this in one
   `prefers-reduced-motion` block, and the existing global rule also applies.
+
+## 6a. Start-up ritual (v3)
+
+On the **first load in a browser session** (rollout: a `sessionStorage` flag), the Meridian assembles:
+ring and centre scale in (420ms), the twelve ticks fade in one after another, and the node swings into
+place at −135° (640ms). The check results appear underneath in the dot-matrix voice.
+
+- **Real checks only** (built in rollout): database reachable; AI provider configured; for a local
+  model, whether it answers (a small request to the local Ollama server, which costs nothing). No check
+  for a cloud model, because that would need a paid call.
+- About one second, and **never longer than the checks take**. A click or any key skips to the end.
+- **Instant under reduced motion** (final state, no animation).
+- A failed check is said plainly ("The local model did not answer. Start Ollama, then open the
+  Evolution Lab again. Everything else works."), the headline reads "Ready, with one problem" in amber,
+  and the app carries on.
+- **No sound.** Optional interface sounds are a separate proposal, off by default.
+- The preview's demo uses labelled sample results and makes no server calls.
 
 ## 7. The signature geometry: the Meridian
 
@@ -345,7 +440,49 @@ A run is one row in the instrument cluster:
 - The page title is the first thing in the content area, in the serif. Each page has one gold primary
   action, top-right on desktop and full-width below the title on mobile.
 
-## 10. Proposals that need owner approval (not part of the language until approved)
+## 9a. The Companion Module (v3)
+
+A small, always-present status display at the foot of the navigation rail: a smoked-polymer window set
+into the ceramic body. Words use the dot-matrix voice; small captions use the sans.
+
+| Row | Rollout data source (real data only) | When absent |
+| --- | --- | --- |
+| Ready / Working | The agent run in progress (runs table). While it runs the Meridian orbits and pulses in sapphire, and the agent and elapsed time show | — |
+| Context | The last AI call's input tokens against the context window (its stored budget diagnostics), as a mini bar (amber at 80%, oxide at 100%) | No AI call yet: row left out |
+| Today | Tokens used today against the daily budget (the usage the server already counts), with a mini bar | — |
+| Model | The configured model's name; "Answers" / "No answer" only for a local model, from the start-up check | Reachability unknown: only the name |
+
+- **Collapsible:** a real button with `aria-expanded`; Enter and Space work.
+- **Screen readers:** the dot-matrix text is hidden from them and replaced by a full sentence per value
+  ("Last AI call used 2,310 of 8,192 context tokens.").
+- **Missing values show nothing**, never a dash or a placeholder.
+- **Narrow screens:** it folds into one line under the top bar and opens the same way.
+- **Reserved:** a slot for future integrations (the console's "connected" promise) stays empty until
+  integrations exist.
+
+## 9b. Overview as a Home screen (v3, needs owner approval)
+
+The Overview keeps its headline, its one gold action ("New project") and its Up next, Intelligence and
+Roadmap cards. The proposal replaces the three statistics tiles with **six big destination tiles**
+(Evolution Lab, Agents, Projects, Objectives, Activity, Settings), each with an icon, a large label and
+one real fact ("7 open · 1 overdue" in amber). The destinations are exactly the navigation's; no
+feature is added or removed, but the page's structure changes, so it needs approval.
+
+## 10. Decisions and proposals
+
+**Approved by the owner, built during rollout:** one gold button on the Overview (Lab link becomes
+secondary); the ring-with-centre Lab icon instead of the sparkle; "requests used this minute" on Settings.
+
+**Deferred until the owner reviews v3:** command palette (Ctrl+K); coordination orbit map. **Later:** the
+Ivory (light) theme (tokens stay ready).
+
+**Folded into v3:** the live-work strip (replaced by the Companion Module); the local-model health check
+(becomes the start-up ritual's local-model check).
+
+**Needs owner approval (new in v3):** ceramic body versus v2's full obsidian (both are in the preview);
+Overview as a Home screen (§9b); optional interface sounds, off by default (not designed).
+
+### v2 proposals as first written (kept for the record)
 
 1. **Command palette (Ctrl+K).** Jump to any page, project or agent by typing, for faster navigation
    once there is more data. It adds a new interaction, so it needs approval.
@@ -366,8 +503,10 @@ is one commit, and the e2e suite (`npm run test:e2e`) must pass after each.
 
 | # | Step | Risk | How it is protected |
 | --- | --- | --- | --- |
-| 1 | Load the three fonts in the root layout; switch the global tokens to Obsidian; restyle `components/ui` (button, card, tag, status badge, empty state, budget details, dialog) | Highest: every screen changes at once; contrast regressions | Token unit test (all pairs ≥ AA); e2e test 1 (every page loads without browser errors) plus a full-page screenshot of every screen for review |
-| 2 | Shell: instrument rail, top bar, mobile menu | Navigation must stay findable | e2e test 1 checks all 7 sidebar links by name and clicks one; add a 390px viewport run |
+| 1 | Load the four fonts in the root layout; switch the global tokens to Obsidian; restyle `components/ui` (button, card, tag, status badge, empty state, budget details, dialog) | Highest: every screen changes at once; contrast regressions | Token unit test (all pairs ≥ AA); e2e test 1 (every page loads without browser errors) plus a full-page screenshot of every screen for review |
+| 2 | Shell: ceramic rail and top bar, obsidian display, mobile menu | Navigation must stay findable | e2e test 1 checks all 7 sidebar links by name and clicks one; add a 390px viewport run |
+| 2a | Companion Module with real data: running run, last call's context, today's tokens, model name (server reads only, no new tables) | Showing a value the app does not have | Unit tests for each value's source and for "absent means hidden"; e2e: idle shows "Ready", a run shows "Working" |
+| 2b | Start-up ritual with real checks: database, provider configured, local model answers (local only) | Blocking the app; a slow check | The overlay never waits past the checks; skip by click or key; e2e with reduced motion; a failed check test using the fake model server switched off |
 | 3 | Overview (one gold action: "New project"; Lab link becomes secondary) | Losing a path to the Lab | e2e tests 1 and 2; screenshot review |
 | 4 | Agents: Headquarters, agent cards with Meridian identity, run history rows, gauges | Status meaning must survive the colour change | e2e test 6 (starter team, run to completion) and test 8 (Retry rules) |
 | 5 | Tasks and Coordination pages: status marks, dependency connectors, approval in gold | Approval flow | e2e test 7 (propose, approve, batches, final report) |
@@ -381,7 +520,8 @@ commit.
 
 ## 12. Where things are
 
+- Companion Module and start-up demo: `app/design-preview/_components/companion.tsx` and `startup.tsx`.
 - Tokens (values and contrast): `lib/design/tokens.ts`, tested by `tests/design-tokens.test.mts`.
-- CSS tokens, materials and motion: the "Design DNA v2" section of `app/globals.css` (everything namespaced `dna-`, unused by existing pages).
+- CSS tokens, materials and motion: the "Design DNA" sections of `app/globals.css` (everything namespaced `dna-`, unused by existing pages).
 - Preview: `app/design-preview/` at `/design-preview`. It is not in the navigation, `noindex`, static,
   and makes no AI or database calls.

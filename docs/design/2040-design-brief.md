@@ -1,7 +1,13 @@
 # Evolution Engine: creative direction ("The Instrument")
 
-This is the owner's creative direction for Evolution Engine's visual identity (Design DNA v2), saved
-verbatim (sections 1–3 of the assignment). The implementable spec is
+This is the owner's creative direction for Evolution Engine's visual identity. It has two layers:
+
+- **Foundation: Design DNA v2, "The Instrument"** (sections 1–3 below, saved verbatim). Still in force
+  where v3 does not change it.
+- **Upgrade: Design DNA v3, "Console 2050"** (the last section, sections 3–4 of the v3 assignment, saved
+  verbatim). Its thesis replaces v2's thesis.
+
+The v2 text follows (sections 1–3 of the v2 assignment). The implementable spec is
 [`design-language.md`](./design-language.md). No earlier version of this brief had been saved, so there
 is no `2040-design-brief-original.md`.
 
@@ -149,3 +155,89 @@ phases.
 Neon, saturated gradients, glowing borders, HUD clutter, floating random
 windows, glass on content, gamer aesthetics, decorative animation, fake
 metrics, fake AI activity, stock "AI sparkle" icons.
+
+---
+
+# Console 2050 (Design DNA v3): sections 3–4 of the v3 assignment, verbatim
+
+The text above is the foundation. This section upgrades it; where they differ, this section wins.
+
+== 3. THESIS (replaces v2's thesis) ==
+Evolution Engine is a home console for directing intelligence, as if a
+beloved turn-of-the-millennium console maker had released its successor in
+2050: the optimism, friendliness and playful hardware soul of that era,
+rebuilt with 2050 materials, the restraint of a Japanese atelier (Ma,
+wabi-sabi), the proportion of Renaissance architecture, and the
+hand-finished craft and anticipatory care (Takumi, Omotenashi) of a luxury
+car interior. One coherent object: not a collage, not retro. Still governed
+by the existing rule "Distinctive in look, familiar in use".
+
+The console spirit to translate (spirit only, never artwork):
+- optimistic, friendly futurism: technology that smiles a little;
+- hardware you want to touch: soft-cornered, precisely engineered forms; a
+  warm off-white body; smoked translucent polymer details;
+- a small companion screen that shows your state;
+- a start-up ritual that makes switching on feel like an event;
+- simple, big, confident menus a first-timer understands at once;
+- tactile, satisfying controls;
+- "connected" was its promise: reserve a slot for future integrations, but
+  show nothing until they exist.
+
+IP BOUNDARY (strict): the inspiration may be named in docs/design only.
+Never reproduce or closely imitate its logo or swirl, its orange brand
+colour as branding, its start-up sound, its typefaces, or the shapes of its
+console, controller or memory unit. No console brand names in the UI,
+assets, file names or code identifiers. Everything drawn stays original.
+
+== 4. THE UPGRADES ==
+4.1 FORM: CERAMIC HARDWARE + OBSIDIAN DISPLAYS
+The frame (navigation rail, top bar, Companion Module) becomes the console
+body: warm ivory ceramic, titanium details, smoked-polymer accents. Content
+areas are v2's obsidian "displays" set into that body. Add ceramic tokens
+(body, raised, pressed, text on ceramic, titanium on ceramic) and measure
+contrast for every new pair (AA). Keep v2's full-obsidian look as the
+comparison in the Proposals section.
+
+4.2 TACTILITY
+Controls feel physical: a 1–2px press consistent with the top-left light,
+crisp focus rings, rest/hover/pressed/focus/disabled states for every
+control on both ceramic and obsidian. Animate only opacity and transform;
+no bounce.
+
+4.3 THE COMPANION MODULE
+A small, always-present status display at the bottom of the navigation
+rail, the app's companion screen. In the preview, show it with clearly
+labeled sample data. Spec what it will show in rollout, REAL data only:
+what's running now (the Meridian pulsing blue during work); the last AI
+call's context usage as a mini gauge; today's token budget; whether the
+configured model is reachable, only if the app can truly know. Collapsible,
+keyboard accessible, screen-reader text for every value; missing values
+show nothing, not placeholders.
+
+4.4 START-UP RITUAL
+On first load per browser session: the Meridian assembles while the app
+runs REAL checks it can already perform (database reachable, AI provider
+configured, local model reachable if local), with results shown in the
+Companion Module's voice. About one second; click or key to skip; instant
+under prefers-reduced-motion; never blocks longer than the checks take; a
+failed check is stated plainly and the app continues. In the preview: a
+playable demo with labeled sample results (the preview still makes no
+server calls). Real checks are built during rollout. No sound; optional UI
+sounds are a "needs owner approval" proposal only, off by default.
+
+4.5 FOURTH TYPE VOICE: DOT-MATRIX DISPLAY
+Used ONLY in the Companion Module and the start-up ritual. Crisp and
+readable. Self-hosted via next/font, OFL or similar, no new npm dependency;
+verify the licence in the built font files as you did before. If none
+qualifies, STOP and propose options.
+
+4.6 OVERVIEW AS A CONFIDENT "HOME" SCREEN
+In the preview's Overview composition, show how the console idea of big,
+simple, confident menus can make the Overview's real destinations
+instantly clear, without adding or removing features. Mark any structural
+change as "needs owner approval".
+
+4.7 NEVER (adds to v2's list)
+Retro pixel art beyond the dot-matrix voice; toy-like or cartoonish
+elements; mascots; chrome logo effects; anything resembling an existing
+console brand's marks.
