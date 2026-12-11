@@ -43,6 +43,8 @@ async function shot(page: Page, name: string) {
 async function expectOneNoticeOutsideContent(page: Page) {
   const notices = page.locator("[data-notice]");
   await expect(notices).toHaveCount(1);
+  // Measured from the top of the page: after a navigation Next.js may keep a small scroll offset.
+  await page.evaluate(() => window.scrollTo(0, 0));
   const notice = await notices.boundingBox();
   const main = await page.locator("#main-content").boundingBox();
   expect(notice && main, "notice and main are on screen").toBeTruthy();

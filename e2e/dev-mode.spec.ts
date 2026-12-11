@@ -7,6 +7,7 @@
 // `next dev`.
 import { expect, test, type Page } from "@playwright/test";
 import { APP_BACKDROPS, describeFailures, findLowContrastText } from "./support/contrast";
+import { sweepScreens } from "./support/screens";
 
 const PAGES = [
   "/",
@@ -102,4 +103,12 @@ test("dev mode: every text stays readable at each translucency level, with and w
     }
   }
   expect(problems).toEqual([]);
+});
+
+// Stage 2: the same readability sweep as e2e/screens.spec.ts, under `next dev`
+// (dev styles load differently). The workspace here is fresh, so the sweep
+// sees every screen's empty state; the detail screens are swept in production.
+test("dev mode: every screen stays readable at every level, idle and glowing, at five widths", async ({ page }) => {
+  test.setTimeout(45 * 60_000);
+  await sweepScreens(page, { timeout: 120_000 });
 });
