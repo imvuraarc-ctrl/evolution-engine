@@ -15,6 +15,7 @@ import {
   TaskMark,
   type RunOutcome,
 } from "./marks";
+import { CompanionModule, type CompanionState } from "./companion";
 import { Meridian } from "./meridian";
 
 /**
@@ -25,7 +26,19 @@ import { Meridian } from "./meridian";
 
 /* ---------------- frame and shell ---------------- */
 
-export function CompositionFrame({ title, page, children }: { title: string; page: string; children: ReactNode }) {
+export type ShellVariant = "console" | "obsidian";
+
+export function CompositionFrame({
+  title,
+  page,
+  variant = "console",
+  children,
+}: {
+  title: string;
+  page: string;
+  variant?: ShellVariant;
+  children: ReactNode;
+}) {
   return (
     <figure className="flex flex-col gap-3">
       <figcaption className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -33,10 +46,13 @@ export function CompositionFrame({ title, page, children }: { title: string; pag
         <span className="rounded-dna-tag px-2 py-0.5 text-dna-xs font-medium text-dna-ivory ring-1 ring-dna-line-strong ring-inset">
           Sample data, not from your workspace
         </span>
-        <span className="text-dna-xs text-dna-titanium">Static picture: buttons and links do nothing.</span>
+        <span className="text-dna-xs text-dna-titanium">Static picture: links do nothing; the Companion opens and closes.</span>
       </figcaption>
       <div
-        className="@container dna-surface-base overflow-hidden rounded-dna-overlay ring-1 ring-dna-line-faint"
+        className={cn(
+          "@container overflow-hidden",
+          variant === "console" ? "rounded-dna-body ring-1 ring-dna-line-strong" : "dna-surface-base rounded-dna-overlay ring-1 ring-dna-line-faint",
+        )}
         aria-label={`Sample composition of the ${page} page`}
         role="group"
       >
@@ -47,7 +63,7 @@ export function CompositionFrame({ title, page, children }: { title: string; pag
 }
 
 /** The Lab's new icon: a ring with a centre point (no "AI sparkle"). */
-function LabIcon({ className }: { className?: string }) {
+export function LabIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden className={className}>
       <circle cx={12} cy={12} r={7.5} />
@@ -57,10 +73,99 @@ function LabIcon({ className }: { className?: string }) {
   );
 }
 
-function Shell({ active, children }: { active: string; children: ReactNode }) {
+function NavIcon({ icon, className }: { icon: (typeof workspaceNav)[number]["icon"]; className?: string }) {
+  return icon === "lab" ? <LabIcon className={className} /> : <Icon name={icon} className={className} />;
+}
+
+function Shell({
+  active,
+  variant = "console",
+  companion,
+  children,
+}: {
+  active: string;
+  variant?: ShellVariant;
+  companion: CompanionState;
+  children: ReactNode;
+}) {
+  if (variant === "obsidian") return <ObsidianShell active={active}>{children}</ObsidianShell>;
+  return (
+    <div className="dna-ceramic flex min-h-[40rem] flex-col @4xl:flex-row">
+      {/* Narrow: the body's top edge, with Menu (the familiar pattern) and the Companion folded into one line. */}
+      <div className="flex flex-col gap-3 px-4 pt-4 pb-3 @4xl:hidden">
+        <div className="flex items-center justify-between">
+          <span className="flex items-center gap-2 text-dna-sm font-semibold text-dna-on-ceramic">
+            <Meridian size={20} ringTone="graphite" node="graphite" />
+            Evolution Engine
+          </span>
+          <span className="dna-btn dna-btn-ceramic min-h-9 px-3 text-dna-xs">
+            <Icon name="menu" className="size-4" />
+            Menu
+          </span>
+        </div>
+        <CompanionModule state={companion} compact />
+      </div>
+
+      {/* Wide: the ceramic rail, same seven destinations and order, labels visible. */}
+      <nav aria-label="Sample navigation" className="hidden w-60 shrink-0 flex-col gap-8 px-4 py-6 @4xl:flex">
+        <span className="flex items-center gap-3 px-2">
+          <Meridian size={28} ringTone="graphite" node="graphite" tickTone="steel" />
+          <span className="flex flex-col leading-tight">
+            <span className="text-dna-sm font-semibold tracking-tight text-dna-on-ceramic">Evolution</span>
+            <span className="text-[0.64rem] font-semibold tracking-[0.3em] text-dna-titanium-on-ceramic">ENGINE</span>
+          </span>
+        </span>
+        <ul className="flex flex-col gap-1">
+          {workspaceNav.map((item) => {
+            const isActive = item.label === active;
+            return (
+              <li key={item.href}>
+                <span
+                  aria-current={isActive ? "page" : undefined}
+                  className={cn(
+                    "flex items-center gap-3 rounded-dna-control px-2 py-2 text-dna-sm",
+                    isActive
+                      ? "bg-dna-ceramic-pressed font-medium text-dna-on-ceramic shadow-[inset_1px_1px_3px_rgb(0_0_0/0.18),inset_-1px_-1px_0_rgb(255_255_255/0.6)]"
+                      : "text-dna-titanium-on-ceramic",
+                  )}
+                >
+                  <span className="flex w-3.5 justify-center">
+                    {isActive ? <Meridian size={14} ticks={false} ringTone="graphite" node="graphite" /> : null}
+                  </span>
+                  <NavIcon icon={item.icon} className="size-[18px]" />
+                  {item.label}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="mt-auto flex flex-col gap-4">
+          <span className="px-2 text-dna-xs text-dna-titanium-on-ceramic">
+            Phase <span className="dna-figure text-dna-on-ceramic">{CURRENT_PHASE}</span> of{" "}
+            <span className="dna-figure">{roadmapPhases.length - 1}</span>: Agent workforce
+          </span>
+          <CompanionModule state={companion} />
+        </div>
+      </nav>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="hidden items-center justify-between gap-4 px-6 py-4 text-dna-xs @4xl:flex @4xl:pr-10 @4xl:pl-4">
+          <span className="text-dna-titanium-on-ceramic">
+            Your workspace · <span className="font-medium text-dna-on-ceramic">Personal workspace</span>
+          </span>
+          <span className="text-dna-titanium-on-ceramic">Guest · sign-in arrives in Phase 4</span>
+        </div>
+        {/* The display: obsidian, set into the ceramic body. */}
+        <div className="dna-display mx-3 mb-3 flex-1 px-5 py-8 @4xl:mr-4 @4xl:mb-4 @4xl:ml-0 @4xl:px-10 @4xl:py-12">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+/** v2 "The Instrument": the whole frame in obsidian (kept as the comparison). */
+function ObsidianShell({ active, children }: { active: string; children: ReactNode }) {
   return (
     <div className="flex min-h-[40rem] flex-col @4xl:flex-row">
-      {/* Narrow: top bar with a Menu button (the familiar pattern). */}
       <div className="flex items-center justify-between border-b border-dna-line-faint px-4 py-3 @4xl:hidden">
         <span className="flex items-center gap-2 text-dna-sm font-semibold text-dna-ivory">
           <Meridian size={20} />
@@ -71,8 +176,7 @@ function Shell({ active, children }: { active: string; children: ReactNode }) {
           Menu
         </span>
       </div>
-      {/* Wide: the instrument rail, same seven destinations and order, labels visible. */}
-      <nav aria-label="Sample navigation" className="dna-surface-raised hidden w-60 shrink-0 flex-col gap-8 rounded-none border-y-0 border-l-0 px-4 py-6 @4xl:flex">
+      <nav aria-label="Sample navigation (v2)" className="dna-surface-raised hidden w-60 shrink-0 flex-col gap-8 rounded-none border-y-0 border-l-0 px-4 py-6 @4xl:flex">
         <span className="flex items-center gap-3 px-2">
           <Meridian size={28} />
           <span className="flex flex-col leading-tight">
@@ -87,13 +191,10 @@ function Shell({ active, children }: { active: string; children: ReactNode }) {
               <li key={item.href}>
                 <span
                   aria-current={isActive ? "page" : undefined}
-                  className={cn(
-                    "flex items-center gap-3 rounded-dna-control px-2 py-2 text-dna-sm",
-                    isActive ? "font-medium text-dna-ivory" : "text-dna-titanium",
-                  )}
+                  className={cn("flex items-center gap-3 rounded-dna-control px-2 py-2 text-dna-sm", isActive ? "font-medium text-dna-ivory" : "text-dna-titanium")}
                 >
                   <span className="flex w-3.5 justify-center">{isActive ? <Meridian size={14} ticks={false} /> : null}</span>
-                  {item.icon === "lab" ? <LabIcon className="size-[18px]" /> : <Icon name={item.icon} className="size-[18px]" />}
+                  <NavIcon icon={item.icon} className="size-[18px]" />
                   {item.label}
                 </span>
               </li>
@@ -132,7 +233,26 @@ function Card({ children, className, title }: { children: ReactNode; className?:
 
 /* ---------------- Overview ---------------- */
 
-export function OverviewComposition() {
+const IDLE_COMPANION: CompanionState = {
+  running: null,
+  context: { input: 2_310, window: 8_192 },
+  budget: { used: 21_141, limit: 300_000 },
+  model: { name: "qwen2.5:3b", reachable: true },
+};
+
+const WORKING_COMPANION: CompanionState = { ...IDLE_COMPANION, running: { agent: "Researcher", elapsed: "00:14" } };
+
+/** Destinations for the Home band: the real pages, each with one real fact. */
+const HOME: { label: string; icon: (typeof workspaceNav)[number]["icon"]; fact: string; attention?: boolean }[] = [
+  { label: "Evolution Lab", icon: "lab", fact: "Ask or plan with qwen2.5:3b" },
+  { label: "Agents", icon: "agents", fact: "4 agents · 3 active" },
+  { label: "Projects", icon: "projects", fact: "3 active · 4 in total" },
+  { label: "Objectives", icon: "target", fact: "7 open · 1 overdue", attention: true },
+  { label: "Activity", icon: "activity", fact: "Last change at 10:42" },
+  { label: "Settings", icon: "settings", fact: "Local model · ready" },
+];
+
+export function OverviewComposition({ variant = "console" }: { variant?: ShellVariant }) {
   const tiles = [
     { label: "Active projects", value: "3", note: "4 in total", attention: false },
     { label: "Open objectives", value: "7", note: "1 overdue", attention: true },
@@ -145,7 +265,7 @@ export function OverviewComposition() {
   ];
 
   return (
-    <Shell active="Overview">
+    <Shell active="Overview" variant={variant} companion={IDLE_COMPANION}>
       <header className="mx-auto flex max-w-3xl flex-col items-center gap-5 text-center">
         <p className="dna-eyebrow">Overview</p>
         <h2 className="font-dna-serif text-dna-2xl font-medium text-balance text-dna-ivory @4xl:text-dna-3xl">
@@ -163,15 +283,49 @@ export function OverviewComposition() {
         </div>
       </header>
 
-      <ul className="mt-12 grid gap-4 @2xl:grid-cols-3" aria-label="Workspace statistics (sample)">
-        {tiles.map((tile) => (
-          <li key={tile.label} className="dna-surface-raised flex flex-col gap-3 rounded-dna-card p-6">
-            <span className="text-dna-xs text-dna-titanium">{tile.label}</span>
-            <span className="dna-figure text-dna-xl text-dna-ivory">{tile.value}</span>
-            <span className={cn("text-dna-xs", tile.attention ? "font-medium text-dna-amber" : "text-dna-titanium")}>{tile.note}</span>
-          </li>
-        ))}
-      </ul>
+      {variant === "console" ? (
+        <section aria-labelledby="home-band" className="mt-12 flex flex-col gap-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <h3 id="home-band" className="text-dna-sm font-semibold text-dna-ivory">
+              Go to
+            </h3>
+            <span className="rounded-dna-tag px-2 py-0.5 text-dna-xs font-medium text-dna-amber ring-1 ring-dna-amber/60 ring-inset">
+              Needs owner approval
+            </span>
+            <span className="text-dna-xs text-dna-titanium">Replaces the three statistics tiles; the same facts move onto the tiles.</span>
+          </div>
+          <ul className="grid gap-3 @xl:grid-cols-2 @4xl:grid-cols-3">
+            {HOME.map((item) => (
+              <li key={item.label}>
+                <span className="dna-surface-raised dna-tactile flex min-h-28 items-start gap-4 rounded-dna-card p-5">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-dna-base text-dna-ivory ring-1 ring-dna-line-strong ring-inset">
+                    <NavIcon icon={item.icon} className="size-5" />
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span className="text-dna-md font-semibold text-dna-ivory">{item.label}</span>
+                    <span className={cn("dna-figure text-dna-xs", item.attention ? "font-medium text-dna-amber" : "text-dna-titanium")}>
+                      {item.fact}
+                    </span>
+                  </span>
+                  <svg viewBox="0 0 16 16" aria-hidden className="mt-2 size-4 shrink-0 text-dna-titanium">
+                    <path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : (
+        <ul className="mt-12 grid gap-4 @2xl:grid-cols-3" aria-label="Workspace statistics (sample)">
+          {tiles.map((tile) => (
+            <li key={tile.label} className="dna-surface-raised flex flex-col gap-3 rounded-dna-card p-6">
+              <span className="text-dna-xs text-dna-titanium">{tile.label}</span>
+              <span className="dna-figure text-dna-xl text-dna-ivory">{tile.value}</span>
+              <span className={cn("text-dna-xs", tile.attention ? "font-medium text-dna-amber" : "text-dna-titanium")}>{tile.note}</span>
+            </li>
+          ))}
+        </ul>
+      )}
 
       <div className="mt-4 grid gap-4 @4xl:grid-cols-[5fr_4fr]">
         <Card title="Up next">
@@ -292,7 +446,7 @@ export function AgentsComposition() {
   ];
 
   return (
-    <Shell active="Agents">
+    <Shell active="Agents" companion={WORKING_COMPANION}>
       <div className="mb-8 flex w-fit gap-1 rounded-dna-control p-1 ring-1 ring-dna-line-faint ring-inset">
         {["Headquarters", "Tasks", "Coordination"].map((tab, i) => (
           <span

@@ -1,6 +1,8 @@
 // The hidden design preview (/design-preview): it loads without browser
 // errors at three sizes, is not in the navigation, makes no server calls
-// after loading, has no horizontal overflow, and honours reduced motion.
+// after loading, has no horizontal overflow, and honours reduced motion. The
+// Companion Module works with the keyboard and the start-up demo can be
+// skipped, is instant with reduced motion and states a failed check plainly.
 // Full-page screenshots go to .e2e-artifacts/screenshots/design-preview-*.png.
 import { mkdirSync } from "node:fs";
 import path from "node:path";
@@ -25,7 +27,7 @@ for (const size of SIZES) {
     await page.setViewportSize({ width: size.width, height: size.height });
 
     await page.goto("/design-preview");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("A precision instrument for directing intelligence.");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("A home console for directing intelligence.");
     await page.waitForLoadState("networkidle");
 
     // Interacting with the motion examples stays in the browser.
@@ -35,7 +37,9 @@ for (const size of SIZES) {
     });
     await page.getByRole("button", { name: "Simulate a run" }).click();
     await page.getByRole("button", { name: "Open panel" }).click();
-    await page.waitForTimeout(600);
+    await page.getByRole("button", { name: "Play start-up" }).click();
+    await page.locator("#companion").getByRole("button", { expanded: true }).first().click();
+    await page.waitForTimeout(1500);
     expect(requests, "requests after load").toEqual([]);
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -43,6 +47,7 @@ for (const size of SIZES) {
 
     await page.getByRole("button", { name: "Stop the simulation" }).click();
     await page.getByRole("button", { name: "Close panel" }).click();
+    await page.locator("#companion").getByRole("button", { expanded: false }).first().click();
     await page.waitForTimeout(500);
     await page.screenshot({ path: path.join(SCREENSHOTS, `design-preview-${size.name}.png`), fullPage: true });
     // One image per section as well, for review at readable size.
@@ -82,4 +87,49 @@ test("design preview: live motion runs only while simulated, and stops with redu
   expect(await animated(), "system reduced motion").toBe(0);
   await expect(page.getByText("Running", { exact: true }).first()).toBeVisible();
   await page.screenshot({ path: path.join(SCREENSHOTS, "design-preview-reduced-motion.png"), fullPage: false });
+});
+
+test("design preview: the Companion Module opens and closes from the keyboard and leaves out missing values", async ({ page }) => {
+  await page.goto("/design-preview#companion");
+  const modules = page.locator("#companion section[aria-label^='Companion']");
+  await expect(modules).toHaveCount(3);
+  const toggle = modules.first().getByRole("button");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(modules.first().getByText("Last AI call used 2,310 of 8,192 context tokens.")).toBeAttached();
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(modules.first().getByText("Last AI call used", { exact: false })).toBeHidden();
+  await page.keyboard.press("Space");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+
+  // A fresh workspace with a cloud model: no context row, no reachability claim.
+  const fresh = modules.nth(2);
+  await expect(fresh.getByText("Last AI call", { exact: false })).toHaveCount(0);
+  await expect(fresh.getByText(/answered|did not answer/)).toHaveCount(0);
+  await expect(fresh.getByText("Sample data, not from your workspace")).toBeVisible();
+  await expect(modules.nth(1).getByText("Working: Researcher has been running for 00:14.")).toBeAttached();
+});
+
+test("design preview: the start-up demo can be skipped, is instant with reduced motion, and says when a check fails", async ({ page }) => {
+  await page.goto("/design-preview#startup");
+  const stage = page.getByRole("group", { name: "Start-up ritual demo (sample results)" });
+  const animating = () => stage.locator(".dna-assemble-in, .dna-assemble-ring, .dna-assemble-node");
+  await expect(stage.getByText("Sample results: this preview runs no checks")).toBeVisible();
+
+  await page.getByRole("button", { name: "Play start-up" }).click();
+  await expect(stage.getByText("Click or press any key to skip")).toBeVisible();
+  await expect(animating().first()).toBeAttached();
+  await page.keyboard.press("Escape");
+  await expect(animating()).toHaveCount(0);
+  await expect(stage.getByText("Ready", { exact: true })).toBeVisible();
+
+  await page.getByLabel("Show a failed check").check();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.getByRole("button", { name: "Play again" }).click();
+  await expect(animating()).toHaveCount(0);
+  await expect(stage.getByText("No answer", { exact: false })).toBeVisible();
+  await expect(stage.getByText(/The local model did not answer\. Start Ollama/)).toBeVisible();
+  await expect(stage.getByText("Ready, with one problem")).toBeVisible();
+  await stage.screenshot({ path: path.join(SCREENSHOTS, "design-preview-startup-failed-check.png") });
 });

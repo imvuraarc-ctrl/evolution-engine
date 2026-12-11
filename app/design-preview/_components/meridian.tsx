@@ -42,6 +42,9 @@ const TONE = {
   dim: "var(--color-dna-titanium-dim)",
   sapphire: "var(--color-dna-sapphire)",
   amber: "var(--color-dna-amber)",
+  /* On the ceramic body */
+  graphite: "var(--color-dna-on-ceramic)",
+  steel: "var(--color-dna-titanium-on-ceramic)",
 } as const;
 
 export type MeridianProps = {
@@ -52,6 +55,7 @@ export type MeridianProps = {
   ringTone?: keyof typeof TONE;
   node?: keyof typeof TONE | "none";
   ticks?: boolean;
+  tickTone?: keyof typeof TONE;
   /** Live AI work: the node orbits and pulses (sapphire). Stops in reduced motion. */
   live?: boolean;
   /** Accessible name; without it the mark is decorative. */
@@ -67,6 +71,7 @@ export function Meridian({
   ringTone = "ivory",
   node = "ivory",
   ticks,
+  tickTone = "titanium",
   live = false,
   label,
   children,
@@ -95,7 +100,7 @@ export function Meridian({
                 y1={y0}
                 x2={x1}
                 y2={y1}
-                stroke={TONE.titanium}
+                stroke={TONE[tickTone]}
                 strokeWidth={1}
                 vectorEffect="non-scaling-stroke"
                 opacity={cardinal ? 0.9 : 0.55}
