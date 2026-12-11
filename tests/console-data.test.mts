@@ -211,3 +211,29 @@ describe("requests this minute (Settings)", () => {
     assert.equal(requests.limit, 8);
   });
 });
+
+describe("Lab replies in progress", () => {
+  it("show as Evolution Lab working only while the model request is open, and clear even when it fails", async () => {
+    const { trackReply } = await import("@/server/services/work-in-progress");
+    const ctx = workspace();
+    let release!: () => void;
+    const held = trackReply(ctx.workspaceId, () => new Promise<string>((resolve) => (release = () => resolve("done"))));
+    const during = await getCompanionStatus(ctx);
+    assert.equal(during.running?.agent, "Evolution Lab");
+    release();
+    await held;
+    assert.equal((await getCompanionStatus(ctx)).running, null);
+
+    await assert.rejects(trackReply(ctx.workspaceId, async () => {
+      throw new Error("model unavailable");
+    }));
+    assert.equal((await getCompanionStatus(ctx)).running, null);
+    // Another workspace never sees this one's work.
+    const other = workspace();
+    let releaseOther!: () => void;
+    const otherHeld = trackReply(other.workspaceId, () => new Promise<void>((resolve) => (releaseOther = resolve)));
+    assert.equal((await getCompanionStatus(ctx)).running, null);
+    releaseOther();
+    await otherHeld;
+  });
+});

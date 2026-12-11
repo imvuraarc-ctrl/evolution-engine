@@ -5,6 +5,7 @@ import { getDb } from "../db/connection";
 import { countAgents, findLastContextUse, findRunningRun, latestActivityAt, pingDatabase } from "../repositories/console";
 import { getRequestsThisMinute, getUsageToday } from "../security/permissions";
 import type { WorkspaceContext } from "../workspace-context";
+import { replyInProgressSince } from "./work-in-progress";
 
 /**
  * Data for the console frame: the Companion Module and the start-up checks.
@@ -13,7 +14,7 @@ import type { WorkspaceContext } from "../workspace-context";
  */
 
 export type CompanionStatus = {
-  /** The agent run in progress right now, if any. */
+  /** The agent run in progress right now or, failing that, a Lab reply being generated. */
   running: { agent: string; startedAt: string } | null;
   /** The last AI call's estimated input against its context window. */
   context: { input: number; window: number } | null;
@@ -45,6 +46,7 @@ export async function getCompanionStatus(ctx: WorkspaceContext): Promise<Compani
   await io();
   const db = getDb();
   const running = findRunningRun(db, ctx.workspaceId);
+  const replying = replyInProgressSince(ctx.workspaceId);
   const context = findLastContextUse(db, ctx.workspaceId);
   const usage = getUsageToday(ctx);
   const { active } = describeConfiguration();
@@ -53,7 +55,11 @@ export async function getCompanionStatus(ctx: WorkspaceContext): Promise<Compani
     resolved?.baseUrl && lastLocalCheck && lastLocalCheck.baseUrl === resolved.baseUrl ? lastLocalCheck.reachable : undefined;
 
   return {
-    running: running ? { agent: running.agentName ?? PURPOSE_LABEL[running.purpose] ?? "Agent", startedAt: running.startedAt } : null,
+    running: running
+      ? { agent: running.agentName ?? PURPOSE_LABEL[running.purpose] ?? "Agent", startedAt: running.startedAt }
+      : replying
+        ? { agent: "Evolution Lab", startedAt: replying }
+        : null,
     context: context ? { input: context.input, window: context.window } : null,
     budget: { used: usage.tokens, limit: usage.limit },
     model: active?.model ? { name: active.model, ...(reachable === undefined ? {} : { reachable }) } : null,

@@ -14,6 +14,7 @@ import { findProject, touchProject } from "../repositories/projects";
 import { authorize, getPolicyLimits, getRequestsThisMinute, getUsageToday } from "../security/permissions";
 import { getWorkspaceContext, type WorkspaceContext } from "../workspace-context";
 import { nowIso } from "./result";
+import { trackReply } from "./work-in-progress";
 
 /**
  * Orchestrates conversations: permission checks → context retrieval →
@@ -294,11 +295,13 @@ async function generateReply(
   let budget = budgetRecord(plan.diagnostics);
 
   try {
-    const result = await provider.generate({
-      system: plan.system,
-      messages: plan.messages,
-      maxOutputTokens: plan.maxOutputTokens,
-    });
+    const result = await trackReply(ctx.workspaceId, () =>
+      provider.generate({
+        system: plan.system,
+        messages: plan.messages,
+        maxOutputTokens: plan.maxOutputTokens,
+      }),
+    );
     budget = budgetRecord(plan.diagnostics, result.truncated);
     const usage = { inputTokens: result.usage.inputTokens, outputTokens: result.usage.outputTokens, model: result.model, budget };
 
