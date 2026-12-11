@@ -1,6 +1,7 @@
 // Design DNA v2 tokens: every allowed colour pair meets WCAG 2.2 AA, the CSS
 // mirrors the TypeScript values, the grain stays at or under 3%, reduced
-// motion stops every animation, no existing screen uses the tokens yet, the
+// motion stops every animation, only the console frame and the screens already
+// moved over (Stage 1: the Overview) use the tokens, the
 // dot-matrix voice stays in its two places, and no console brand appears in
 // the product (the inspiration may be named in docs/design only).
 import assert from "node:assert/strict";
@@ -74,13 +75,23 @@ describe("Design DNA tokens", () => {
   });
 });
 
-describe("Design DNA is preview-only until approved", () => {
-  it("no existing screen or shared component uses the dna tokens", () => {
+/** Rollout Stage 1: the console frame and the Overview. Every other screen keeps its old style until its own stage. */
+const MIGRATED = [
+  path.join("app", "layout.tsx"), // loads the four type voices
+  path.join("app", "(workspace)", "layout.tsx"),
+  path.join("app", "(workspace)", "page.tsx"),
+  path.join("components", "console") + path.sep,
+  path.join("components", "shell") + path.sep,
+];
+
+describe("Design DNA rollout boundaries", () => {
+  it("only the console frame and migrated screens use the dna tokens", () => {
     const users = [path.join(root, "components"), ...readdirSync(path.join(root, "app")).filter((n) => n !== "design-preview").map((n) => path.join(root, "app", n))]
-      .filter((p) => statSync(p).isDirectory())
-      .flatMap(files)
-      .filter((file) => /\bdna-|--dna-|font-dna|text-dna|bg-dna/.test(readFileSync(file, "utf8")));
-    assert.deepEqual(users, []);
+      .flatMap((p) => (statSync(p).isDirectory() ? files(p) : /\.(ts|tsx)$/.test(p) ? [p] : []))
+      .filter((file) => /\bdna-|--dna-|font-dna|text-dna|bg-dna/.test(readFileSync(file, "utf8")))
+      .map((file) => path.relative(root, file));
+    assert.deepEqual(users.filter((file) => !MIGRATED.some((allowed) => file === allowed || file.startsWith(allowed))), []);
+    assert.ok(users.includes(path.join("app", "(workspace)", "page.tsx")), "the Overview has moved over");
   });
 
   it("the preview is not in the navigation and is not indexed", () => {
@@ -92,15 +103,26 @@ describe("Design DNA is preview-only until approved", () => {
   it("the preview never touches the database or the AI", () => {
     const preview = files(path.join(root, "app", "design-preview")).map((f) => readFileSync(f, "utf8")).join("\n");
     assert.doesNotMatch(preview, /@\/server\/|server-only|node:sqlite|fetch\(|"use server"/);
+    // It shares the console parts that only draw, never the ones that read live data.
+    assert.doesNotMatch(preview, /console-status|live-companion|startup-ritual/);
+    for (const shared of ["companion.tsx", "meridian.tsx", "startup-parts.tsx", "lab-icon.tsx"]) {
+      assert.doesNotMatch(readFileSync(path.join(root, "components", "console", shared), "utf8"), /fetch\(|@\/server\//, shared);
+    }
   });
 });
 
 describe("Console 2050 boundaries", () => {
   it("the dot-matrix voice is used only by the Companion Module and the start-up ritual (plus its specimen)", () => {
-    const allowed = new Set(["companion.tsx", "startup.tsx", "page.tsx"]);
-    const users = files(path.join(root, "app", "design-preview"))
+    const allowed = new Set([
+      path.join("components", "console", "companion.tsx"),
+      path.join("components", "console", "startup-parts.tsx"),
+      path.join("components", "console", "startup-ritual.tsx"),
+      path.join("app", "design-preview", "page.tsx"),
+    ]);
+    const users = [path.join(root, "app"), path.join(root, "components")]
+      .flatMap(files)
       .filter((file) => /\bdna-dot\b|font-dna-dot/.test(readFileSync(file, "utf8")))
-      .map((file) => path.basename(file));
+      .map((file) => path.relative(root, file));
     assert.deepEqual(users.filter((name) => !allowed.has(name)), []);
     const page = readFileSync(path.join(root, "app", "design-preview", "page.tsx"), "utf8");
     assert.equal(page.match(/\bdna-dot\b/g)?.length, 1, "page.tsx: only the type specimen");

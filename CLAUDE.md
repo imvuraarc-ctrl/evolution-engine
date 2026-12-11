@@ -58,8 +58,9 @@ Thesis (v3, "Console 2050"): a home console for directing intelligence, as if a 
 turn-of-the-millennium console maker had released its successor in 2050. Optimistic, friendly and
 tactile, with atelier restraint; one coherent object, never retro. Spec: `docs/design/design-language.md`;
 creative direction: `docs/design/2040-design-brief.md`; preview: `/design-preview`. The language is
-**awaiting owner approval**: existing screens keep their current style until the spec's migration plan
-is approved. Never restyle a screen ahead of that.
+**approved and rolling out in stages** (spec §11a): the console frame and the Overview are done; every other
+screen keeps its current style until its own stage, and each stage stops for an owner checkpoint. Never
+restyle a screen ahead of its stage.
 
 - **IP boundary:** the console inspiration may be named in `docs/design` only. No console brand names,
   logos, swirls, brand orange, start-up sounds, typefaces or hardware shapes anywhere in the product

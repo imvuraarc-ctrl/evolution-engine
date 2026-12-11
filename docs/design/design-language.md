@@ -1,6 +1,8 @@
 # Evolution Engine design language: "Console 2050" (Design DNA v3, built on v2 "The Instrument")
 
-Status: **proposal for owner review; rollout on hold.** Nothing in this document is applied to the existing screens yet.
+Status: **approved by the owner; rolling out in stages.** Stage 1 (done): the console shell, the Companion Module with real
+data, the start-up ritual with real checks, the Overview as the Home screen, and requests-this-minute on Settings. Every
+other screen keeps its old style inside a light display until its own stage (see §11a).
 The tokens exist in `lib/design/tokens.ts` and the "Design DNA" sections of `app/globals.css`, and the hidden page `/design-preview`
 shows them. Creative direction: [`2040-design-brief.md`](./2040-design-brief.md).
 
@@ -518,10 +520,24 @@ The e2e tests find elements by role and visible text, not by colour or class, so
 does not break them unless a label or role changes. Any label change must update the test in the same
 commit.
 
+## 11a. Rollout progress
+
+- **Stage 1 (done):** migration steps 2, 2a, 2b and 3, plus Settings' requests-this-minute row. The four fonts load in the
+  root layout. The old violet tokens were not switched globally (step 1): instead the content display stays light for
+  screens that have not moved over, and a moved-over screen marks its content `data-display="obsidian"` (`.console-display`
+  in `app/globals.css`). This keeps every unconverted screen exactly as it was.
+- **Stage 2 (next):** step 4 onwards: Agents, Tasks and Coordination, then the Lab, then Projects, Objectives, Activity and
+  Settings; `components/ui` moves over with the first screen that needs each part. Step 8 removes the old tokens.
+- The guard test (`tests/design-tokens.test.mts`) lists the files allowed to use the `dna` tokens; each stage adds its
+  screens there.
+
 ## 12. Where things are
 
-- Companion Module and start-up demo: `app/design-preview/_components/companion.tsx` and `startup.tsx`.
+- Console parts shared by the app and the preview: `components/console/` (Meridian, Companion Module, gauges, Lab icon,
+  start-up visuals). Live data: `console-status.ts` and `live-companion.tsx` read `GET /api/console/status`;
+  `startup-ritual.tsx` reads `GET /api/console/startup` (`server/services/console.ts`, read-only, no paid calls).
+- Start-up demo (sample results): `app/design-preview/_components/startup.tsx`.
 - Tokens (values and contrast): `lib/design/tokens.ts`, tested by `tests/design-tokens.test.mts`.
-- CSS tokens, materials and motion: the "Design DNA" sections of `app/globals.css` (everything namespaced `dna-`, unused by existing pages).
+- CSS tokens, materials and motion: the "Design DNA" sections of `app/globals.css` (everything namespaced `dna-`; used by the console frame and moved-over screens only).
 - Preview: `app/design-preview/` at `/design-preview`. It is not in the navigation, `noindex`, static,
   and makes no AI or database calls.
