@@ -10,7 +10,7 @@ type PageHeaderProps = {
 /** The single `<h1>` of every workspace page. */
 export function PageHeader({ eyebrow, title, description, actions }: PageHeaderProps) {
   return (
-    <header className="mb-8 flex flex-col gap-5 md:mb-10 md:flex-row md:items-end md:justify-between">
+    <header className="mb-8 flex flex-col gap-5 md:mb-10 lg:flex-row lg:items-end lg:justify-between">
       <div className="max-w-3xl">
         {eyebrow ? (
           <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-accent">
