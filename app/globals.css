@@ -89,3 +89,243 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/*
+ * ==================================================================
+ * Design DNA v2, "The Instrument": tokens, materials and motion.
+ * ------------------------------------------------------------------
+ * Everything here is namespaced `dna` and is used only by /design-preview
+ * until the owner approves the rollout (docs/design/design-language.md).
+ * Tailwind only emits what a page uses, so existing screens are unchanged.
+ *
+ * Raw values: `--color-dna-*` (mirrors lib/design/tokens.ts; a unit test
+ * keeps them in sync). Components use the semantic variables defined on
+ * `.dna`, so a future Ivory theme only redefines those.
+ */
+
+@theme {
+  /* Raw palette: Obsidian */
+  --color-dna-base: #0d0e11;
+  --color-dna-raised: #15171b;
+  --color-dna-overlay: #1d1f24;
+  --color-dna-ivory: #ebe5d8;
+  --color-dna-titanium: #a7abb2;
+  --color-dna-titanium-dim: #8b9098;
+  --color-dna-line-faint: #24272d;
+  --color-dna-line-strong: #6c717a;
+  --color-dna-gold: #d6b878;
+  --color-dna-on-gold: #1a150b;
+  --color-dna-sapphire: #79a2ff;
+  --color-dna-amber: #eaa14e;
+  --color-dna-oxide: #ea7a6c;
+
+  /* Type scale: ratio 1.25 on 16px; line heights on the 4px grid */
+  --text-dna-xs: 0.8rem;
+  --text-dna-xs--line-height: 1.25rem;
+  --text-dna-sm: 1rem;
+  --text-dna-sm--line-height: 1.5rem;
+  --text-dna-md: 1.25rem;
+  --text-dna-md--line-height: 1.75rem;
+  --text-dna-lg: 1.5625rem;
+  --text-dna-lg--line-height: 2rem;
+  --text-dna-xl: 1.953rem;
+  --text-dna-xl--line-height: 2.5rem;
+  --text-dna-2xl: 2.441rem;
+  --text-dna-2xl--line-height: 3rem;
+  --text-dna-3xl: 3.052rem;
+  --text-dna-3xl--line-height: 3.5rem;
+
+  /* Radii: small, as on a precision object */
+  --radius-dna-tag: 4px;
+  --radius-dna-control: 8px;
+  --radius-dna-card: 12px;
+  --radius-dna-overlay: 16px;
+
+  /* Motion: one easing family */
+  --ease-dna: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Semantic colours and fonts, resolved inside `.dna` only. */
+@theme inline {
+  --font-dna-sans: var(--dna-font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-dna-serif: var(--dna-font-serif), ui-serif, Georgia, serif;
+  --font-dna-mono: var(--dna-font-mono), ui-monospace, monospace;
+}
+
+.dna,
+[data-dna-theme="obsidian"] {
+  --dna-surface-base: var(--color-dna-base);
+  --dna-surface-raised: var(--color-dna-raised);
+  --dna-surface-overlay: var(--color-dna-overlay);
+  --dna-text-primary: var(--color-dna-ivory);
+  --dna-text-secondary: var(--color-dna-titanium);
+  --dna-text-tertiary: var(--color-dna-titanium-dim);
+  --dna-line-faint: var(--color-dna-line-faint);
+  --dna-line-strong: var(--color-dna-line-strong);
+  --dna-signal-human: var(--color-dna-gold);
+  --dna-signal-on-human: var(--color-dna-on-gold);
+  --dna-signal-machine: var(--color-dna-sapphire);
+  --dna-signal-attention: var(--color-dna-amber);
+  --dna-signal-error: var(--color-dna-oxide);
+
+  --dna-dur-response: 160ms;
+  --dna-dur-spatial: 400ms;
+  --dna-dur-pulse: 2400ms;
+  --dna-dur-orbit: 8000ms;
+
+  /* Grain: SVG noise at 2.5% opacity, so the dark reads as material. */
+  --dna-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+
+  color-scheme: dark;
+  color: var(--dna-text-primary);
+  font-family: var(--font-dna-sans);
+}
+
+.dna :focus-visible {
+  outline: 2px solid var(--color-dna-ivory);
+  outline-offset: 2px;
+}
+
+.dna ::selection {
+  background: rgb(121 162 255 / 0.28);
+  color: var(--color-dna-ivory);
+}
+
+/* Materials: one light source, top-left. At most three levels. */
+@utility dna-surface-base {
+  background-color: var(--dna-surface-base);
+  background-image:
+    radial-gradient(120% 80% at 0% 0%, rgb(235 229 216 / 0.035), transparent 60%),
+    var(--dna-grain);
+}
+
+@utility dna-surface-raised {
+  background: linear-gradient(135deg, #181a1f 0%, var(--dna-surface-raised) 45%, #131519 100%);
+  border: 1px solid var(--dna-line-faint);
+  box-shadow:
+    inset 1px 1px 0 rgb(235 229 216 / 0.05),
+    6px 10px 24px -14px rgb(0 0 0 / 0.65);
+}
+
+/* Smoked glass: overlays only (menus, dialogs, popovers), never content. */
+@utility dna-surface-overlay {
+  background: rgb(29 31 36 / 0.86);
+  backdrop-filter: blur(12px) saturate(1.1);
+  border: 1px solid rgb(167 171 178 / 0.18);
+  box-shadow:
+    inset 1px 1px 0 rgb(235 229 216 / 0.07),
+    12px 20px 48px -16px rgb(0 0 0 / 0.7);
+}
+
+/* Section eyebrow: sans 12.8px, 600, tracked, titanium. */
+@utility dna-eyebrow {
+  font-size: var(--text-dna-xs);
+  line-height: var(--text-dna-xs--line-height);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dna-text-secondary);
+}
+
+/* Numbers and measurements: the instrument cluster. */
+@utility dna-figure {
+  font-family: var(--font-dna-mono);
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+/* Live AI work only. Opacity and transform only; stops when the class is removed. */
+@keyframes dna-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@keyframes dna-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@utility dna-live-pulse {
+  animation: dna-pulse var(--dna-dur-pulse) var(--ease-dna) infinite;
+}
+
+/* Continuous orbit: linear on purpose (steady = working). */
+@utility dna-live-orbit {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: dna-orbit var(--dna-dur-orbit) linear infinite;
+}
+
+/* Reduced motion: every animation becomes its end state. */
+@media (prefers-reduced-motion: reduce) {
+  .dna *,
+  .dna *::before,
+  .dna *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* The preview's "simulate reduced motion" switch applies the same rule. */
+.dna[data-reduced-motion="true"] *,
+.dna[data-reduced-motion="true"] *::before,
+.dna[data-reduced-motion="true"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Buttons. Gold = the one primary action (human authority). Hover lightens
+   through an overlay's opacity; press moves 1px: opacity and transform only. */
+@utility dna-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border-radius: var(--radius-dna-control);
+  font-size: var(--text-dna-sm);
+  line-height: var(--text-dna-sm--line-height);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: transform 120ms var(--ease-dna);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: rgb(255 255 255 / 0.08);
+    opacity: 0;
+    transition: opacity var(--dna-dur-response) var(--ease-dna);
+    pointer-events: none;
+  }
+  &:hover::after {
+    opacity: 1;
+  }
+  &:active {
+    transform: translateY(1px);
+  }
+}
+
+@utility dna-btn-primary {
+  background: var(--dna-signal-human);
+  color: var(--dna-signal-on-human);
+  box-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / 0.28),
+    4px 8px 16px -10px rgb(0 0 0 / 0.7);
+}
+
+@utility dna-btn-secondary {
+  border: 1px solid var(--dna-line-strong);
+  color: var(--dna-text-primary);
+}
+
+@utility dna-btn-quiet {
+  color: var(--dna-text-secondary);
+}
