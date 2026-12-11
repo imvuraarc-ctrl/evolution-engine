@@ -23,10 +23,11 @@ export function MobileNav() {
         onClick={open}
         aria-haspopup="dialog"
         aria-controls="mobile-nav"
-        className="flex size-10 items-center justify-center rounded-xl text-ink-muted ring-1 ring-inset ring-line transition-colors hover:bg-accent-soft hover:text-accent-strong md:hidden"
+        aria-label="Menu: open navigation"
+        className="dna-btn dna-btn-ceramic min-h-9 px-3 text-dna-xs md:hidden"
       >
-        <Icon name="menu" />
-        <span className="sr-only">Open navigation</span>
+        <Icon name="menu" className="size-4" />
+        Menu
       </button>
 
       <dialog
@@ -37,17 +38,13 @@ export function MobileNav() {
         onClick={(event) => {
           if (event.target === event.currentTarget) close();
         }}
-        className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-80 max-w-[85vw] flex-col bg-surface p-0 shadow-raised backdrop:bg-night/40 backdrop:backdrop-blur-[2px] open:flex md:hidden"
+        className="dna-ceramic fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-80 max-w-[85vw] flex-col p-0 shadow-[4px_0_24px_rgb(0_0_0/0.25)] backdrop:bg-black/45 open:flex md:hidden"
       >
-        <div className="flex h-full flex-col p-6">
-          <div className="mb-8 flex items-center justify-between">
+        <div className="flex h-full flex-col gap-8 px-4 py-6">
+          <div className="flex items-center justify-between">
             <Brand />
-            <button
-              type="button"
-              onClick={close}
-              className="flex size-10 items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-accent-soft hover:text-accent-strong"
-            >
-              <Icon name="close" />
+            <button type="button" onClick={close} className="dna-btn dna-btn-ceramic size-10 min-h-10 p-0">
+              <Icon name="close" className="size-5" />
               <span className="sr-only">Close navigation</span>
             </button>
           </div>

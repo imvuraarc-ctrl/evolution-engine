@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { LabIcon } from "@/components/console/lab-icon";
+import { Meridian } from "@/components/console/meridian";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/cn";
 import { isActivePath, workspaceNav } from "@/lib/navigation";
@@ -24,15 +26,14 @@ export function NavLinksFallback() {
   return <NavList activeHref={null} />;
 }
 
-function NavList({
-  activeHref,
-  onNavigate,
-}: {
-  activeHref: string | null;
-  onNavigate?: () => void;
-}) {
+/**
+ * The same seven destinations, labels and order as always, on the ceramic
+ * body. The current page sits pressed into the surface and carries the
+ * Meridian marker; a press moves a link 1px towards its shadow.
+ */
+function NavList({ activeHref, onNavigate }: { activeHref: string | null; onNavigate?: () => void }) {
   return (
-    <ul className="space-y-1">
+    <ul className="flex flex-col gap-1">
       {workspaceNav.map((item) => {
         const active = activeHref !== null && isActivePath(activeHref, item.href);
         return (
@@ -42,19 +43,20 @@ function NavList({
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm transition-colors duration-150",
+                "flex items-center gap-3 rounded-dna-control px-2 py-2.5 text-dna-sm transition-transform duration-[120ms] ease-dna active:translate-x-px active:translate-y-px",
                 active
-                  ? "bg-accent-soft font-semibold text-accent-strong"
-                  : "text-ink-muted hover:bg-surface-tint hover:text-ink",
+                  ? "bg-dna-ceramic-pressed font-medium text-dna-on-ceramic shadow-[inset_1px_1px_3px_rgb(0_0_0/0.18),inset_-1px_-1px_0_rgb(255_255_255/0.6)]"
+                  : "text-dna-titanium-on-ceramic hover:bg-dna-ceramic-raised hover:text-dna-on-ceramic",
               )}
             >
-              <Icon
-                name={item.icon}
-                className={cn(
-                  "size-[1.15rem] shrink-0 transition-colors",
-                  active ? "text-accent" : "text-ink-subtle group-hover:text-accent",
-                )}
-              />
+              <span aria-hidden="true" className="flex w-3.5 shrink-0 justify-center">
+                {active ? <Meridian size={14} ticks={false} ringTone="graphite" node="graphite" /> : null}
+              </span>
+              {item.icon === "lab" ? (
+                <LabIcon className="size-[18px] shrink-0" />
+              ) : (
+                <Icon name={item.icon} className="size-[18px] shrink-0" />
+              )}
               <span>{item.label}</span>
             </Link>
           </li>

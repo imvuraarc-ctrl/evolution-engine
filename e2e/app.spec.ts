@@ -16,6 +16,12 @@ import { E2E_CONTEXT_TOKENS } from "../playwright.config";
 
 test.describe.configure({ mode: "serial" });
 
+// The start-up ritual shows once per browser session (tested in console.spec.ts);
+// these flows begin past it, as a person's second page would.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => window.sessionStorage.setItem("evolution-engine:startup-seen", "1"));
+});
+
 const SCREENSHOTS = path.resolve(".e2e-artifacts", "screenshots");
 mkdirSync(SCREENSHOTS, { recursive: true });
 

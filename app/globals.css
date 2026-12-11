@@ -396,10 +396,20 @@ body {
   color-scheme: light;
 }
 
-/* Inside ceramic, focus and selection switch to graphite. */
+/* Inside ceramic, focus switches to graphite; back to ivory on the dark
+   polymer and obsidian set into it. */
 .dna .dna-ceramic :focus-visible,
-.dna .dna-ceramic [data-focus="true"] {
+.dna.dna-ceramic :focus-visible,
+.dna .dna-ceramic [data-focus="true"],
+.dna.dna-ceramic [data-focus="true"] {
   outline-color: var(--color-dna-on-ceramic);
+}
+
+.dna .dna-polymer :focus-visible,
+.dna .dna-display :focus-visible,
+.dna .dna-polymer [data-focus="true"],
+.dna .dna-display [data-focus="true"] {
+  outline-color: var(--color-dna-ivory);
 }
 
 /* An obsidian display set into the body: the recess is shadowed on its
@@ -532,3 +542,43 @@ body {
   animation: dna-fade-up 200ms var(--ease-dna) both;
 }
 
+/* ------------------------------------------------------------------
+ * Rollout: the console's content display (app/(workspace)/layout.tsx).
+ * A screen that has moved over marks its content data-display="obsidian"
+ * and the display becomes obsidian. Every other screen keeps its old light
+ * style, unchanged, until its own rollout stage.
+ * ------------------------------------------------------------------ */
+.console-display {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  color-scheme: light;
+  border-radius: var(--radius-dna-display);
+  box-shadow:
+    inset 1px 1px 4px rgb(0 0 0 / 0.1),
+    0 0 0 1px rgb(110 112 118 / 0.35),
+    -1px -1px 0 1px rgb(255 255 255 / 0.5);
+}
+
+.dna .console-display :focus-visible {
+  outline-color: var(--color-accent);
+}
+
+.dna .console-display ::selection {
+  background: var(--color-accent-muted);
+  color: var(--color-ink);
+}
+
+.console-display:has([data-display="obsidian"]) {
+  @apply dna-display;
+  font-family: var(--font-dna-sans);
+}
+
+.dna .console-display:has([data-display="obsidian"]) :focus-visible {
+  outline-color: var(--color-dna-ivory);
+}
+
+.dna .console-display:has([data-display="obsidian"]) ::selection {
+  background: rgb(121 162 255 / 0.28);
+  color: var(--color-dna-ivory);
+}
