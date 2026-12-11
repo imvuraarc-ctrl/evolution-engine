@@ -24,6 +24,9 @@ const OBJECTIVE = "Find the first 50 subscribers";
 
 /** Saves a full-page screenshot for the usability pass. */
 async function shot(page: Page, name: string) {
+  // Wait until streamed content has replaced the loading skeletons.
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator(".animate-pulse")).toHaveCount(0);
   await page.screenshot({ path: path.join(SCREENSHOTS, `${name}.png`), fullPage: true });
 }
 
