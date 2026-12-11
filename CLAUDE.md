@@ -105,6 +105,26 @@ restyle a screen ahead of its stage.
   icons. Also: retro pixel art beyond the dot-matrix voice, toy-like or cartoonish elements, mascots,
   chrome logo effects.
 
+## 4a. SOCIAL LAYER (vision approved for planning; nothing built)
+
+Evolution Engine becomes a place where people share their lives and work, and AI aligns people in the same
+craft. Vision (verbatim): `docs/social/vision.md`; blueprint: `docs/social/` (architecture, privacy-and-safety,
+experience, roadmap); concept: `/design-preview/social` (sample data). No social feature is built until the
+owner approves the plan.
+
+- **The City:** the open feed as a living aerial skyline of districts; the Frequency dial tunes it to your
+  objectives; ranked by relevance to your work, never popularity.
+- **Rooms:** personal homes (story, song, albums, diary, Engine Shelf, guestbook), customised within design
+  guardrails; neighbours and visitors instead of followers.
+- **The Route:** workflows published as caravans (private data stripped), imported for review, with lineage;
+  Waystations are communities; reputation is impact.
+- **Encounters:** engines meet first, then people; both must opt in before any message; joint rooms need both
+  people's approval for every step.
+- **Non-negotiables:** privacy is the product (every sharing step opt-in, visible and reversible; engines never
+  share private data, keys, prompts or unpublished work); safety and moderation from day one; the design DNA
+  above applies to every social screen. No public like or follower counts. Cultural inspirations and the
+  trade-route name stay in `docs/social` only (a unit test checks).
+
 ## 5. Report format
 
 Plain language, short. Mark work as **implemented / tested / partial / proposed / not investigated**.
