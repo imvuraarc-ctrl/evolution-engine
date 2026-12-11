@@ -21,7 +21,7 @@ export function RoleTag({ role }: { role: AgentRole }) {
 const taskTones: Record<TaskStatus, TagTone> = {
   pending: "neutral",
   queued: "accent",
-  running: "warning",
+  running: "live",
   completed: "success",
   failed: "danger",
   cancelled: "neutral",
@@ -32,7 +32,7 @@ export function TaskStatusTag({ status }: { status: TaskStatus }) {
 }
 
 const runLabels: Record<RunStatus, string> = { running: "Running", succeeded: "Succeeded", failed: "Failed" };
-const runTones: Record<RunStatus, TagTone> = { running: "warning", succeeded: "success", failed: "danger" };
+const runTones: Record<RunStatus, TagTone> = { running: "live", succeeded: "success", failed: "danger" };
 
 export function RunStatusTag({ status }: { status: RunStatus }) {
   return <Tag tone={runTones[status]}>{runLabels[status]}</Tag>;

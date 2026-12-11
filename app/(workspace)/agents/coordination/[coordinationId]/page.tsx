@@ -65,15 +65,15 @@ async function CoordinationDetail({ params }: { params: Promise<{ coordinationId
       <header className="mb-8 flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
         <div className="min-w-0 max-w-3xl">
           <div className="mb-3 flex flex-wrap items-center gap-2">
-            <p className="text-xs font-semibold tracking-[0.18em] text-accent uppercase">Coordination</p>
+            <p data-ui="eyebrow" className="text-xs font-semibold tracking-[0.18em] text-accent uppercase">Coordination</p>
             <CoordinationStatusTag status={c.status} />
           </div>
-          <h1 className="text-3xl font-semibold tracking-tight break-words text-balance">{c.title}</h1>
+          <h1 data-ui="page-title" className="text-3xl font-semibold tracking-tight break-words text-balance">{c.title}</h1>
           <p className="mt-3 leading-relaxed whitespace-pre-line text-ink-muted">{c.goal}</p>
           <p className="mt-2 text-sm text-ink-subtle">
             Coordinator:{" "}
             {c.coordinatorAgentId ? (
-              <Link href={`/agents/${c.coordinatorAgentId}`} className="text-accent-strong hover:underline">
+              <Link href={`/agents/${c.coordinatorAgentId}`} data-ui="text-link" className="text-accent-strong hover:underline">
                 {c.coordinatorName}
               </Link>
             ) : (
@@ -102,7 +102,7 @@ async function CoordinationDetail({ params }: { params: Promise<{ coordinationId
       </header>
 
       {c.lastError ? (
-        <p role="alert" className="mb-6 flex items-start gap-2 rounded-2xl bg-danger-soft p-4 text-sm text-danger ring-1 ring-inset ring-danger/20">
+        <p role="alert" className="mb-6 flex items-start gap-2 rounded-card bg-danger-soft p-4 text-sm text-danger ring-1 ring-inset ring-danger/20">
           <Icon name="alert" className="mt-0.5 size-4 shrink-0" />
           Last coordinator request failed: {c.lastError}
         </p>
@@ -116,7 +116,7 @@ async function CoordinationDetail({ params }: { params: Promise<{ coordinationId
           <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-ink-muted">Ask the coordinator to propose a task breakdown. This makes one AI request.</p>
             <ActionButton action={proposeTasksAction.bind(null, c.id)} variant="primary" pendingLabel="Coordinator thinking…">
-              <Icon name="sparkle" className="size-4" />
+              <Icon name="queue" className="size-4" />
               Propose tasks
             </ActionButton>
           </div>

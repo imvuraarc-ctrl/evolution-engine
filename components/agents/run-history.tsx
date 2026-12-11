@@ -38,7 +38,7 @@ export function RunHistory({ runs, showTask = true }: { runs: AgentRun[]; showTa
               <RunStatusTag status={run.status} />
               <span className="text-sm font-medium">{purposeLabels[run.purpose]}</span>
               {showTask && run.taskId ? (
-                <Link href={`/agents/tasks/${run.taskId}`} className="min-w-0 truncate text-sm text-accent-strong hover:underline">
+                <Link href={`/agents/tasks/${run.taskId}`} data-ui="text-link" className="min-w-0 truncate text-sm text-accent-strong hover:underline">
                   {run.taskTitle}
                 </Link>
               ) : null}

@@ -59,11 +59,11 @@ async function TaskDetail({ params }: { params: Promise<{ taskId: string }> }) {
       <header className="mb-8 flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
         <div className="min-w-0 max-w-3xl">
           <div className="mb-3 flex flex-wrap items-center gap-2">
-            <p className="text-xs font-semibold tracking-[0.18em] text-accent uppercase">Agent task</p>
+            <p data-ui="eyebrow" className="text-xs font-semibold tracking-[0.18em] text-accent uppercase">Agent task</p>
             <TaskStatusTag status={task.status} />
             <PriorityTag priority={task.priority} />
           </div>
-          <h1 className="text-3xl font-semibold tracking-tight break-words text-balance">{task.title}</h1>
+          <h1 data-ui="page-title" className="text-3xl font-semibold tracking-tight break-words text-balance">{task.title}</h1>
           <p className="mt-2 text-sm text-ink-subtle">
             {task.projectId ? (
               <Link href={`/projects/${task.projectId}`} className="hover:text-accent-strong">
@@ -76,7 +76,7 @@ async function TaskDetail({ params }: { params: Promise<{ taskId: string }> }) {
             {task.coordinationId ? (
               <>
                 {" · "}
-                <Link href={`/agents/coordination/${task.coordinationId}`} className="text-accent-strong hover:underline">
+                <Link href={`/agents/coordination/${task.coordinationId}`} data-ui="text-link" className="text-accent-strong hover:underline">
                   View coordination
                 </Link>
               </>
@@ -92,19 +92,19 @@ async function TaskDetail({ params }: { params: Promise<{ taskId: string }> }) {
       </header>
 
       {!readiness.ready && (task.status === "pending" || task.status === "queued") ? (
-        <p role="status" className="mb-6 flex items-start gap-2 rounded-2xl bg-surface-tint p-4 text-sm text-ink-muted ring-1 ring-inset ring-line">
+        <p role="status" className="mb-6 flex items-start gap-2 rounded-card bg-surface-tint p-4 text-sm text-ink-muted ring-1 ring-inset ring-line">
           <Icon name="clock" className="mt-0.5 size-4 shrink-0" />
           Not ready to run: {readiness.reason}
         </p>
       ) : null}
       {task.status === "failed" && retryBlock ? (
-        <p role="status" className="mb-6 flex items-start gap-2 rounded-2xl bg-surface-tint p-4 text-sm text-ink-muted ring-1 ring-inset ring-line">
+        <p role="status" className="mb-6 flex items-start gap-2 rounded-card bg-surface-tint p-4 text-sm text-ink-muted ring-1 ring-inset ring-line">
           <Icon name="ban" className="mt-0.5 size-4 shrink-0" />
           Cannot be retried: {retryBlock}
         </p>
       ) : null}
       {assignedAgent && assignedAgent.status !== "active" && (task.status === "pending" || task.status === "queued") ? (
-        <p role="status" className="mb-6 flex items-start gap-2 rounded-2xl bg-warning-soft p-4 text-sm text-warning ring-1 ring-inset ring-warning/25">
+        <p role="status" className="mb-6 flex items-start gap-2 rounded-card bg-warning-soft p-4 text-sm text-warning ring-1 ring-inset ring-warning/25">
           <Icon name="alert" className="mt-0.5 size-4 shrink-0" />
           {assignedAgent.name} is inactive. Activate it or assign another agent before running.
         </p>
@@ -159,7 +159,7 @@ async function TaskDetail({ params }: { params: Promise<{ taskId: string }> }) {
             ) : (
               <p className="text-sm">
                 {task.agentId ? (
-                  <Link href={`/agents/${task.agentId}`} className="font-medium text-accent-strong hover:underline">
+                  <Link href={`/agents/${task.agentId}`} data-ui="text-link" className="font-medium text-accent-strong hover:underline">
                     {task.agentName}
                   </Link>
                 ) : (

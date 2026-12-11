@@ -8,7 +8,7 @@ export function AgentCard({ agent, providerIssue }: { agent: AgentSummary; provi
   return (
     <Link
       href={`/agents/${agent.id}`}
-      className="group flex h-full flex-col rounded-2xl bg-surface p-5 shadow-card ring-1 ring-inset ring-line transition-shadow hover:shadow-raised hover:ring-accent/30"
+      className="group flex h-full flex-col rounded-card bg-surface p-5 shadow-card ring-1 ring-inset ring-line transition-shadow hover:shadow-raised hover:ring-accent/30"
     >
       <div className="flex items-start justify-between gap-3">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft font-semibold text-accent-strong">

@@ -65,7 +65,7 @@ async function Headquarters() {
       {!hq.aiConfigured ? (
         <div
           role="status"
-          className="mb-6 flex items-start gap-3 rounded-2xl bg-warning-soft p-4 text-sm text-warning ring-1 ring-inset ring-warning/25"
+          className="mb-6 flex items-start gap-3 rounded-card bg-warning-soft p-4 text-sm text-warning ring-1 ring-inset ring-warning/25"
         >
           <Icon name="plug" className="mt-0.5 size-4 shrink-0" />
           <p>
@@ -83,7 +83,7 @@ async function Headquarters() {
           <li key={stat.label}>
             <Link
               href={stat.href}
-              className="block rounded-2xl bg-surface p-4 shadow-card ring-1 ring-inset ring-line hover:ring-accent/30"
+              className="block rounded-card bg-surface p-4 shadow-card ring-1 ring-inset ring-line hover:ring-accent/30"
             >
               <span className="block text-2xl font-semibold tabular-nums">{stat.value}</span>
               <span className="text-xs text-ink-muted">{stat.label}</span>
@@ -116,7 +116,7 @@ async function Headquarters() {
             title="No agents yet"
             description="Create your own agent, or start with a team of seven editable specialists: Coordinator, Architect, Researcher, Planner, Developer, Designer and Tester."
           >
-            <ActionButton action={installStarterTeamAction} variant="primary" size="md" pendingLabel="Creating team…">
+            <ActionButton action={installStarterTeamAction} variant="secondary" size="md" pendingLabel="Creating team…">
               <Icon name="agents" className="size-4" />
               Create starter team
             </ActionButton>
@@ -142,7 +142,7 @@ async function Headquarters() {
             title="Execution history"
             description="The latest agent runs across the workspace."
             action={
-              <Link href="/agents/tasks" className="text-sm font-medium text-accent-strong hover:underline">
+              <Link href="/agents/tasks" data-ui="text-link" className="text-sm font-medium text-accent-strong hover:underline">
                 All tasks
               </Link>
             }
@@ -156,7 +156,7 @@ async function Headquarters() {
               title="Coordination"
               description="Shared goals worked on by several agents."
               action={
-                <Link href="/agents/coordination/new" className="text-sm font-medium text-accent-strong hover:underline">
+                <Link href="/agents/coordination/new" data-ui="text-link" className="text-sm font-medium text-accent-strong hover:underline">
                   New
                 </Link>
               }

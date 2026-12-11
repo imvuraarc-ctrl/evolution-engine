@@ -16,8 +16,9 @@ export function EventFeed({ events }: { events: AgentEvent[] }) {
               event.actorType === "agent"
                 ? "mt-1.5 size-2 shrink-0 rounded-full bg-accent"
                 : event.actorType === "system"
-                  ? "mt-1.5 size-2 shrink-0 rounded-full bg-warning"
-                  : "mt-1.5 size-2 shrink-0 rounded-full bg-ink-subtle"
+                  ? // The system is not a warning: a small square (a shape, not a colour) tells it apart.
+                    "mt-1.5 size-2 shrink-0 rounded-[1px] bg-ink-subtle"
+                  : "mt-1.5 size-2 shrink-0 rounded-full ring-1 ring-ink-subtle ring-inset"
             }
           />
           <div className="min-w-0">

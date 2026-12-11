@@ -61,10 +61,10 @@ async function TaskBoard({ searchParams }: { searchParams: Promise<Record<string
                     href={value ? `/agents/tasks?status=${value}` : "/agents/tasks"}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset transition-colors",
+                      "inline-flex items-center gap-1.5 rounded-control px-3 py-1.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset transition-colors",
                       active
                         ? "bg-accent-soft text-accent-strong ring-accent/30"
-                        : "bg-surface text-ink-muted ring-line hover:text-ink",
+                        : "bg-surface text-ink-muted ring-line-strong hover:text-ink",
                     )}
                   >
                     {value ? taskStatusLabels[value] : "All"}
@@ -77,7 +77,7 @@ async function TaskBoard({ searchParams }: { searchParams: Promise<Record<string
         </nav>
         <ActionButton
           action={runQueueAction}
-          variant="primary"
+          variant="secondary"
           pendingLabel="Running queue…"
           disabled={counts.queued === 0}
           title={counts.queued === 0 ? "Queue a task first" : `Runs up to ${TASK_LIMITS.runBatch} ready queued tasks, highest priority first`}
@@ -93,12 +93,12 @@ async function TaskBoard({ searchParams }: { searchParams: Promise<Record<string
           title={status ? `No ${taskStatusLabels[status].toLowerCase()} tasks` : "No tasks yet"}
           description="Tasks describe a written deliverable for one agent. Create one, assign an agent and run it."
         >
-          <Link href="/agents/tasks/new" className={buttonStyles("primary")}>
+          <Link href="/agents/tasks/new" className={buttonStyles("secondary")}>
             New task
           </Link>
         </EmptyState>
       ) : (
-        <ul className="overflow-hidden rounded-2xl bg-surface shadow-card ring-1 ring-inset ring-line divide-y divide-line">
+        <ul className="overflow-hidden rounded-card bg-surface shadow-card ring-1 ring-inset ring-line divide-y divide-line">
           {tasks.map((task) => (
             <li key={task.id} className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">

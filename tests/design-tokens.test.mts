@@ -94,6 +94,12 @@ describe("Design DNA rollout boundaries", () => {
     assert.ok(users.includes(path.join("app", "(workspace)", "page.tsx")), "the Overview has moved over");
   });
 
+  it("Stage 2 screens sit on an obsidian display", () => {
+    // Each converted group marks its content obsidian once, in its layout.
+    const converted = [path.join("app", "(workspace)", "agents", "layout.tsx")]; // group 1: Agents, Tasks, Coordination
+    for (const file of converted) assert.match(readFileSync(path.join(root, file), "utf8"), /data-display="obsidian"/, file);
+  });
+
   it("the preview is not in the navigation and is not indexed", () => {
     assert.ok(workspaceNav.every((item) => !(item.href as string).includes("design-preview")));
     const layout = readFileSync(path.join(root, "app", "design-preview", "layout.tsx"), "utf8");

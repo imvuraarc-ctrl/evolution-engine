@@ -39,7 +39,7 @@ export default function CoordinationPage() {
       />
       <ol className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {steps.map((step, index) => (
-          <li key={step.title} className="rounded-2xl bg-surface p-4 shadow-card ring-1 ring-inset ring-line">
+          <li key={step.title} className="rounded-card bg-surface p-4 shadow-card ring-1 ring-inset ring-line">
             <p className="text-xs font-semibold text-accent tabular-nums">Step {index + 1}</p>
             <p className="mt-1 text-sm font-semibold">{step.title}</p>
             <p className="mt-1 text-xs leading-relaxed text-ink-muted">{step.text}</p>
@@ -62,7 +62,7 @@ async function CoordinationList() {
         title="No coordinations yet"
         description="Start one with a shared goal. You need an active agent with the Coordinator role."
       >
-        <Link href="/agents/coordination/new" className={buttonStyles("primary")}>
+        <Link href="/agents/coordination/new" className={buttonStyles("secondary")}>
           New coordination
         </Link>
       </EmptyState>

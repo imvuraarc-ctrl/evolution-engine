@@ -55,7 +55,7 @@ async function AgentDetail({ params }: { params: Promise<{ agentId: string }> })
             <RoleTag role={agent.role} />
             <AgentStatusTag status={agent.status} />
           </div>
-          <h1 className="text-3xl font-semibold tracking-tight break-words md:text-4xl">{agent.name}</h1>
+          <h1 data-ui="page-title" className="text-3xl font-semibold tracking-tight break-words md:text-4xl">{agent.name}</h1>
           <p className="mt-3 leading-relaxed text-ink-muted">{agent.description || role.summary}</p>
           <p className="mt-2 text-sm text-ink-subtle">Produces: {role.produces}</p>
         </div>
@@ -87,7 +87,7 @@ async function AgentDetail({ params }: { params: Promise<{ agentId: string }> })
       </header>
 
       {providerIssue && agent.status === "active" ? (
-        <p role="status" className="mb-6 flex items-start gap-2 rounded-2xl bg-warning-soft p-4 text-sm text-warning ring-1 ring-inset ring-warning/25">
+        <p role="status" className="mb-6 flex items-start gap-2 rounded-card bg-warning-soft p-4 text-sm text-warning ring-1 ring-inset ring-warning/25">
           <Icon name="alert" className="mt-0.5 size-4 shrink-0" />
           Runs will fail until this is fixed: {providerIssue}
         </p>
