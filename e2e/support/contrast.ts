@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { CONTENT_UNDER_TOP_BAR, environmentBackdrops, type TranslucencyLevel } from "../../lib/design/tokens";
 
 /**
  * Text visibility check: every visible piece of text on the page, measured
@@ -114,13 +115,17 @@ export async function findLowContrastText(page: Page, backdrops: Backdrops): Pro
 }
 
 /**
- * What can show through the console's surfaces. Kept in step with the
- * environment layer and the glow (app/globals.css, "Translucency").
+ * What can show through the console's surfaces at a translucency level: the
+ * environment's lightest and darkest points with and without the glow (from
+ * the same tokens the unit test measures), and, under the top bar, the
+ * content that scrolls beneath it.
  */
-export const APP_BACKDROPS: Backdrops = {
-  everywhere: ["#ffffff", "#000000"],
-  underTopBar: ["#0d0e11"],
-};
+export function backdropsFor(level: TranslucencyLevel): Backdrops {
+  return { everywhere: environmentBackdrops(level), underTopBar: [...CONTENT_UNDER_TOP_BAR] };
+}
+
+/** The default level's backdrops. */
+export const APP_BACKDROPS: Backdrops = backdropsFor("medium");
 
 /** Fails with a readable list when any text is below its WCAG AA minimum. */
 export function describeFailures(where: string, result: { failures: ContrastFailure[] }): string {

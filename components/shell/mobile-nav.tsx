@@ -38,7 +38,7 @@ export function MobileNav() {
         onClick={(event) => {
           if (event.target === event.currentTarget) close();
         }}
-        className="dna-ceramic fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-80 max-w-[85vw] flex-col p-0 shadow-[4px_0_24px_rgb(0_0_0/0.25)] backdrop:bg-black/45 open:flex md:hidden"
+        className="dna-frame-bar fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-80 max-w-[85vw] flex-col p-0 shadow-[4px_0_24px_rgb(0_0_0/0.25)] backdrop:bg-black/45 open:flex md:hidden"
       >
         <div className="flex h-full flex-col gap-8 px-4 py-6">
           <div className="flex items-center justify-between">

@@ -11,7 +11,7 @@ import { MobileNav } from "./mobile-nav";
  */
 export function TopBar() {
   return (
-    <header className="dna-ceramic sticky top-0 z-20">
+    <header className="dna-frame-bar sticky top-0 z-20">
       <div className="flex flex-col gap-3 px-4 pt-4 pb-3 md:py-4 md:pr-10 md:pl-4">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">

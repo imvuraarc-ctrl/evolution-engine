@@ -16,7 +16,7 @@ if (!runDir || !runDir.startsWith(path.resolve(os.tmpdir()) + path.sep)) {
 export const APP_PORT = 3123;
 /** `npm run test:e2e:dev`: the app runs under `next dev` and only the dev-mode spec runs. */
 const DEV_MODE = process.env.E2E_MODE === "dev";
-const FAKE_MODEL_PORT = 3124;
+export const FAKE_MODEL_PORT = 3124;
 /** A small context window, so a long Lab message is refused; every other flow still fits. */
 export const E2E_CONTEXT_TOKENS = 3072;
 

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Doto, Geist, Geist_Mono, Instrument_Sans, JetBrains_Mono } from "next/font/google";
+import { TRANSLUCENCY_BOOT_SCRIPT } from "@/components/console/translucency";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -42,7 +43,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${dnaSans.variable} ${dnaSerif.variable} ${dnaMono.variable} ${dnaDot.variable} h-full antialiased`}
+      // The translucency level is set before paint by the script below, from this browser's choice.
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: TRANSLUCENCY_BOOT_SCRIPT }} />
+      </head>
       <body className="min-h-full bg-canvas text-ink">{children}</body>
     </html>
   );

@@ -152,3 +152,108 @@ export function measuredPairs() {
     return { ...pair, ratio, passes: ratio >= pair.min };
   });
 }
+
+/* ------------------------------------------------------------------
+ * Translucency (owner direction, Dec 2026): frosted ceramic frame, smoked
+ * obsidian displays, a quiet environment behind them, and a sapphire glow
+ * through the material while AI work is really in progress. Three levels
+ * for the owner to choose by eye; the CSS ("Translucency" in
+ * app/globals.css) mirrors these values, and a unit test measures every
+ * text colour against the worst thing that can show through each surface.
+ * ------------------------------------------------------------------ */
+
+export const TRANSLUCENCY_LEVELS = ["subtle", "medium", "strong"] as const;
+export type TranslucencyLevel = (typeof TRANSLUCENCY_LEVELS)[number];
+export const DEFAULT_TRANSLUCENCY: TranslucencyLevel = "medium";
+
+export type TranslucencyTokens = {
+  /** Opacity of the ceramic navigation rail (only the environment is ever behind it). */
+  rail: number;
+  /** Opacity of the ceramic top bar and the mobile menu (page content scrolls under them). */
+  topBar: number;
+  /** Opacity of the obsidian content display (no blur: the environment shows through). */
+  display: number;
+  /** Frost on the rail, top bar and overlays only; clearer glass as the level rises. */
+  blurPx: number;
+  /** How visible the environment's line-work and light are, 0 to 1. */
+  environment: number;
+};
+
+/**
+ * Lowered from first guesses until every text colour meets WCAG AA in the
+ * worst case (see translucencyContrast): the top bar and display cannot go
+ * below 0.89, because dark content scrolls under the bar and tertiary
+ * titanium text sits on the display; the rail can go far lower.
+ */
+export const TRANSLUCENCY: Record<TranslucencyLevel, TranslucencyTokens> = {
+  subtle: { rail: 0.92, topBar: 0.96, display: 0.97, blurPx: 20, environment: 0.55 },
+  medium: { rail: 0.8, topBar: 0.93, display: 0.93, blurPx: 12, environment: 0.8 },
+  strong: { rail: 0.66, topBar: 0.9, display: 0.9, blurPx: 6, environment: 1 },
+};
+
+/** The fixed layer behind the whole app, and the glow. */
+export const ENVIRONMENT = {
+  /** The ground: a little deeper than the ceramic, so frosted panels read lighter. */
+  ground: "#e2dccf",
+  /** Meridian line-work; drawn at most at this opacity (times the level's environment). */
+  line: "#8f887c",
+  lineMaxAlpha: 0.45,
+  /** Light pooling from the top-left light source. */
+  pool: "#f7f3ec",
+  /** Sapphire glow behind the panels while AI work is in progress, at most this opacity. */
+  glow: "#79a2ff",
+  glowMaxAlpha: 0.45,
+  /**
+   * Glow inside the rail (between its fill and its text), at most this opacity.
+   * Displays get none inside: there it would cost too much contrast, so the
+   * glow shows through them only from behind.
+   */
+  glowInsideRail: 0.15,
+} as const;
+
+type RGB = [number, number, number];
+const rgb = (hex: string): RGB => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as RGB;
+const toHex = (c: RGB) => `#${c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
+/** `top` at `alpha` over `under`. */
+export function composite(top: string, alpha: number, under: string): string {
+  const [t, u] = [rgb(top), rgb(under)];
+  return toHex(t.map((v, i) => v * alpha + u[i] * (1 - alpha)) as RGB);
+}
+
+/** Everything that can be behind a surface at a level: the environment's lightest and darkest points, with and without the glow. */
+export function environmentBackdrops(level: TranslucencyLevel): string[] {
+  const env = TRANSLUCENCY[level].environment;
+  const lined = composite(ENVIRONMENT.line, ENVIRONMENT.lineMaxAlpha * env, ENVIRONMENT.ground);
+  const pooled = composite(ENVIRONMENT.pool, env, ENVIRONMENT.ground);
+  const glowing = (under: string) => composite(ENVIRONMENT.glow, ENVIRONMENT.glowMaxAlpha, under);
+  return [ENVIRONMENT.ground, lined, pooled, glowing(ENVIRONMENT.ground), glowing(lined), glowing(pooled), "#ffffff"];
+}
+
+/** Page content that can scroll under the top bar: obsidian, and the old light screens' darkest and lightest fills. */
+export const CONTENT_UNDER_TOP_BAR = ["#0d0e11", "#211b39", "#7c3aed", "#ffffff"] as const;
+
+const FRAME_TEXT = ["onCeramic", "titaniumOnCeramic", "goldOnCeramic", "sapphireOnCeramic", "amberOnCeramic", "oxideOnCeramic"] as const;
+const DISPLAY_TEXT = ["ivory", "titanium", "titaniumDim", "gold", "sapphire", "amber", "oxide"] as const;
+
+export type TranslucencyMeasurement = { level: TranslucencyLevel; surface: "rail" | "topBar" | "display"; text: DnaColor; worst: number; passes: boolean };
+
+/** Worst-case contrast of every text colour on every translucent surface at a level (all must reach 4.5:1). */
+export function translucencyContrast(level: TranslucencyLevel): TranslucencyMeasurement[] {
+  const t = TRANSLUCENCY[level];
+  const env = environmentBackdrops(level);
+  const surfaces = [
+    { surface: "rail" as const, fill: DNA_COLORS.ceramic, alpha: t.rail, behind: env, texts: FRAME_TEXT, glowInside: ENVIRONMENT.glowInsideRail },
+    { surface: "topBar" as const, fill: DNA_COLORS.ceramic, alpha: t.topBar, behind: [...env, ...CONTENT_UNDER_TOP_BAR], texts: FRAME_TEXT, glowInside: 0 },
+    { surface: "display" as const, fill: DNA_COLORS.base, alpha: t.display, behind: env, texts: DISPLAY_TEXT, glowInside: 0 },
+  ];
+  return surfaces.flatMap(({ surface, fill, alpha, behind, texts, glowInside }) =>
+    texts.map((text) => {
+      const fills = behind.flatMap((b) => {
+        const plain = composite(fill, alpha, b);
+        return glowInside > 0 ? [plain, composite(ENVIRONMENT.glow, glowInside, plain)] : [plain];
+      });
+      const worst = Math.min(...fills.map((bg) => contrastRatio(DNA_COLORS[text], bg)));
+      return { level, surface, text, worst: Math.round(worst * 100) / 100, passes: worst >= 4.5 };
+    }),
+  );
+}

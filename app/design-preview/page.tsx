@@ -18,6 +18,8 @@ import {
 } from "./_components/marks";
 import { Meridian, polar } from "@/components/console/meridian";
 import { CompanionModule } from "@/components/console/companion";
+import { TranslucencySwitch } from "@/components/console/translucency-switch";
+import { TRANSLUCENCY, TRANSLUCENCY_LEVELS, translucencyContrast } from "@/lib/design/tokens";
 import { MotionDemo } from "./_components/motion-demo";
 import { StartupDemo } from "./_components/startup";
 
@@ -39,6 +41,7 @@ const SECTIONS = [
   ["companion", "Companion"],
   ["vocabulary", "Vocabulary"],
   ["gauges", "Gauges"],
+  ["translucency", "Translucency"],
   ["compositions", "Compositions"],
   ["proposals", "Proposals"],
 ] as const;
@@ -634,6 +637,58 @@ export default function DesignPreviewPage() {
               </ul>
             </article>
           </div>
+        </div>
+      </Section>
+
+      {/* ---------- translucency ---------- */}
+      <Section
+        id="translucency"
+        eyebrow="11a · Translucency"
+        title="Frosted ceramic, smoked obsidian"
+        intro="The frame is frosted, translucent ceramic polymer and the displays are smoked obsidian, over a quiet environment drawn from the Meridian's construction. While AI work is really in progress, sapphire light glows through the material from behind. Choose a level and look at the compositions below; the same switch is on the real Settings page."
+      >
+        <div className="flex flex-col gap-8">
+          <TranslucencySwitch legend="Translucency level (saved in this browser)" />
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[36rem] text-left text-dna-xs">
+              <caption className="mb-3 text-left text-dna-xs text-dna-titanium">
+                Opacity of each surface, and the weakest text contrast on it in the worst case: the lightest and darkest points of the
+                environment, the glow at its brightest, and (top bar) dark content scrolling underneath. Every text colour must reach 4.5:1.
+              </caption>
+              <thead className="text-dna-titanium">
+                <tr>
+                  <th scope="col" className="py-2 pr-4 font-medium">Level</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Rail</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Top bar</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Display</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Blur</th>
+                  <th scope="col" className="py-2 font-medium">Environment</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-dna-line-faint text-dna-ivory">
+                {TRANSLUCENCY_LEVELS.map((level) => {
+                  const t = TRANSLUCENCY[level];
+                  const worst = (surface: "rail" | "topBar" | "display") =>
+                    Math.min(...translucencyContrast(level).filter((m) => m.surface === surface).map((m) => m.worst)).toFixed(2);
+                  return (
+                    <tr key={level}>
+                      <th scope="row" className="py-2 pr-4 font-medium capitalize">{level}</th>
+                      <td className="dna-figure py-2 pr-4">{t.rail} · {worst("rail")}:1</td>
+                      <td className="dna-figure py-2 pr-4">{t.topBar} · {worst("topBar")}:1</td>
+                      <td className="dna-figure py-2 pr-4">{t.display} · {worst("display")}:1</td>
+                      <td className="dna-figure py-2 pr-4">{t.blurPx}px</td>
+                      <td className="dna-figure py-2">{Math.round(t.environment * 100)}%</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p className="max-w-2xl text-dna-xs text-dna-titanium">
+            The glow is sample-only here: the Agents composition below has a sample run in progress, so it glows; the Overview
+            sample has none. In the app it follows real runs and Lab replies. Reduced transparency, forced colours and browsers
+            without frosting get solid surfaces; reduced motion gets a still tint instead of the breathing glow.
+          </p>
         </div>
       </Section>
 

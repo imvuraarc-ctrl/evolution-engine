@@ -7,7 +7,7 @@ import { PhaseCard } from "./phase-card";
 /** The ceramic navigation rail (md and up), with the Companion Module at its foot. Mobile uses <MobileNav />. */
 export function Sidebar() {
   return (
-    <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-8 overflow-y-auto px-4 py-6 md:flex">
+    <aside className="dna-frame-rail sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-8 overflow-y-auto px-4 py-6 md:flex">
       <Brand />
 
       <nav aria-labelledby="sidebar-nav-label" className="flex-1">

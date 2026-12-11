@@ -105,7 +105,7 @@ describe("Design DNA rollout boundaries", () => {
     assert.doesNotMatch(preview, /@\/server\/|server-only|node:sqlite|fetch\(|"use server"/);
     // It shares the console parts that only draw, never the ones that read live data.
     assert.doesNotMatch(preview, /console-status|live-companion|startup-ritual/);
-    for (const shared of ["companion.tsx", "meridian.tsx", "startup-parts.tsx", "lab-icon.tsx"]) {
+    for (const shared of ["companion.tsx", "meridian.tsx", "startup-parts.tsx", "lab-icon.tsx", "environment.tsx", "glow-layer.tsx", "translucency-switch.tsx"]) {
       assert.doesNotMatch(readFileSync(path.join(root, "components", "console", shared), "utf8"), /fetch\(|@\/server\//, shared);
     }
   });
@@ -140,5 +140,58 @@ describe("Console 2050 boundaries", () => {
       return /\.(tsx?|mts|mjs|css|json|svg|md)$/.test(file) && brand.test(readFileSync(file, "utf8"));
     });
     assert.deepEqual(hits, []);
+  });
+});
+
+describe("Translucency levels", () => {
+  it("every text colour on every translucent surface meets 4.5:1 in the worst case, at every level", async () => {
+    const { TRANSLUCENCY_LEVELS, translucencyContrast } = await import("@/lib/design/tokens");
+    const failures = TRANSLUCENCY_LEVELS.flatMap(translucencyContrast).filter((m) => !m.passes);
+    assert.deepEqual(failures, []);
+  });
+
+  it("the CSS mirrors each level's values exactly", async () => {
+    const { TRANSLUCENCY, TRANSLUCENCY_LEVELS } = await import("@/lib/design/tokens");
+    const flat = css.replace(/\r\n/g, "\n");
+    for (const level of TRANSLUCENCY_LEVELS) {
+      const block = new RegExp(`\\[data-translucency="${level}"\\] \\{([^}]*)\\}`).exec(flat)?.[1];
+      assert.ok(block, `${level}: block found`);
+      const read = (name: string) => Number(new RegExp(`--tl-${name}: ([\\d.]+)`).exec(block!)?.[1]);
+      const t = TRANSLUCENCY[level];
+      assert.deepEqual(
+        { rail: read("rail"), topBar: read("top-bar"), display: read("display"), blurPx: read("blur"), environment: read("environment") },
+        t,
+        level,
+      );
+    }
+  });
+
+  it("the environment and glow are never stronger than the contrast model assumes", async () => {
+    const { ENVIRONMENT } = await import("@/lib/design/tokens");
+    assert.match(css, new RegExp(`@utility dna-environment \\{\\s*background-color: ${ENVIRONMENT.ground};`));
+    assert.match(css, /\.dna-environment-lines \{\s*opacity: calc\(0\.45 \* var\(--tl-environment, 0\)\);/);
+    assert.equal(ENVIRONMENT.lineMaxAlpha, 0.45);
+    // The brightest glow stop is the model's maximum, and no glow stop is stronger.
+    const glowStops = [...css.matchAll(/rgb\(121 162 255 \/ ([\d.]+)\)/g)].map((m) => Number(m[1]));
+    assert.ok(glowStops.length >= 2 && Math.max(...glowStops) <= ENVIRONMENT.glowMaxAlpha, `glow stops ${glowStops}`);
+    // Line-work strokes never exceed full opacity before the 0.45 cap.
+    const environment = readFileSync(path.join(root, "components", "console", "environment.tsx"), "utf8");
+    for (const m of environment.matchAll(/strokeOpacity=\{([\d.]+)\}/g)) assert.ok(Number(m[1]) <= 1);
+  });
+
+  it("surfaces turn solid for reduced transparency, forced colours and browsers without frosting", () => {
+    const flat = css.replace(/\r\n/g, "\n");
+    for (const condition of ["@media (prefers-reduced-transparency: reduce)", "@media (forced-colors: active)", "@supports not ((backdrop-filter: blur(1px))"]) {
+      const at = flat.indexOf(condition);
+      assert.ok(at >= 0, condition);
+      const block = flat.slice(at, flat.indexOf("}\n}", at));
+      for (const v of ["--tl-rail: 1;", "--tl-top-bar: 1;", "--tl-display: 1;", "--tl-blur: 0px;"]) assert.ok(block.includes(v), `${condition}: ${v}`);
+    }
+  });
+
+  it("backdrop blur is used only by the frame and overlays, never by a content display", () => {
+    const utilities = [...css.matchAll(/@utility ([\w-]+) \{([\s\S]*?)\n\}/g)];
+    const blurred = utilities.filter((m) => /backdrop-filter/.test(m[2])).map((m) => m[1]);
+    assert.deepEqual(blurred.sort(), ["dna-frame-bar", "dna-frame-rail", "dna-surface-overlay"]);
   });
 });

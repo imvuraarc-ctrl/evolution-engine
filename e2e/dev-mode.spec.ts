@@ -62,3 +62,44 @@ test("dev mode: the start-up ritual finishes and closes on its own (React runs e
   await expect(ritual.locator("[data-headline]")).toBeVisible({ timeout: 10_000 });
   await expect(ritual).toHaveCount(0, { timeout: 15_000 });
 });
+
+test("dev mode: every text stays readable at each translucency level, with and without the work glow", async ({ page }) => {
+  test.setTimeout(240_000);
+  const { DatabaseSync } = await import("node:sqlite");
+  const { randomUUID } = await import("node:crypto");
+  const pathModule = await import("node:path");
+  const { TRANSLUCENCY_LEVELS } = await import("../lib/design/tokens");
+  const { backdropsFor } = await import("./support/contrast");
+  const problems = watchProblems(page);
+  await page.addInitScript(() => window.sessionStorage.setItem("evolution-engine:startup-seen", "1"));
+  for (const level of TRANSLUCENCY_LEVELS) {
+    for (const working of [false, true]) {
+      const db = new DatabaseSync(pathModule.join(process.env.E2E_RUN_DIR!, "e2e.sqlite"));
+      const runId = randomUUID();
+      if (working) {
+        db.prepare(
+          `INSERT INTO agent_runs (id, workspace_id, agent_id, purpose, status, triggered_by, started_at)
+           VALUES (?, 'personal', NULL, 'task', 'running', 'local-user', ?)`,
+        ).run(runId, new Date().toISOString());
+      }
+      try {
+        await page.goto("/settings", { waitUntil: "networkidle", timeout: 120_000 });
+        await page.evaluate((level) => window.localStorage.setItem("evolution-engine:translucency", level), level);
+        for (const width of [1440, 390]) {
+          await page.setViewportSize({ width, height: 900 });
+          for (const route of ["/", "/projects"]) {
+            await page.goto(route, { waitUntil: "networkidle", timeout: 120_000 });
+            await expect(page.locator("html")).toHaveAttribute("data-translucency", level);
+            await expect(page.locator("[data-glow]")).toHaveAttribute("data-glow", working ? "on" : "off", { timeout: 10_000 });
+            const contrast = await findLowContrastText(page, backdropsFor(level));
+            expect(contrast.failures, describeFailures(`${level}${working ? " glow" : ""} ${route} ${width}px`, contrast)).toEqual([]);
+          }
+        }
+      } finally {
+        db.prepare("DELETE FROM agent_runs WHERE id = ?").run(runId);
+        db.close();
+      }
+    }
+  }
+  expect(problems).toEqual([]);
+});

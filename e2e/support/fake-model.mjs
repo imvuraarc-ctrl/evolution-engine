@@ -93,15 +93,33 @@ export function fakeCompletion(body) {
   };
 }
 
+/** A user message containing this is answered only when the test calls GET /release. */
+export const HOLD_MARKER = "[hold]";
+
 /**
  * Starts the fake server on 127.0.0.1. GET /health answers "ok";
  * GET /v1/models lists the one fake model (the app's start-up check asks it);
- * POST /v1/chat/completions answers with fakeCompletion.
+ * POST /v1/chat/completions answers with fakeCompletion. A request whose last
+ * user message contains HOLD_MARKER is held (the model is "thinking") until
+ * GET /release, or 30 seconds, so a test can watch work in progress.
  * @param {number} port
  * @returns {Promise<import("node:http").Server>}
  */
 export function startFakeModelServer(port) {
+  /** @type {(() => void)[]} */
+  let held = [];
   const server = createServer((req, res) => {
+    if (req.method === "GET" && req.url === "/release") {
+      const count = held.length;
+      for (const release of held) release();
+      held = [];
+      res.writeHead(200, { "content-type": "text/plain" }).end(String(count));
+      return;
+    }
+    if (req.method === "GET" && req.url === "/held") {
+      res.writeHead(200, { "content-type": "text/plain" }).end(String(held.length));
+      return;
+    }
     if (req.method === "GET" && req.url === "/health") {
       res.writeHead(200, { "content-type": "text/plain" }).end("ok");
       return;
@@ -125,7 +143,17 @@ export function startFakeModelServer(port) {
         res.writeHead(400).end();
         return;
       }
-      res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(fakeCompletion(body)));
+      const answer = () => res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(fakeCompletion(body)));
+      const last = [...(body.messages ?? [])].reverse().find((m) => m.role === "user");
+      if (typeof last?.content === "string" && last.content.includes(HOLD_MARKER)) {
+        const timer = setTimeout(answer, 30_000);
+        held.push(() => {
+          clearTimeout(timer);
+          answer();
+        });
+        return;
+      }
+      answer();
     });
   });
   return new Promise((resolve, reject) => {

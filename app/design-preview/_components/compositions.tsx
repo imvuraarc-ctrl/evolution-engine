@@ -16,6 +16,8 @@ import {
   type RunOutcome,
 } from "./marks";
 import { CompanionModule, type CompanionState } from "@/components/console/companion";
+import { ConsoleEnvironment } from "@/components/console/environment";
+import { GlowLayer } from "@/components/console/glow-layer";
 import { LabIcon } from "@/components/console/lab-icon";
 import { Meridian } from "@/components/console/meridian";
 
@@ -80,9 +82,12 @@ function Shell({
 }) {
   if (variant === "obsidian") return <ObsidianShell active={active}>{children}</ObsidianShell>;
   return (
-    <div className="dna-ceramic flex min-h-[40rem] flex-col @4xl:flex-row">
+    <div className="dna-ceramic-body relative isolate flex min-h-[40rem] flex-col @4xl:flex-row">
+      {/* The environment behind the console, and (sample) glow while the sample has a run in progress. */}
+      <ConsoleEnvironment position="absolute" />
+      <GlowLayer on={Boolean(companion.running)} position="absolute" />
       {/* Narrow: the body's top edge, with Menu (the familiar pattern) and the Companion folded into one line. */}
-      <div className="flex flex-col gap-3 px-4 pt-4 pb-3 @4xl:hidden">
+      <div className="dna-frame-bar flex flex-col gap-3 px-4 pt-4 pb-3 @4xl:hidden">
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-2 text-dna-sm font-semibold text-dna-on-ceramic">
             <Meridian size={20} ringTone="graphite" node="graphite" />
@@ -97,7 +102,7 @@ function Shell({
       </div>
 
       {/* Wide: the ceramic rail, same seven destinations and order, labels visible. */}
-      <nav aria-label="Sample navigation" className="hidden w-60 shrink-0 flex-col gap-8 px-4 py-6 @4xl:flex">
+      <nav aria-label="Sample navigation" className="dna-frame-rail hidden w-60 shrink-0 flex-col gap-8 px-4 py-6 @4xl:flex">
         <span className="flex items-center gap-3 px-2">
           <Meridian size={28} ringTone="graphite" node="graphite" tickTone="steel" />
           <span className="flex flex-col leading-tight">
@@ -139,7 +144,7 @@ function Shell({
       </nav>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="hidden items-center justify-between gap-4 px-6 py-4 text-dna-xs @4xl:flex @4xl:pr-10 @4xl:pl-4">
+        <div className="dna-frame-bar hidden items-center justify-between gap-4 px-6 py-4 text-dna-xs @4xl:flex @4xl:pr-10 @4xl:pl-4">
           <span className="text-dna-titanium-on-ceramic">
             Your workspace · <span className="font-medium text-dna-on-ceramic">Personal workspace</span>
           </span>

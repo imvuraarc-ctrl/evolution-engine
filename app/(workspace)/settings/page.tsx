@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ProviderBadge, ProviderList } from "@/components/lab/provider-status";
+import { TranslucencySwitch } from "@/components/console/translucency-switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ACTIONS, PERMISSION_TIERS, tierInfo } from "@/lib/domain/permissions";
 import { getAIConfiguration, getPolicySummary } from "@/server/services/intelligence";
@@ -164,11 +165,18 @@ export default function SettingsPage() {
               <div>
                 <h2 className="text-base font-semibold tracking-tight">Appearance</h2>
                 <p className="mt-1 text-sm text-ink-muted">
-                  Light theme with violet accent. Additional themes may follow.
+                  The new console look is rolling out screen by screen; screens not yet moved over keep the light theme.
                 </p>
               </div>
             </div>
-            <StatusBadge status="available" label="Light theme active" />
+            <StatusBadge status="preview" label="Rolling out" />
+          </div>
+          <div className="mt-5 rounded-xl bg-surface-tint p-4 ring-1 ring-inset ring-line">
+            <TranslucencySwitch tone="legacy" legend="Appearance preview (temporary): translucency" />
+            <p className="mt-3 text-xs text-ink-muted">
+              How much of the background shows through the console’s frame and displays. Try each level on real screens; the
+              choice is saved in this browser only. This switch is temporary and goes once a level is chosen.
+            </p>
           </div>
         </Card>
       </div>

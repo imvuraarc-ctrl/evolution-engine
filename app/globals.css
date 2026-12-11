@@ -415,7 +415,8 @@ body {
 /* An obsidian display set into the body: the recess is shadowed on its
    top-left inner edge (light comes from there), lit on the bottom-right. */
 @utility dna-display {
-  background-color: var(--color-dna-base);
+  /* Smoked obsidian: the level sets how much of the environment shows through (no blur). */
+  background-color: rgb(13 14 17 / var(--tl-display, 1));
   background-image:
     radial-gradient(120% 80% at 0% 0%, rgb(235 229 216 / 0.035), transparent 60%),
     var(--dna-grain);
@@ -581,4 +582,195 @@ body {
 .dna .console-display:has([data-display="obsidian"]) ::selection {
   background: rgb(121 162 255 / 0.28);
   color: var(--color-dna-ivory);
+}
+
+/* ------------------------------------------------------------------
+ * Translucency (owner direction): frosted ceramic frame, smoked obsidian
+ * displays, a quiet environment behind them, and a sapphire glow through the
+ * material while AI work is really in progress. Three levels mirror
+ * TRANSLUCENCY in lib/design/tokens.ts (a unit test keeps them in step); the
+ * level is chosen per browser (data-translucency on <html>). Medium is the
+ * default. Backdrop blur only on the rail, top bar and overlays.
+ * ------------------------------------------------------------------ */
+:root,
+[data-translucency="medium"] {
+  --tl-rail: 0.8;
+  --tl-top-bar: 0.93;
+  --tl-display: 0.93;
+  --tl-blur: 12px;
+  --tl-environment: 0.8;
+}
+
+[data-translucency="subtle"] {
+  --tl-rail: 0.92;
+  --tl-top-bar: 0.96;
+  --tl-display: 0.97;
+  --tl-blur: 20px;
+  --tl-environment: 0.55;
+}
+
+[data-translucency="strong"] {
+  --tl-rail: 0.66;
+  --tl-top-bar: 0.9;
+  --tl-display: 0.9;
+  --tl-blur: 6px;
+  --tl-environment: 1;
+}
+
+/* Solid surfaces when the person asks for less transparency, in forced
+   colours (Windows high contrast), and where frosting is not supported. */
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  :root[data-translucency] {
+    --tl-rail: 1;
+    --tl-top-bar: 1;
+    --tl-display: 1;
+    --tl-blur: 0px;
+  }
+}
+
+@media (forced-colors: active) {
+  :root,
+  :root[data-translucency] {
+    --tl-rail: 1;
+    --tl-top-bar: 1;
+    --tl-display: 1;
+    --tl-blur: 0px;
+    --tl-environment: 0;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root,
+  :root[data-translucency] {
+    --tl-rail: 1;
+    --tl-top-bar: 1;
+    --tl-display: 1;
+    --tl-blur: 0px;
+  }
+}
+
+/* The console body's ink, with no fill of its own: the environment is the ground. */
+@utility dna-ceramic-body {
+  color: var(--color-dna-on-ceramic);
+  color-scheme: light;
+}
+
+/* Frosted ceramic polymer: the navigation rail. Clearer glass (less blur) as the level rises. */
+@utility dna-frame-rail {
+  isolation: isolate;
+  background-color: rgb(230 224 212 / var(--tl-rail, 1));
+  -webkit-backdrop-filter: blur(var(--tl-blur, 0px)) saturate(1.05);
+  backdrop-filter: blur(var(--tl-blur, 0px)) saturate(1.05);
+  box-shadow: inset -1px 0 0 rgb(110 112 118 / 0.28), inset 1px 1px 0 rgb(255 255 255 / 0.55);
+  color: var(--color-dna-on-ceramic);
+  color-scheme: light;
+}
+
+/* Frosted ceramic polymer: the top bar and the mobile menu (content passes under them). */
+@utility dna-frame-bar {
+  background-color: rgb(230 224 212 / var(--tl-top-bar, 1));
+  -webkit-backdrop-filter: blur(var(--tl-blur, 0px)) saturate(1.05);
+  backdrop-filter: blur(var(--tl-blur, 0px)) saturate(1.05);
+  box-shadow: inset 0 -1px 0 rgb(110 112 118 / 0.28), inset 1px 1px 0 rgb(255 255 255 / 0.55);
+  color: var(--color-dna-on-ceramic);
+  color-scheme: light;
+}
+
+/* Graphite focus on the frosted ceramic; ivory again on the dark polymer and displays inside it. */
+.dna .dna-ceramic-body :focus-visible,
+.dna .dna-frame-rail :focus-visible,
+.dna .dna-frame-bar :focus-visible {
+  outline-color: var(--color-dna-on-ceramic);
+}
+
+.dna .dna-ceramic-body .dna-polymer :focus-visible,
+.dna .dna-ceramic-body .console-display:has([data-display="obsidian"]) :focus-visible {
+  outline-color: var(--color-dna-ivory);
+}
+
+.dna .dna-ceramic-body .console-display:not(:has([data-display="obsidian"])) :focus-visible {
+  outline-color: var(--color-accent);
+}
+
+/* The environment: a fixed, quiet ground behind the whole app. Light pools
+   from the top-left; the Meridian line-work (components/console/environment.tsx)
+   is drawn at most at 45% opacity, scaled by the level. */
+@utility dna-environment {
+  background-color: #e2dccf;
+  background-image: radial-gradient(75% 65% at 0% 0%, rgb(247 243 236 / var(--tl-environment, 0)), transparent 72%);
+}
+
+.dna-environment-lines {
+  opacity: calc(0.45 * var(--tl-environment, 0));
+}
+
+/* The work glow: sapphire light behind the panels while a run or reply is
+   in progress. It fades in and out (opacity only) and breathes slowly while
+   work continues. Gold and amber never glow. */
+@utility dna-glow {
+  opacity: 0;
+  transition: opacity var(--dna-dur-spatial, 400ms) var(--ease-dna);
+  &[data-glow="on"] {
+    opacity: 1;
+  }
+}
+
+.dna-glow-light {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(80% 95% at 12% 45%, rgb(121 162 255 / 0.45), rgb(121 162 255 / 0.14) 55%, transparent 82%);
+}
+
+/* Inside the rail the light also tints the material itself (at most 0.15, as
+   the contrast model assumes), so the glow reads through the frosted polymer. */
+.dna-frame-rail::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: linear-gradient(180deg, rgb(121 162 255 / 0.15), rgb(121 162 255 / 0.06) 70%, rgb(121 162 255 / 0.02));
+  opacity: 0;
+  transition: opacity var(--dna-dur-spatial, 400ms) var(--ease-dna);
+}
+
+:where(.dna, .dna-ceramic-body):has(> [data-glow="on"]) .dna-frame-rail::before {
+  opacity: 1;
+}
+
+[data-glow="on"] > .dna-glow-light {
+  animation: dna-glow-breathe 3200ms var(--ease-dna) infinite alternate;
+}
+
+@keyframes dna-glow-breathe {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.6;
+  }
+}
+
+/* Reduced motion: no fade and no breathing; a static, subtle tint instead. */
+@media (prefers-reduced-motion: reduce) {
+  .dna .dna-glow {
+    transition: none;
+  }
+  .dna .dna-glow[data-glow="on"] {
+    opacity: 0.55;
+  }
+  .dna [data-glow="on"] > .dna-glow-light {
+    animation: none;
+  }
+  .dna .dna-frame-rail::before {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .dna-glow,
+  .dna-frame-rail::before {
+    display: none;
+  }
 }
