@@ -6,6 +6,7 @@
 // e2e tests, and on its own build folder so it never disturbs a running
 // `next dev`.
 import { expect, test, type Page } from "@playwright/test";
+import { APP_BACKDROPS, describeFailures, findLowContrastText } from "./support/contrast";
 
 const PAGES = [
   "/",
@@ -45,6 +46,10 @@ for (const width of WIDTHS) {
       // Give React time to hydrate and report.
       await page.waitForTimeout(800);
       expect(problems, `${route} at ${width}px`).toEqual([]);
+      if (route !== "/design-preview") {
+        const contrast = await findLowContrastText(page, APP_BACKDROPS);
+        expect(contrast.failures, describeFailures(`${route} at ${width}px`, contrast)).toEqual([]);
+      }
     }
   });
 }

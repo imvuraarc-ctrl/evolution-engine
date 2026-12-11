@@ -9,6 +9,7 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect, test, type Page } from "@playwright/test";
+import { APP_BACKDROPS, describeFailures, findLowContrastText } from "./support/contrast";
 
 test.describe.configure({ mode: "serial" });
 
@@ -191,12 +192,16 @@ for (const size of SIZES) {
       ["/", "overview"],
       ["/settings", "settings"],
       ["/agents", "agents"],
+      ["/projects", "projects"],
     ] as const) {
       await page.goto(route);
       await page.waitForLoadState("networkidle");
       await expect(page.locator("[data-companion=ready]").first()).toBeAttached();
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow, `${route}: horizontal overflow`).toBeLessThanOrEqual(0);
+      const contrast = await findLowContrastText(page, APP_BACKDROPS);
+      expect(contrast.checked, `${route}: text found to check`).toBeGreaterThan(10);
+      expect(contrast.failures, describeFailures(route, contrast)).toEqual([]);
       await page.screenshot({ path: path.join(SCREENSHOTS, `console-${name}-${size.width}x${size.height}.png`), fullPage: true });
     }
     expect(errors, "browser errors").toEqual([]);
