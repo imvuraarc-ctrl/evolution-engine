@@ -68,6 +68,11 @@ restyle a screen ahead of its stage.
 - **Ceramic body + obsidian displays:** the frame (navigation rail, top bar, Companion Module) is warm
   ivory ceramic; content always sits on obsidian displays. Use the ceramic tokens on the body, including
   the deep signal colours.
+- **Controlled translucency (spec §5b):** the rail and top bar are frosted ceramic (backdrop blur only there
+  and on overlays); displays are smoked obsidian without blur; one quiet, static environment (Meridian
+  line-work, light from the top-left) sits behind. Sapphire glow shows through only while real AI work runs.
+  Three levels (Subtle / Medium / Strong) in `lib/design/tokens.ts`; every text stays ≥ 4.5:1 against the
+  worst backdrop. Reduced transparency, forced colours and no-backdrop-filter browsers get solid surfaces.
 - **Never imply a feature the app doesn't have.** Show only real data and real states; label sample
   data. Memory, learning, integrations and autonomy levels are not drawn until they exist.
 - **Semantic light:** colour carries meaning, never decoration.
@@ -95,8 +100,8 @@ restyle a screen ahead of its stage.
   - Plain language, and design every state: empty, loading, error, success.
   - Keyboard usable, with visible focus.
   - Anything structurally new is a proposal that needs owner approval.
-- **NEVER:** neon, saturated gradients, glowing borders, HUD clutter, floating random windows, glass on
-  content, gamer aesthetics, decorative animation, fake metrics, fake AI activity, stock "AI sparkle"
+- **NEVER:** neon, saturated gradients, glowing borders, HUD clutter, floating random windows, glass
+  outside the translucency rules, gamer aesthetics, decorative animation, fake metrics, fake AI activity, stock "AI sparkle"
   icons. Also: retro pixel art beyond the dot-matrix voice, toy-like or cartoonish elements, mascots,
   chrome logo effects.
 

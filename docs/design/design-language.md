@@ -271,7 +271,39 @@ bottom-right. At most three surface levels.
 ```
 
 The full recipes are in the "Design DNA" sections of `app/globals.css` (`dna-surface-base`, `dna-surface-raised`,
-`dna-surface-overlay`). No glass on content, no glow, no saturated gradients.
+`dna-surface-overlay`). No saturated gradients, no glowing borders, no decorative glow.
+
+## 5b. Translucency (owner direction, replaces "glass only for overlays")
+
+Glass is now allowed on the frame and the displays, under these controlled rules (tokens: `TRANSLUCENCY` and
+`ENVIRONMENT` in `lib/design/tokens.ts`; CSS: the "Translucency" section of `app/globals.css`):
+
+- **Frosted ceramic body.** The navigation rail, top bar and mobile menu are translucent ceramic polymer with backdrop
+  blur (`dna-frame-rail`, `dna-frame-bar`). Content scrolling under the top bar shows through softly.
+- **Smoked obsidian displays.** Converted displays are translucent obsidian, **without** blur (performance). Displays
+  not yet converted keep the opaque light canvas.
+- **The environment.** One fixed, quiet layer behind the app (`components/console/environment.tsx`): a warm stone
+  ground, soft light pooling from the top-left, and faint line-work from the Meridian's construction (a 48-unit grid,
+  concentric rings with one ticked ring, the axes and the -135° diagonal to a node). Static; no noise, no gradients
+  beyond the light pool.
+- **Semantic glow.** Only while real AI work is in progress (an agent run, or a Lab reply being generated: the
+  Companion's own data), sapphire light diffuses through the panels from behind and tints the rail (at most 0.15). It
+  fades in and out (400ms, opacity) and breathes slowly while work lasts. Gold and amber never glow. Reduced motion: a
+  still tint, no fade or breathing.
+- **Levels.** Three, chosen per browser (`data-translucency` on `<html>`, default Medium). Higher levels are more
+  see-through and use clearer glass (less blur):
+
+  | Level | Rail | Top bar | Display | Blur | Environment | Worst text contrast (rail / bar / display) |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | Subtle | 0.92 | 0.96 | 0.97 | 20px | 55% | 5.08 / 5.31 / 5.69 |
+  | Medium | 0.80 | 0.93 | 0.93 | 12px | 80% | 4.83 / 4.97 / 5.13 |
+  | Strong | 0.66 | 0.90 | 0.90 | 6px | 100% | 4.51 / 4.67 / 4.71 |
+
+  "Worst" is measured over white, the environment's lightest and darkest points, the glow at its brightest (and inside
+  the rail), and, under the top bar, dark or violet content. Every text colour must reach 4.5:1 (unit test), and the e2e
+  suites check every rendered text at each level, with and without the glow, in production and dev mode.
+- **Solid when asked.** `prefers-reduced-transparency`, forced colours (Windows high contrast) and browsers without
+  backdrop-filter get solid surfaces; forced colours also hide the environment and the glow.
 
 ## 5a. Tactility (v3)
 
@@ -526,6 +558,8 @@ commit.
   root layout. The old violet tokens were not switched globally (step 1): instead the content display stays light for
   screens that have not moved over, and a moved-over screen marks its content `data-display="obsidian"` (`.console-display`
   in `app/globals.css`). This keeps every unconverted screen exactly as it was.
+- **Translucency (owner direction, after Stage 1):** §5b. A temporary "Appearance preview" switch on Settings and in
+  /design-preview lets the owner pick a level by eye; it goes once a level is chosen.
 - **Stage 2 (next):** step 4 onwards: Agents, Tasks and Coordination, then the Lab, then Projects, Objectives, Activity and
   Settings; `components/ui` moves over with the first screen that needs each part. Step 8 removes the old tokens.
 - The guard test (`tests/design-tokens.test.mts`) lists the files allowed to use the `dna` tokens; each stage adds its
