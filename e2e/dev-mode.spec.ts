@@ -48,3 +48,12 @@ for (const width of WIDTHS) {
     }
   });
 }
+
+test("dev mode: the start-up ritual finishes and closes on its own (React runs effects twice here)", async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.goto("/settings", { waitUntil: "networkidle", timeout: 120_000 });
+  const ritual = page.getByRole("dialog", { name: "Starting up" });
+  // It shows once, reaches its results, and leaves without a click or key.
+  await expect(ritual.locator("[data-headline]")).toBeVisible({ timeout: 10_000 });
+  await expect(ritual).toHaveCount(0, { timeout: 15_000 });
+});
