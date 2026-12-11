@@ -95,6 +95,7 @@ export function fakeCompletion(body) {
 
 /**
  * Starts the fake server on 127.0.0.1. GET /health answers "ok";
+ * GET /v1/models lists the one fake model (the app's start-up check asks it);
  * POST /v1/chat/completions answers with fakeCompletion.
  * @param {number} port
  * @returns {Promise<import("node:http").Server>}
@@ -103,6 +104,10 @@ export function startFakeModelServer(port) {
   const server = createServer((req, res) => {
     if (req.method === "GET" && req.url === "/health") {
       res.writeHead(200, { "content-type": "text/plain" }).end("ok");
+      return;
+    }
+    if (req.method === "GET" && req.url === "/v1/models") {
+      res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ object: "list", data: [{ id: "fake-e2e-model", object: "model" }] }));
       return;
     }
     if (req.method !== "POST" || req.url !== "/v1/chat/completions") {

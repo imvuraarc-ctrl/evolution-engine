@@ -11,7 +11,7 @@ import { recordActivity } from "../repositories/activity";
 import * as conversations from "../repositories/conversations";
 import { insertObjective } from "../repositories/objectives";
 import { findProject, touchProject } from "../repositories/projects";
-import { authorize, getPolicyLimits, getUsageToday } from "../security/permissions";
+import { authorize, getPolicyLimits, getRequestsThisMinute, getUsageToday } from "../security/permissions";
 import { getWorkspaceContext, type WorkspaceContext } from "../workspace-context";
 import { nowIso } from "./result";
 
@@ -43,7 +43,7 @@ export async function getAIConfiguration() {
 export async function getPolicySummary() {
   await io();
   const ctx = await getWorkspaceContext();
-  return { limits: getPolicyLimits(), usage: getUsageToday(ctx) };
+  return { limits: getPolicyLimits(), usage: getUsageToday(ctx), requests: getRequestsThisMinute(ctx) };
 }
 
 export async function getLabOverview(ctx: WorkspaceContext) {

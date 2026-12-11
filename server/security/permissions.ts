@@ -154,3 +154,9 @@ function tokensSince(ctx: WorkspaceContext, sinceIso: string): number {
 export function getUsageToday(ctx: WorkspaceContext): { tokens: number; limit: number } {
   return { tokens: tokensSince(ctx, startOfTodayIso()), limit: getPolicyLimits().dailyTokenLimit };
 }
+
+/** AI requests counted against the per-minute rate limit right now (the last 60 seconds), for display. */
+export function getRequestsThisMinute(ctx: WorkspaceContext): { used: number; limit: number } {
+  const minuteAgo = new Date(Date.now() - 60_000).toISOString();
+  return { used: aiRequestsSince(ctx, minuteAgo), limit: getPolicyLimits().requestsPerMinute };
+}
