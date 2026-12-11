@@ -34,21 +34,20 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-export function TranslucencySwitch({ tone = "dna", legend }: { tone?: "dna" | "legacy"; legend: string }) {
+export function TranslucencySwitch({ legend }: { legend: string }) {
   const level = useSyncExternalStore(subscribe, current, () => DEFAULT_TRANSLUCENCY);
   const name = useId();
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className={cn("mb-2 text-sm font-semibold", tone === "dna" ? "text-dna-ivory" : "text-ink")}>{legend}</legend>
+      <legend className="mb-2 text-sm font-semibold text-dna-ivory">{legend}</legend>
       <div className="flex flex-wrap gap-2">
         {TRANSLUCENCY_LEVELS.map((option) => (
           <label
             key={option}
             className={cn(
               "flex min-h-10 cursor-pointer items-center gap-2 rounded-xl px-3 text-sm ring-1 ring-inset has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2",
-              tone === "dna"
-                ? cn("ring-dna-line-strong has-[:focus-visible]:outline-dna-ivory", option === level ? "bg-dna-overlay text-dna-ivory" : "text-dna-titanium")
-                : cn("ring-line-strong has-[:focus-visible]:outline-accent", option === level ? "bg-accent-soft font-semibold text-accent-strong" : "text-ink-muted"),
+              "ring-dna-line-strong has-[:focus-visible]:outline-dna-ivory",
+              option === level ? "bg-dna-overlay text-dna-ivory" : "text-dna-titanium",
             )}
           >
             <input

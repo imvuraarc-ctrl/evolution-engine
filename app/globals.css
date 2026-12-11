@@ -3,61 +3,69 @@
 /*
  * Evolution Engine design tokens
  * ------------------------------------------------------------------
- * Light-only theme with a violet accent. Every colour used in the UI
- * should come from these tokens (e.g. `bg-canvas`, `text-ink-muted`,
- * `border-line`, `bg-accent`) rather than hard-coded hex values, so the
- * palette can evolve in one place.
+ * Console 2050 (docs/design/design-language.md). The app's semantic names
+ * (`bg-canvas`, `text-ink-muted`, `border-line`, `bg-action`…) resolve to
+ * the obsidian palette below; the raw palette is the `--color-dna-*` set.
+ * Every colour in the UI should come from these tokens, not hard-coded hex.
  *
- * Contrast: `ink`, `ink-muted` and `ink-subtle` all meet WCAG AA (4.5:1)
- * for body text on `surface` and `canvas`.
+ * Contrast: every text pair meets WCAG AA at every translucency level
+ * (tests/design-tokens.test.mts and the e2e sweep, e2e/screens.spec.ts).
  */
 @theme {
-  /* Surfaces */
-  --color-canvas: #f8f8fc;
-  --color-surface: #ffffff;
-  --color-surface-tint: #faf9fe;
-  --color-night: #211b39;
-  --color-night-raised: #2e2650;
+  /* The app's semantic colour names (Console 2050, Stage 2 complete: the old violet theme is gone).
+   * Content always sits on an obsidian display:
+   *   text: ivory / titanium / titanium-dim; lines: faint / strong;
+   *   accent (decoration) is ivory; the one primary action is gold;
+   *   completed is calm ivory; attention is amber; errors are oxide;
+   *   work in progress ("live") is sapphire.
+   * Every pair is checked by the e2e contrast sweep (e2e/screens.spec.ts). */
 
-  /* Text */
-  --color-ink: #202033;
-  --color-ink-muted: #4f4f68;
-  --color-ink-subtle: #6a6a82;
+  /* Surfaces */
+  --color-canvas: #0d0e11;
+  --color-surface: #15171b;
+  --color-surface-tint: #121317;
+  --color-night: #1d1f24;
+  --color-night-raised: #24272d;
+
+  /* Text (ink-subtle is a step lighter than titanium-dim: ≥ 4.5:1 on raised panels at the Subtle level too) */
+  --color-ink: #ebe5d8;
+  --color-ink-muted: #a7abb2;
+  --color-ink-subtle: #9a9fa7;
 
   /* Lines */
-  --color-line: #ececf3;
-  --color-line-strong: #dcdce8;
+  --color-line: #24272d;
+  --color-line-strong: #6c717a;
 
-  /* Accent (violet) */
-  --color-accent: #7c3aed;
-  --color-accent-strong: #6d28d9;
-  --color-accent-soft: #f5f3ff;
-  --color-accent-muted: #ede9fe;
-  --color-accent-glow: #c4b5fd;
+  /* Accent: decoration only, so it is ivory (colour carries meaning, never decoration) */
+  --color-accent: #ebe5d8;
+  --color-accent-strong: #ebe5d8;
+  --color-accent-soft: #1d1f24;
+  --color-accent-muted: #24272d;
+  --color-accent-glow: #6c717a;
 
-  /* The one primary action, and work in progress (Stage 2: these follow the display they sit on) */
-  --color-action: #7c3aed;
-  --color-action-strong: #6d28d9;
-  --color-on-action: #ffffff;
-  --color-live: #b45309;
-  --color-live-soft: #fffbeb;
+  /* The one primary action (gold = human authority), and work in progress (sapphire = machine at work) */
+  --color-action: #d6b878;
+  --color-action-strong: #e2c98f;
+  --color-on-action: #1a150b;
+  --color-live: #79a2ff;
+  --color-live-soft: #151c2c;
 
-  /* Radii that follow the display: pills and soft corners on the light canvas, precise on obsidian */
-  --radius-tag: 9999px;
-  --radius-control: 0.75rem;
-  --radius-card: 1rem;
+  /* Radii: precise, as on every obsidian display */
+  --radius-tag: 4px;
+  --radius-control: 8px;
+  --radius-card: 12px;
 
-  /* Status */
-  --color-success: #047857;
-  --color-success-soft: #ecfdf5;
-  --color-warning: #b45309;
-  --color-warning-soft: #fffbeb;
-  --color-danger: #b91c1c;
-  --color-danger-soft: #fef2f2;
+  /* Status: completed is calm ivory, attention amber, errors oxide */
+  --color-success: #ebe5d8;
+  --color-success-soft: #1d1f24;
+  --color-warning: #eaa14e;
+  --color-warning-soft: #261e15;
+  --color-danger: #ea7a6c;
+  --color-danger-soft: #271817;
 
-  /* Elevation */
-  --shadow-card: 0 1px 2px rgb(32 32 51 / 0.04), 0 1px 1px rgb(32 32 51 / 0.02);
-  --shadow-raised: 0 12px 32px -12px rgb(33 27 57 / 0.18);
+  /* Elevation: shadows fall to the bottom-right */
+  --shadow-card: 1px 2px 4px rgb(0 0 0 / 0.35);
+  --shadow-raised: 6px 12px 32px -12px rgb(0 0 0 / 0.7);
 
   /* Motion */
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
@@ -556,93 +564,26 @@ body {
 }
 
 /* ------------------------------------------------------------------
- * Rollout: the console's content display (app/(workspace)/layout.tsx).
- * A screen that has moved over marks its content data-display="obsidian"
- * and the display becomes obsidian. Every other screen keeps its old light
- * style, unchanged, until its own rollout stage.
+ * The console's content display (app/(workspace)/layout.tsx): always
+ * obsidian since Stage 2. Screens still mark their content
+ * data-display="obsidian" (a unit test keeps them marked).
  * ------------------------------------------------------------------ */
 .console-display {
-  background: var(--color-canvas);
-  color: var(--color-ink);
-  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
-  color-scheme: light;
-  border-radius: var(--radius-dna-display);
-  box-shadow:
-    inset 1px 1px 4px rgb(0 0 0 / 0.1),
-    0 0 0 1px rgb(110 112 118 / 0.35),
-    -1px -1px 0 1px rgb(255 255 255 / 0.5);
-}
-
-.dna .console-display :focus-visible {
-  outline-color: var(--color-accent);
-}
-
-.dna .console-display ::selection {
-  background: var(--color-accent-muted);
-  color: var(--color-ink);
-}
-
-.console-display:has([data-display="obsidian"]) {
   @apply dna-display;
   font-family: var(--font-dna-sans);
 }
 
-.dna .console-display:has([data-display="obsidian"]) :focus-visible {
+.dna .console-display :focus-visible {
   outline-color: var(--color-dna-ivory);
 }
 
-.dna .console-display:has([data-display="obsidian"]) ::selection {
+.dna .console-display ::selection {
   background: rgb(121 162 255 / 0.28);
   color: var(--color-dna-ivory);
 }
 
-/* ------------------------------------------------------------------
- * Rollout Stage 2: the shared components on an obsidian display.
- * A converted screen marks its content `data-display="obsidian"`; inside
- * that display the app's semantic colour names resolve to the Console 2050
- * palette, so the shared parts (cards, buttons, tags, fields) take the new
- * look there and nowhere else:
- *   text: ivory / titanium / titanium-dim; lines: faint / strong;
- *   accent (decoration) becomes ivory; the one primary action is gold;
- *   completed is calm ivory; attention is amber; errors are oxide;
- *   work in progress ("live") is sapphire.
- * Every pair is checked by the e2e contrast sweep (e2e/screens.spec.ts).
- * ------------------------------------------------------------------ */
-.console-display:has([data-display="obsidian"]) {
-  --color-canvas: var(--color-dna-base);
-  --color-surface: var(--color-dna-raised);
-  --color-surface-tint: #121317;
-  --color-night: var(--color-dna-overlay);
-  --color-night-raised: var(--color-dna-line-faint);
-  --color-ink: var(--color-dna-ivory);
-  --color-ink-muted: var(--color-dna-titanium);
-  /* A step lighter than titanium-dim: stays ≥ 4.5:1 on raised panels at the Subtle level too. */
-  --color-ink-subtle: #9a9fa7;
-  --color-line: var(--color-dna-line-faint);
-  --color-line-strong: var(--color-dna-line-strong);
-  --color-accent: var(--color-dna-ivory);
-  --color-accent-strong: var(--color-dna-ivory);
-  --color-accent-soft: var(--color-dna-overlay);
-  --color-accent-muted: var(--color-dna-line-faint);
-  --color-accent-glow: var(--color-dna-line-strong);
-  --color-action: var(--color-dna-gold);
-  --color-action-strong: #e2c98f;
-  --color-on-action: var(--color-dna-on-gold);
-  --color-live: var(--color-dna-sapphire);
-  --color-live-soft: #151c2c;
-  --color-success: var(--color-dna-ivory);
-  --color-success-soft: var(--color-dna-overlay);
-  --color-warning: var(--color-dna-amber);
-  --color-warning-soft: #261e15;
-  --color-danger: var(--color-dna-oxide);
-  --color-danger-soft: #271817;
-  --radius-tag: var(--radius-dna-tag);
-  --radius-control: var(--radius-dna-control);
-  --radius-card: var(--radius-dna-card);
-}
-
 /* Cards on obsidian are the raised material: lit from the top-left, shadow to the bottom-right. */
-.console-display:has([data-display="obsidian"]) [data-ui="card"][data-tone="default"] {
+.console-display [data-ui="card"][data-tone="default"] {
   background-image: linear-gradient(135deg, #181a1f 0%, var(--color-dna-raised) 45%, #131519 100%);
   box-shadow:
     inset 0 0 0 1px var(--color-dna-line-faint),
@@ -651,44 +592,44 @@ body {
 }
 
 /* Gold = human: the owner's Lab messages carry a champagne-gold hairline on their trailing edge. */
-.console-display:has([data-display="obsidian"]) [data-ui="owner-message"] {
+.console-display [data-ui="owner-message"] {
   box-shadow:
     inset -1.5px 0 0 var(--color-dna-gold),
     inset 0 0 0 1px var(--color-dna-line-faint);
 }
 
 /* Type voices on obsidian: page titles in the display serif, numbers in the mono voice. */
-.console-display:has([data-display="obsidian"]) [data-ui="page-title"],
-.console-display:has([data-display="obsidian"]) [data-ui="display-title"] {
+.console-display [data-ui="page-title"],
+.console-display [data-ui="display-title"] {
   font-family: var(--font-dna-serif);
   font-weight: 500;
   letter-spacing: 0;
 }
 
-.console-display:has([data-display="obsidian"]) [data-ui="eyebrow"] {
+.console-display [data-ui="eyebrow"] {
   color: var(--color-dna-titanium);
 }
 
-.console-display:has([data-display="obsidian"]) .font-mono,
-.console-display:has([data-display="obsidian"]) .tabular-nums {
+.console-display .font-mono,
+.console-display .tabular-nums {
   font-family: var(--font-dna-mono);
   font-variant-numeric: tabular-nums;
 }
 
 /* Links in running text keep a visible underline once the violet is gone (never colour alone). */
-.console-display:has([data-display="obsidian"]) a[data-ui="text-link"] {
+.console-display a[data-ui="text-link"] {
   text-decoration: underline;
   text-decoration-color: var(--color-dna-line-strong);
   text-underline-offset: 3px;
 }
 
 /* Row titles that were coloured on hover now underline instead (a visible hover state without violet). */
-.console-display:has([data-display="obsidian"]) a[class*="hover:text-accent"]:not([data-ui]):hover {
+.console-display a[class*="hover:text-accent"]:not([data-ui]):hover {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.console-display:has([data-display="obsidian"]) a[data-ui="text-link"]:hover {
+.console-display a[data-ui="text-link"]:hover {
   text-decoration-color: var(--color-dna-ivory);
 }
 
@@ -793,12 +734,8 @@ body {
 }
 
 .dna .dna-ceramic-body .dna-polymer :focus-visible,
-.dna .dna-ceramic-body .console-display:has([data-display="obsidian"]) :focus-visible {
+.dna .dna-ceramic-body .console-display :focus-visible {
   outline-color: var(--color-dna-ivory);
-}
-
-.dna .dna-ceramic-body .console-display:not(:has([data-display="obsidian"])) :focus-visible {
-  outline-color: var(--color-accent);
 }
 
 /* The environment: a fixed, quiet ground behind the whole app. Light pools
