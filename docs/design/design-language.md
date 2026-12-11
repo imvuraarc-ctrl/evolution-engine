@@ -290,7 +290,8 @@ Glass is now allowed on the frame and the displays, under these controlled rules
   Companion's own data), sapphire light diffuses through the panels from behind and tints the rail (at most 0.15). It
   fades in and out (400ms, opacity) and breathes slowly while work lasts. Gold and amber never glow. Reduced motion: a
   still tint, no fade or breathing.
-- **Levels.** Three, chosen per browser (`data-translucency` on `<html>`, default Medium). Higher levels are more
+- **Levels.** Three, chosen per browser (`data-translucency` on `<html>`). **Strong is the standard** (owner decision,
+  2026-12-11); Settings → Appearance keeps Subtle / Medium / Strong as a permanent preference. Higher levels are more
   see-through and use clearer glass (less blur):
 
   | Level | Rail | Top bar | Display | Blur | Environment | Worst text contrast (rail / bar / display) |
@@ -558,8 +559,8 @@ commit.
   root layout. The old violet tokens were not switched globally (step 1): instead the content display stays light for
   screens that have not moved over, and a moved-over screen marks its content `data-display="obsidian"` (`.console-display`
   in `app/globals.css`). This keeps every unconverted screen exactly as it was.
-- **Translucency (owner direction, after Stage 1):** §5b. A temporary "Appearance preview" switch on Settings and in
-  /design-preview lets the owner pick a level by eye; it goes once a level is chosen.
+- **Translucency (owner direction, after Stage 1):** §5b. The owner chose Strong (2026-12-11); the switch stays in
+  Settings → Appearance as a permanent preference (and in /design-preview).
 - **Stage 2 (next):** step 4 onwards: Agents, Tasks and Coordination, then the Lab, then Projects, Objectives, Activity and
   Settings; `components/ui` moves over with the first screen that needs each part. Step 8 removes the old tokens.
 - The guard test (`tests/design-tokens.test.mts`) lists the files allowed to use the `dna` tokens; each stage adds its

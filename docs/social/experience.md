@@ -44,6 +44,11 @@ Settings
 
 ## 2. The City
 
+> **Owner direction (2026-12-11), binding for the real build:** the concept preview draws a side-on skyline. The
+> real City must deliver the "helicopter over a city" feeling: a **true aerial, flyover perspective** you can
+> **glide across and descend into** (city → district → street → front door), with the accessible **list view
+> always one switch away**. The performance limits and reduced-motion rules below still apply.
+
 **Feeling:** flying over a living city at dusk, not scrolling a list or talking to a machine.
 
 - **Aerial view (district level).** A skyline of districts (crafts and industries) drawn as calm architectural

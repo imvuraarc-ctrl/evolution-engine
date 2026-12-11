@@ -71,7 +71,8 @@ restyle a screen ahead of its stage.
 - **Controlled translucency (spec §5b):** the rail and top bar are frosted ceramic (backdrop blur only there
   and on overlays); displays are smoked obsidian without blur; one quiet, static environment (Meridian
   line-work, light from the top-left) sits behind. Sapphire glow shows through only while real AI work runs.
-  Three levels (Subtle / Medium / Strong) in `lib/design/tokens.ts`; every text stays ≥ 4.5:1 against the
+  Three levels (Subtle / Medium / Strong) in `lib/design/tokens.ts`, **Strong by default** and a permanent
+  preference in Settings → Appearance; every text stays ≥ 4.5:1 against the
   worst backdrop. Reduced transparency, forced colours and no-backdrop-filter browsers get solid surfaces.
 - **Never imply a feature the app doesn't have.** Show only real data and real states; label sample
   data. Memory, learning, integrations and autonomy levels are not drawn until they exist.
@@ -105,12 +106,15 @@ restyle a screen ahead of its stage.
   icons. Also: retro pixel art beyond the dot-matrix voice, toy-like or cartoonish elements, mascots,
   chrome logo effects.
 
-## 4a. SOCIAL LAYER (vision approved for planning; nothing built)
+## 4a. SOCIAL LAYER (plan approved 2026-12-11; nothing built yet)
 
 Evolution Engine becomes a place where people share their lives and work, and AI aligns people in the same
 craft. Vision (verbatim): `docs/social/vision.md`; blueprint: `docs/social/` (architecture, privacy-and-safety,
-experience, roadmap); concept: `/design-preview/social` (sample data). No social feature is built until the
-owner approves the plan.
+experience, roadmap); concept: `/design-preview/social` (sample data). Owner decisions: **hybrid** architecture
+(engines stay private; one hosted, open-source City; federation later and optional); **18+**; **US-only** at launch;
+first release **Rooms + the City**, caravans only after sandboxed execution; pilot hosting cap **$60/month**, nothing
+bought without the owner's approval at the time; a **lawyer's review** before public launch. The real City must be
+a true aerial flyover you can glide across and descend into, with the list view one switch away.
 
 - **The City:** the open feed as a living aerial skyline of districts; the Frequency dial tunes it to your
   objectives; ranked by relevance to your work, never popularity.

@@ -125,9 +125,10 @@ privilege and keeping external content separate from instructions
 Recommendation: the City launches with a DMCA agent registered, a takedown/counter-notice form, a TAKE IT DOWN
 request form with a 48-hour clock and an audit trail, CSAM hash-matching and the NCMEC reporting flow, and
 terms of service + privacy policy reviewed by a lawyer. Non-US users add duties (e.g. GDPR, the EU Digital
-Services Act); recommendation: **US-only at first**, decided with legal advice.
+Services Act). **Decided (2026-12-11): US-only at launch, and a lawyer reviews everything before the social
+layer opens to the public** (launch gates in [roadmap.md](roadmap.md)).
 
-## 7. Minimum age (Recommendation: 18+ at launch)
+## 7. Minimum age: 18+ at launch (owner decision, 2026-12-11)
 
 Reasons:
 

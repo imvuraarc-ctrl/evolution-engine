@@ -1,6 +1,6 @@
 # Social layer: architecture
 
-Status: **proposed** (nothing built). Companion documents: [vision.md](vision.md),
+Status: **hybrid (option C) approved by the owner on 2026-12-11**; nothing built yet. Companion documents: [vision.md](vision.md),
 [privacy-and-safety.md](privacy-and-safety.md), [experience.md](experience.md), [roadmap.md](roadmap.md).
 
 Throughout, **Fact** marks something sourced (link given) or true of the code today; **Recommendation** marks a

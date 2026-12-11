@@ -1,6 +1,46 @@
 # Social layer: proposed roadmap
 
-Status: **proposed**. `lib/navigation.ts` (`roadmapPhases`) is **not** changed until the owner approves.
+Status: **approved by the owner on 2026-12-11** (decisions below). The app's roadmap (`lib/navigation.ts`,
+`roadmapPhases`) and the README now show this order.
+
+## Owner decisions (2026-12-11)
+
+1. **Architecture: hybrid.** Each engine stays private on its own machine; only explicitly published content goes
+   to one hosted, open-source City service. Federation stays a later, optional phase.
+2. **Minimum age: 18+** at launch.
+3. **First social release: Rooms + the City** (uploads, AI-chosen districts, the City and its list view,
+   guestbooks, full safety tools). Caravans and Waystations come next, **after sandboxed execution protections
+   exist**.
+4. **Pilot hosting budget cap: $60 a month.** Nothing is purchased or signed up for without the owner's explicit
+   approval at that time.
+5. **US-only at launch**, and **a lawyer's review before the social layer opens to the public** (launch gates
+   below).
+6. Recommended order approved, with decision 3 applied: sandboxed execution moves ahead of caravans.
+
+## Launch gates (all must be true before the social layer opens to the public)
+
+- [ ] A lawyer has reviewed the terms, privacy policy, moderation process and legal flows (privacy-and-safety §6).
+- [ ] Sign-up is limited to the United States, and to people 18 or older.
+- [ ] Day-one safety is live: reporting, blocking, review queue, appeals, media scanning and hash matching, DMCA
+      agent registered, TAKE IT DOWN 48-hour flow, NCMEC reporting flow.
+- [ ] Hosting stays within the $60/month pilot cap, and every paid service was approved by the owner when bought.
+
+## Approved order (as shown in the app)
+
+| Phase | Name | Size | Depends on |
+| --- | --- | --- | --- |
+| (now) | Console 2050 Stage 2, then the Phase 3 close-out | M | – |
+| 4 | Accounts & cloud data (sign-in, the hosted City service skeleton) | L | Stage 2 |
+| 5 | Social: Rooms & the City (the first social release) | L | 4, launch gates |
+| 6 | Sandboxed execution | L | 4 |
+| 7 | Social: Caravans & Waystations | L | 5, 6 |
+| 8 | Social: Frequency & Encounters | M–L | 5 |
+| 9 | Social: Joint rooms | M | 6, 7, 8 |
+| 10 | Deploy & maintain | L | 6 |
+| 11 | Graduated autonomy | L | 10, 9 |
+| 12 | Federation (optional) | L | 5–8 stable, moderation proven |
+
+The rest of this file is the proposal as first written, kept for the record.
 Sizes are for one developer working with an AI assistant: **S** ≈ 1–2 weeks, **M** ≈ 3–5 weeks, **L** ≈ 6–10
 weeks. They are estimates, not commitments.
 
