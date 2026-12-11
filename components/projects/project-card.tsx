@@ -8,11 +8,11 @@ export function ProjectCard({ project }: { project: ProjectSummary }) {
   const progress = objectiveCount ? Math.round((completedObjectiveCount / objectiveCount) * 100) : 0;
 
   return (
-    <article className="group relative flex h-full flex-col rounded-2xl bg-surface p-6 shadow-card ring-1 ring-inset ring-line transition-shadow duration-150 hover:shadow-raised hover:ring-accent/25">
+    <article className="group relative flex h-full flex-col rounded-card bg-surface p-6 shadow-card ring-1 ring-inset ring-line transition-shadow duration-150 hover:shadow-raised hover:ring-accent/25">
       <div className="flex items-start justify-between gap-3">
         <h2 className="text-base font-semibold tracking-tight">
           {/* The stretched link makes the whole card clickable. */}
-          <Link href={`/projects/${project.id}`} className="after:absolute after:inset-0 after:rounded-2xl">
+          <Link href={`/projects/${project.id}`} className="after:absolute after:inset-0 after:rounded-card">
             {project.name}
           </Link>
         </h2>

@@ -99,6 +99,8 @@ describe("Design DNA rollout boundaries", () => {
     const converted = [
       path.join("app", "(workspace)", "agents", "layout.tsx"), // group 1: Agents, Tasks, Coordination
       path.join("app", "(workspace)", "evolution-lab", "layout.tsx"), // group 2: Evolution Lab
+      // group 3: Projects, Objectives, Activity, Settings
+      ...["projects", "objectives", "activity", "settings"].map((section) => path.join("app", "(workspace)", section, "layout.tsx")),
     ];
     for (const file of converted) assert.match(readFileSync(path.join(root, file), "utf8"), /data-display="obsidian"/, file);
   });

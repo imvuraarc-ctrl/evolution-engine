@@ -61,7 +61,7 @@ async function ObjectivesView({
         title="No objectives yet"
         description="Objectives describe what you want to achieve, with a priority and an optional deadline. Each one belongs to a project."
       >
-        <Link href="/objectives/new" className={buttonStyles("primary")}>
+        <Link href="/objectives/new" className={buttonStyles("secondary")}>
           <Icon name="plus" className="size-4" />
           Create an objective
         </Link>

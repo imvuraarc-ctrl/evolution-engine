@@ -172,7 +172,7 @@ export default function SettingsPage() {
             <StatusBadge status="preview" label="Rolling out" />
           </div>
           <div className="mt-5 rounded-xl bg-surface-tint p-4 ring-1 ring-inset ring-line">
-            <TranslucencySwitch tone="legacy" legend="Translucency" />
+            <TranslucencySwitch legend="Translucency" />
             <p className="mt-3 text-xs text-ink-muted">
               How much of the background shows through the console’s frame and displays. Strong is the standard; the
               choice is saved in this browser only.

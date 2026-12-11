@@ -48,10 +48,10 @@ async function ProjectDetail({ params }: { params: Promise<{ projectId: string }
       <header className="mb-8 flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
         <div className="min-w-0 max-w-3xl">
           <div className="mb-3 flex flex-wrap items-center gap-2">
-            <p className="text-xs font-semibold tracking-[0.18em] text-accent uppercase">Project</p>
+            <p data-ui="eyebrow" className="text-xs font-semibold tracking-[0.18em] text-accent uppercase">Project</p>
             <ProjectStatusTag status={project.status} />
           </div>
-          <h1 className="text-3xl font-semibold tracking-tight break-words text-balance md:text-4xl">
+          <h1 data-ui="page-title" className="text-3xl font-semibold tracking-tight break-words text-balance md:text-4xl">
             {project.name}
           </h1>
           {project.description ? (

@@ -55,7 +55,7 @@ export function ObjectiveList({ objectives, showProject = false, returnTo }: Obj
                     In{" "}
                     <Link
                       href={`/projects/${objective.projectId}`}
-                      className="font-medium text-accent-strong underline-offset-2 hover:underline"
+                      data-ui="text-link" className="font-medium text-accent-strong underline-offset-2 hover:underline"
                     >
                       {objective.projectName}
                     </Link>

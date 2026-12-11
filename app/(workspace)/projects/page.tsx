@@ -47,7 +47,7 @@ async function ProjectGrid() {
         title="No projects yet"
         description="Create your first project to start organizing objectives. Everything you add is saved on this machine."
       >
-        <Link href="/projects/new" className={buttonStyles("primary")}>
+        <Link href="/projects/new" className={buttonStyles("secondary")}>
           <Icon name="plus" className="size-4" />
           Create your first project
         </Link>
