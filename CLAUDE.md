@@ -12,7 +12,7 @@ Also read `AGENTS.md`: this project uses a Next.js version with breaking changes
   (`server/ai/`).
 - Location: `C:\dev\evolution-engine` on Windows.
 - Roadmap: `lib/navigation.ts` (`roadmapPhases`) and `README.md`.
-- Current phase: **3 — Agent workforce**, finishing (`docs/phase-3-checklist.md`).
+- Current phase: **3 — Agent workforce**, complete (`docs/phase-3-checklist.md`); Phase 4 not started.
 
 ## 2. Owner and workflow
 
@@ -45,21 +45,47 @@ The owner is learning to program and pastes assignments written by an architect 
   force-push. After ALL checks pass, push normally to `origin main` and confirm `main` is level with
   `origin/main`. If the push needs a sign-in or fails, stop and report.
 
-## 4. Design principles (every user-facing change)
+## 4. DESIGN DNA (every user-facing change)
 
-Feature-rich, but with Apple-level minimalism. A new user should feel it is fresh, yet know how to use
-it at once because the layout follows patterns they already know.
+> Distinctive in look, familiar in use. The identity — materials, light,
+> typography, motion, and how agents, tasks, coordination and system activity
+> are visualised — must be unmistakably original. Navigation and core
+> interactions must remain instantly learnable. An unconventional pattern is
+> allowed only if it is at least as easy to use as the familiar one it
+> replaces. Usability always wins over aesthetics.
 
-- Familiar patterns over novel ones (sidebar navigation, message box at the bottom, primary action
-  top-right or bottom-right).
-- One clear primary action per screen; secondary actions stay quiet.
-- Progressive disclosure: advanced details collapsed by default.
-- Plain language everywhere; no internal jargon in the UI. Errors say what happened and what to do
-  next.
-- Design every state: empty, loading, error, success.
-- Sensible defaults, fewest possible clicks, immediate feedback.
-- Reuse the existing design system and components (`components/ui/`); consistent spacing and type.
-- Accessible: keyboard usable, readable contrast, clear focus states.
+Thesis: a precision instrument for directing intelligence. Spec: `docs/design/design-language.md`;
+creative direction: `docs/design/2040-design-brief.md`; preview: `/design-preview`. The language is
+**awaiting owner approval**: existing screens keep their current style until the spec's migration plan
+is approved. Never restyle a screen ahead of that.
+
+- **Never imply a feature the app doesn't have.** Show only real data and real states; label sample
+  data. Memory, learning, integrations and autonomy levels are not drawn until they exist.
+- **Semantic light:** colour carries meaning, never decoration.
+  - Obsidian surfaces, titanium structure, ivory text.
+  - **Gold = human authority:** the one primary action, approvals, confirmations. Rare.
+  - **Sapphire = a model working right now:** no blue on screen when nothing runs.
+  - **Amber = needs attention. Oxide = errors only.** Completed is calm ivory, not green.
+  - Status is never colour alone: always a shape and a word. Every text pair meets WCAG 2.2 AA
+    (`tests/design-tokens.test.mts`).
+- **Three type voices:**
+  - Instrument Sans for all interface text.
+  - Cormorant Garamond for display moments only: titles, empty states, the Overview headline. Never
+    for controls or data.
+  - JetBrains Mono with tabular figures for every number and measurement.
+- **Motion only to communicate:**
+  - Responses take 120–200ms, spatial moves 300–500ms; one easing, no bounce.
+  - Animate only `opacity` and `transform`.
+  - Ambient motion only while AI work is live, stopping when it stops.
+  - Always respect `prefers-reduced-motion`.
+- **Familiar structure:**
+  - Same left navigation, labels and order; one gold primary action per screen.
+  - Plain language, and design every state: empty, loading, error, success.
+  - Keyboard usable, with visible focus.
+  - Anything structurally new is a proposal that needs owner approval.
+- **NEVER:** neon, saturated gradients, glowing borders, HUD clutter, floating random windows, glass on
+  content, gamer aesthetics, decorative animation, fake metrics, fake AI activity, stock "AI sparkle"
+  icons.
 
 ## 5. Report format
 
