@@ -158,6 +158,9 @@ test("Lab plan: propose a plan and apply it after confirming", async ({ page }) 
   await page.keyboard.press("Enter");
 
   await expect(page.getByText(FAKE_TEXT.planObjective).first()).toBeVisible();
+  // The composer keeps the mode the person chose after the reply arrives.
+  await expect(page).toHaveURL(/\/evolution-lab\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole("radio", { name: "Plan" })).toBeChecked();
   await shot(page, "lab-plan-proposal");
   await page.getByRole("button", { name: /Review & add 1/ }).click();
   const dialog = page.getByRole("dialog");

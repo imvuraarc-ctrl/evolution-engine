@@ -34,6 +34,17 @@ const modes: { id: ComposerMode; label: string; hint: string }[] = [
   { id: "plan", label: "Plan", hint: "Turn a request into proposed objectives and tasks" },
 ];
 
+/**
+ * The mode the person last picked. Sending the first message of a new
+ * conversation moves to that conversation's page, which mounts a new panel;
+ * this keeps their choice instead of falling back to "Ask". It lasts until
+ * the page is reloaded (a full load always starts in "Ask").
+ */
+let rememberedMode: ComposerMode = "ask";
+const rememberMode = (mode: ComposerMode) => {
+  rememberedMode = mode;
+};
+
 export function ChatPanel({
   conversationId,
   messages,
@@ -49,7 +60,11 @@ export function ChatPanel({
   const ids = useId();
   const [draft, setDraft] = useState("");
   const [sentDraft, setSentDraft] = useState<{ text: string; mode: ComposerMode } | null>(null);
-  const [mode, setMode] = useState<ComposerMode>("ask");
+  const [mode, setModeState] = useState<ComposerMode>(() => rememberedMode);
+  const setMode = (next: ComposerMode) => {
+    rememberMode(next);
+    setModeState(next);
+  };
   const [projectId, setProjectId] = useState(focusProjectId ?? "");
   const [retrying, startRetry] = useTransition();
   const handled = useRef<number | null>(null);
