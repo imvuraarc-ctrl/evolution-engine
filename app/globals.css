@@ -92,7 +92,8 @@ body {
 
 /*
  * ==================================================================
- * Design DNA v2, "The Instrument": tokens, materials and motion.
+ * Design DNA v3, "Console 2050" (built on v2, "The Instrument"): tokens,
+ * materials and motion. Ceramic console body, obsidian displays.
  * ------------------------------------------------------------------
  * Everything here is namespaced `dna` and is used only by /design-preview
  * until the owner approves the rollout (docs/design/design-language.md).
@@ -119,6 +120,18 @@ body {
   --color-dna-amber: #eaa14e;
   --color-dna-oxide: #ea7a6c;
 
+  /* Raw palette: Ceramic (the console body: rail, top bar, Companion frame) */
+  --color-dna-ceramic: #e6e0d4;
+  --color-dna-ceramic-raised: #f0ebe1;
+  --color-dna-ceramic-pressed: #d8d1c3;
+  --color-dna-on-ceramic: #1f1d19;
+  --color-dna-titanium-on-ceramic: #4f5259;
+  --color-dna-line-on-ceramic: #6e7076;
+  --color-dna-gold-on-ceramic: #6d4f19;
+  --color-dna-sapphire-on-ceramic: #2449b0;
+  --color-dna-amber-on-ceramic: #804507;
+  --color-dna-oxide-on-ceramic: #953125;
+
   /* Type scale: ratio 1.25 on 16px; line heights on the 4px grid */
   --text-dna-xs: 0.8rem;
   --text-dna-xs--line-height: 1.25rem;
@@ -140,6 +153,9 @@ body {
   --radius-dna-control: 8px;
   --radius-dna-card: 12px;
   --radius-dna-overlay: 16px;
+  /* The console body is soft-cornered; displays sit in it with a deeper radius. */
+  --radius-dna-display: 20px;
+  --radius-dna-body: 28px;
 
   /* Motion: one easing family */
   --ease-dna: cubic-bezier(0.22, 1, 0.36, 1);
@@ -150,6 +166,8 @@ body {
   --font-dna-sans: var(--dna-font-sans), ui-sans-serif, system-ui, sans-serif;
   --font-dna-serif: var(--dna-font-serif), ui-serif, Georgia, serif;
   --font-dna-mono: var(--dna-font-mono), ui-monospace, monospace;
+  /* Fourth voice: the Companion Module and the start-up ritual only. */
+  --font-dna-dot: var(--dna-font-dot), var(--dna-font-mono), ui-monospace, monospace;
 }
 
 .dna,
@@ -280,7 +298,11 @@ body {
 }
 
 /* Buttons. Gold = the one primary action (human authority). Hover lightens
-   through an overlay's opacity; press moves 1px: opacity and transform only. */
+   through an overlay's opacity; pressing moves the button 1px towards its
+   bottom-right shadow (the light is top-left) and the shadow fades.
+   Opacity and transform only. Every state: rest, hover, pressed, focus,
+   disabled; the preview shows each one (data-hover / data-pressed /
+   data-focus pin a state for the picture). */
 @utility dna-btn {
   position: relative;
   display: inline-flex;
@@ -294,7 +316,19 @@ body {
   line-height: var(--text-dna-sm--line-height);
   font-weight: 500;
   white-space: nowrap;
+  isolation: isolate;
+  cursor: pointer;
   transition: transform 120ms var(--ease-dna);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    box-shadow: 2px 3px 6px -2px rgb(0 0 0 / 0.5);
+    transition: opacity 120ms var(--ease-dna);
+    pointer-events: none;
+  }
   &::after {
     content: "";
     position: absolute;
@@ -305,27 +339,196 @@ body {
     transition: opacity var(--dna-dur-response) var(--ease-dna);
     pointer-events: none;
   }
-  &:hover::after {
+  &:hover::after,
+  &[data-hover="true"]::after {
     opacity: 1;
   }
-  &:active {
-    transform: translateY(1px);
+  &:active:not(:disabled, [aria-disabled="true"]),
+  &[data-pressed="true"] {
+    transform: translate(1px, 1px);
+  }
+  &:active:not(:disabled, [aria-disabled="true"])::before,
+  &[data-pressed="true"]::before {
+    opacity: 0.2;
+  }
+  &[data-focus="true"] {
+    outline: 2px solid var(--color-dna-ivory);
+    outline-offset: 2px;
+  }
+  &:disabled,
+  &[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  &:disabled::after,
+  &[aria-disabled="true"]::after {
+    opacity: 0;
   }
 }
 
 @utility dna-btn-primary {
   background: var(--dna-signal-human);
   color: var(--dna-signal-on-human);
-  box-shadow:
-    inset 1px 1px 0 rgb(255 255 255 / 0.28),
-    4px 8px 16px -10px rgb(0 0 0 / 0.7);
+  box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.32);
 }
 
 @utility dna-btn-secondary {
+  background: linear-gradient(160deg, #1b1d22, var(--dna-surface-raised) 60%);
   border: 1px solid var(--dna-line-strong);
   color: var(--dna-text-primary);
+  box-shadow: inset 1px 1px 0 rgb(235 229 216 / 0.07);
 }
 
 @utility dna-btn-quiet {
   color: var(--dna-text-secondary);
 }
+
+/* ------------------------------------------------------------------
+ * v3 "Console 2050": ceramic body, obsidian displays, tactile controls.
+ * ------------------------------------------------------------------ */
+
+/* Ceramic: warm ivory body lit from the top-left; titanium hairline on the
+   shadow side. Frame only: rail, top bar, Companion Module surround. */
+@utility dna-ceramic {
+  background-color: var(--color-dna-ceramic);
+  background-image: linear-gradient(160deg, rgb(255 255 255 / 0.32) 0%, transparent 38%, rgb(0 0 0 / 0.035) 100%);
+  color: var(--color-dna-on-ceramic);
+  color-scheme: light;
+}
+
+/* Inside ceramic, focus and selection switch to graphite. */
+.dna .dna-ceramic :focus-visible,
+.dna .dna-ceramic [data-focus="true"] {
+  outline-color: var(--color-dna-on-ceramic);
+}
+
+/* An obsidian display set into the body: the recess is shadowed on its
+   top-left inner edge (light comes from there), lit on the bottom-right. */
+@utility dna-display {
+  background-color: var(--color-dna-base);
+  background-image:
+    radial-gradient(120% 80% at 0% 0%, rgb(235 229 216 / 0.035), transparent 60%),
+    var(--dna-grain);
+  border-radius: var(--radius-dna-display);
+  box-shadow:
+    inset 2px 2px 6px rgb(0 0 0 / 0.55),
+    inset -1px -1px 0 rgb(235 229 216 / 0.06),
+    0 0 0 1px rgb(110 112 118 / 0.55),
+    -1px -1px 0 1px rgb(255 255 255 / 0.5);
+  color: var(--color-dna-ivory);
+  color-scheme: dark;
+}
+
+/* Smoked translucent polymer: the Companion Module window. A little of the
+   ceramic's warmth shows through at the edge; text sits on near-obsidian. */
+@utility dna-polymer {
+  background: linear-gradient(160deg, rgb(32 33 38 / 0.94), rgb(13 14 17 / 0.97) 55%);
+  box-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / 0.1),
+    inset 2px 2px 8px rgb(0 0 0 / 0.5),
+    0 0 0 1px rgb(110 112 118 / 0.6);
+  color: var(--color-dna-ivory);
+  color-scheme: dark;
+}
+
+/* Fourth voice: dot-matrix. Companion Module and start-up ritual only. */
+@utility dna-dot {
+  font-family: var(--dna-font-dot), var(--dna-font-mono), ui-monospace, monospace;
+  font-weight: 800;
+  font-variation-settings: "ROND" 100;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  text-transform: uppercase;
+}
+
+/* Tactility for things that are not .dna-btn (destination tiles): the same
+   bottom-right shadow on a pseudo-element and the same 1px press. */
+@utility dna-tactile {
+  position: relative;
+  isolation: isolate;
+  transition: transform 120ms var(--ease-dna);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    box-shadow: 3px 4px 10px -4px rgb(0 0 0 / 0.6);
+    transition: opacity 120ms var(--ease-dna);
+    pointer-events: none;
+  }
+  &:active,
+  &[data-pressed="true"] {
+    transform: translate(1px, 1px);
+  }
+  &:active::before,
+  &[data-pressed="true"]::before {
+    opacity: 0.2;
+  }
+}
+
+/* A control on the ceramic body. */
+@utility dna-btn-ceramic {
+  background: linear-gradient(160deg, #f7f4ee, var(--color-dna-ceramic-raised) 55%);
+  border: 1px solid var(--color-dna-line-on-ceramic);
+  color: var(--color-dna-on-ceramic);
+  box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.9);
+  &::after {
+    background: rgb(0 0 0 / 0.05);
+  }
+  &:active:not(:disabled, [aria-disabled="true"]),
+  &[data-pressed="true"] {
+    background: var(--color-dna-ceramic-pressed);
+  }
+}
+
+/* Start-up ritual: the Meridian assembles. Opacity and transform only. */
+@keyframes dna-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dna-ring-in {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes dna-node-in {
+  from {
+    opacity: 0;
+    transform: rotate(-200deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0deg);
+  }
+}
+
+@utility dna-assemble-ring {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: dna-ring-in 420ms var(--ease-dna) both;
+}
+
+@utility dna-assemble-node {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: dna-node-in 640ms var(--ease-dna) 120ms both;
+}
+
+@utility dna-assemble-in {
+  animation: dna-fade-up 200ms var(--ease-dna) both;
+}
+

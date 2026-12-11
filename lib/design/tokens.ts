@@ -1,5 +1,8 @@
 /**
- * Design DNA v2, "The Instrument": the colour tokens of the Obsidian theme.
+ * Design DNA v3, "Console 2050": the colour tokens. v2's Obsidian palette is
+ * the display (content areas); v3 adds the ceramic console body (navigation
+ * rail, top bar, Companion Module frame) and signal colours deep enough to
+ * read on it.
  *
  * This file is the single source of the values; the "Design DNA v2" section of `app/globals.css` mirrors them
  * as CSS custom properties (a unit test keeps the two in sync and checks
@@ -43,6 +46,25 @@ export const DNA_COLORS = {
   amber: "#eaa14e",
   /** Errors only. */
   oxide: "#ea7a6c",
+
+  /* Ceramic: the console body (frame only, never content areas). */
+  /** Warm ivory ceramic: the navigation rail and top bar. */
+  ceramic: "#e6e0d4",
+  /** Raised ceramic: controls on the body, lit from the top-left. */
+  ceramicRaised: "#f0ebe1",
+  /** Pressed ceramic: a control held down or the current page in the rail. */
+  ceramicPressed: "#d8d1c3",
+  /** Text on ceramic. */
+  onCeramic: "#1f1d19",
+  /** Secondary text and titanium details on ceramic. */
+  titaniumOnCeramic: "#4f5259",
+  /** Control boundaries on ceramic: at least 3:1. */
+  lineOnCeramic: "#6e7076",
+  /** The same four meanings, deep enough for ceramic. */
+  goldOnCeramic: "#6d4f19",
+  sapphireOnCeramic: "#2449b0",
+  amberOnCeramic: "#804507",
+  oxideOnCeramic: "#953125",
 } as const;
 
 export type DnaColor = keyof typeof DNA_COLORS;
@@ -62,6 +84,16 @@ export const DNA_COLOR_ROLES: Record<DnaColor, string> = {
   sapphire: "Sapphire · machine at work",
   amber: "Amber · needs attention",
   oxide: "Oxide · errors",
+  ceramic: "Ceramic · console body (rail, top bar)",
+  ceramicRaised: "Raised ceramic · controls on the body",
+  ceramicPressed: "Pressed ceramic · held control, current page",
+  onCeramic: "Graphite · text on ceramic",
+  titaniumOnCeramic: "Titanium · secondary text on ceramic",
+  lineOnCeramic: "Titanium line · boundaries on ceramic",
+  goldOnCeramic: "Deep gold · human authority on ceramic",
+  sapphireOnCeramic: "Deep sapphire · machine at work on ceramic",
+  amberOnCeramic: "Deep amber · attention on ceramic",
+  oxideOnCeramic: "Deep oxide · errors on ceramic",
 };
 
 /** WCAG 2.x relative luminance of a #rrggbb colour. */
@@ -88,6 +120,7 @@ export function contrastRatio(a: string, b: string): number {
 export type ContrastPair = { fg: DnaColor; bg: DnaColor; use: string; min: 4.5 | 3 };
 
 const SURFACES = ["base", "raised", "overlay"] as const;
+const CERAMICS = ["ceramic", "ceramicRaised", "ceramicPressed"] as const;
 
 export const DNA_CONTRAST_PAIRS: readonly ContrastPair[] = [
   ...SURFACES.flatMap((bg): ContrastPair[] => [
@@ -101,6 +134,16 @@ export const DNA_CONTRAST_PAIRS: readonly ContrastPair[] = [
     { fg: "lineStrong", bg, use: "Control boundaries, gauge tracks", min: 3 },
   ]),
   { fg: "onGold", bg: "gold", use: "Label on the gold primary button", min: 4.5 },
+  ...CERAMICS.flatMap((bg): ContrastPair[] => [
+    { fg: "onCeramic", bg, use: "Text on the console body", min: 4.5 },
+    { fg: "titaniumOnCeramic", bg, use: "Secondary text on the body", min: 4.5 },
+    { fg: "goldOnCeramic", bg, use: "Human authority on the body", min: 4.5 },
+    { fg: "sapphireOnCeramic", bg, use: "Live AI work on the body", min: 4.5 },
+    { fg: "amberOnCeramic", bg, use: "Attention on the body", min: 4.5 },
+    { fg: "oxideOnCeramic", bg, use: "Errors on the body", min: 4.5 },
+    { fg: "lineOnCeramic", bg, use: "Control boundaries on the body", min: 3 },
+  ]),
+  { fg: "base", bg: "ceramic", use: "Display edge against the body", min: 3 },
 ];
 
 export function measuredPairs() {

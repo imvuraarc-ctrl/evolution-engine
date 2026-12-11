@@ -1,6 +1,8 @@
 // Design DNA v2 tokens: every allowed colour pair meets WCAG 2.2 AA, the CSS
 // mirrors the TypeScript values, the grain stays at or under 3%, reduced
-// motion stops every animation, and no existing screen uses the tokens yet.
+// motion stops every animation, no existing screen uses the tokens yet, the
+// dot-matrix voice stays in its two places, and no console brand appears in
+// the product (the inspiration may be named in docs/design only).
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
@@ -16,6 +18,13 @@ function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const full = path.join(dir, name);
     return statSync(full).isDirectory() ? files(full) : /\.(ts|tsx)$/.test(name) ? [full] : [];
+  });
+}
+
+function everyFile(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const full = path.join(dir, name);
+    return statSync(full).isDirectory() ? everyFile(full) : [full];
   });
 }
 
@@ -83,5 +92,31 @@ describe("Design DNA is preview-only until approved", () => {
   it("the preview never touches the database or the AI", () => {
     const preview = files(path.join(root, "app", "design-preview")).map((f) => readFileSync(f, "utf8")).join("\n");
     assert.doesNotMatch(preview, /@\/server\/|server-only|node:sqlite|fetch\(|"use server"/);
+  });
+});
+
+describe("Console 2050 boundaries", () => {
+  it("the dot-matrix voice is used only by the Companion Module and the start-up ritual (plus its specimen)", () => {
+    const allowed = new Set(["companion.tsx", "startup.tsx", "page.tsx"]);
+    const users = files(path.join(root, "app", "design-preview"))
+      .filter((file) => /\bdna-dot\b|font-dna-dot/.test(readFileSync(file, "utf8")))
+      .map((file) => path.basename(file));
+    assert.deepEqual(users.filter((name) => !allowed.has(name)), []);
+    const page = readFileSync(path.join(root, "app", "design-preview", "page.tsx"), "utf8");
+    assert.equal(page.match(/\bdna-dot\b/g)?.length, 1, "page.tsx: only the type specimen");
+  });
+
+  it("no console brand name appears in code, assets, file names or tests", () => {
+    const brand = /dreamcast|\bsega\b|visual ?memory unit|\bvmu\b/i;
+    const scanned = ["app", "components", "lib", "server", "e2e", "tests", "public"]
+      .map((dir) => path.join(root, dir))
+      .filter((dir) => { try { return statSync(dir).isDirectory(); } catch { return false; } })
+      .flatMap((dir) => everyFile(dir));
+    const hits = scanned.filter((file) => {
+      if (brand.test(path.basename(file))) return true;
+      if (file === path.join(root, "tests", "design-tokens.test.mts")) return false; // this check itself
+      return /\.(tsx?|mts|mjs|css|json|svg|md)$/.test(file) && brand.test(readFileSync(file, "utf8"));
+    });
+    assert.deepEqual(hits, []);
   });
 });
