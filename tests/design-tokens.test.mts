@@ -141,6 +141,16 @@ describe("Console 2050 boundaries", () => {
     });
     assert.deepEqual(hits, []);
   });
+
+  it("the social layer's cultural inspirations and the trade-route name stay in docs/social only", () => {
+    const named = /spacehey|friend ?project|friend ?rewind|\bameba\b|silk ?road/i;
+    const scanned = ["app", "components", "lib", "server", "e2e", "public"]
+      .map((dir) => path.join(root, dir))
+      .filter((dir) => { try { return statSync(dir).isDirectory(); } catch { return false; } })
+      .flatMap((dir) => everyFile(dir));
+    const hits = scanned.filter((file) => named.test(path.basename(file)) || (/\.(tsx?|mts|mjs|css|json|svg|md)$/.test(file) && named.test(readFileSync(file, "utf8"))));
+    assert.deepEqual(hits, []);
+  });
 });
 
 describe("Translucency levels", () => {
