@@ -197,7 +197,7 @@ async function AIProvidersCard() {
 }
 
 async function PermissionPolicyCard() {
-  const { limits, usage } = await getPolicySummary();
+  const { limits, usage, requests } = await getPolicySummary();
   const actions = Object.values(ACTIONS);
   return (
     <>
@@ -229,6 +229,12 @@ async function PermissionPolicyCard() {
         <div>
           <dt className="text-ink-subtle">Requests per minute</dt>
           <dd className="mt-0.5 font-semibold text-ink tabular-nums">{limits.requestsPerMinute}</dd>
+        </div>
+        <div>
+          <dt className="text-ink-subtle">Requests this minute</dt>
+          <dd className="mt-0.5 font-semibold text-ink tabular-nums">
+            {requests.used} / {requests.limit}
+          </dd>
         </div>
         <div>
           <dt className="text-ink-subtle">Tokens used today</dt>
