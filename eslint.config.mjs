@@ -9,6 +9,8 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    // The dev-mode e2e check's build folder.
+    ".next-e2e-dev/**",
     "out/**",
     "build/**",
     "next-env.d.ts",

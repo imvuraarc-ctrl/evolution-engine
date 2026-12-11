@@ -14,6 +14,8 @@ mkdirSync(SCREENSHOTS, { recursive: true });
 const SIZES = [
   { name: "1440x900", width: 1440, height: 900 },
   { name: "1024x768", width: 1024, height: 768 },
+  { name: "900x900", width: 900, height: 900 },
+  { name: "768x1024", width: 768, height: 1024 },
   { name: "390x844", width: 390, height: 844 },
 ] as const;
 
@@ -44,6 +46,23 @@ for (const size of SIZES) {
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, "horizontal overflow in px").toBeLessThanOrEqual(0);
+
+    // Home tiles: every label on one line, and the chevron never touches it.
+    const tiles = await page.locator("section[aria-labelledby='home-band'] li").evaluateAll((items) =>
+      items.map((item) => {
+        // The text itself, not its box (the box fills the column).
+        const range = document.createRange();
+        range.selectNodeContents(item.querySelector("span.text-dna-md")!);
+        const label = range.getBoundingClientRect();
+        const chevron = item.querySelector("svg[data-chevron]")!.getBoundingClientRect();
+        return { text: item.querySelector("span.text-dna-md")!.textContent, labelHeight: label.height, gap: chevron.left - label.right };
+      }),
+    );
+    expect(tiles.length, "home tiles").toBe(6);
+    for (const tile of tiles) {
+      expect(tile.labelHeight, `${tile.text}: label on one line`).toBeLessThanOrEqual(30);
+      expect(tile.gap, `${tile.text}: space between label and chevron`).toBeGreaterThanOrEqual(8);
+    }
 
     await page.getByRole("button", { name: "Stop the simulation" }).click();
     await page.getByRole("button", { name: "Close panel" }).click();
@@ -106,7 +125,7 @@ test("design preview: the Companion Module opens and closes from the keyboard an
   // A fresh workspace with a cloud model: no context row, no reachability claim.
   const fresh = modules.nth(2);
   await expect(fresh.getByText("Last AI call", { exact: false })).toHaveCount(0);
-  await expect(fresh.getByText(/answered|did not answer/)).toHaveCount(0);
+  await expect(fresh.getByText(/is ready|is offline/)).toHaveCount(0);
   await expect(fresh.getByText("Sample data, not from your workspace")).toBeVisible();
   await expect(modules.nth(1).getByText("Working: Researcher has been running for 00:14.")).toBeAttached();
 });
@@ -122,14 +141,14 @@ test("design preview: the start-up demo can be skipped, is instant with reduced 
   await expect(animating().first()).toBeAttached();
   await page.keyboard.press("Escape");
   await expect(animating()).toHaveCount(0);
-  await expect(stage.getByText("Ready", { exact: true })).toBeVisible();
+  await expect(stage.locator("[data-headline]")).toHaveText("Ready");
 
   await page.getByLabel("Show a failed check").check();
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.getByRole("button", { name: "Play again" }).click();
   await expect(animating()).toHaveCount(0);
-  await expect(stage.getByText("No answer", { exact: false })).toBeVisible();
+  await expect(stage.getByText("Offline", { exact: false })).toBeVisible();
   await expect(stage.getByText(/The local model did not answer\. Start Ollama/)).toBeVisible();
-  await expect(stage.getByText("Ready, with one problem")).toBeVisible();
+  await expect(stage.locator("[data-headline]")).toHaveText("Ready, with one problem");
   await stage.screenshot({ path: path.join(SCREENSHOTS, "design-preview-startup-failed-check.png") });
 });

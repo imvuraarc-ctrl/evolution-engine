@@ -5,7 +5,9 @@
 // Cleanup happens here, after Playwright has exited and stopped its servers,
 // because Windows will not delete a database file that a server still holds
 // open. Extra arguments are passed to Playwright, e.g.
-// `npm run test:e2e -- --headed`. `--no-build` skips the build step.
+// `npm run test:e2e -- --headed`. `--no-build` skips the build step. `--dev` (used by
+// `npm run test:e2e:dev`) runs the dev-mode check instead: `next dev` in its own build folder,
+// failing on hydration warnings and console errors, which only development builds report.
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -13,8 +15,9 @@ import path from "node:path";
 
 const root = path.resolve(import.meta.dirname, "..");
 const args = process.argv.slice(2);
-const skipBuild = args.includes("--no-build");
-const playwrightArgs = args.filter((arg) => arg !== "--no-build");
+const devMode = args.includes("--dev");
+const skipBuild = devMode || args.includes("--no-build");
+const playwrightArgs = args.filter((arg) => arg !== "--no-build" && arg !== "--dev");
 
 function run(script, scriptArgs, env = process.env) {
   const result = spawnSync(process.execPath, [path.join(root, script), ...scriptArgs], { cwd: root, env, stdio: "inherit" });
@@ -30,14 +33,16 @@ if (!skipBuild) {
 
 // Screenshots from the previous run are replaced, so the folder always matches this run.
 const screenshots = path.join(root, ".e2e-artifacts", "screenshots");
-rmSync(screenshots, { recursive: true, force: true });
-mkdirSync(screenshots, { recursive: true });
+if (!devMode) {
+  rmSync(screenshots, { recursive: true, force: true });
+  mkdirSync(screenshots, { recursive: true });
+}
 
 const runDir = mkdtempSync(path.join(tmpdir(), "ee-e2e-"));
 console.log(`End-to-end database folder for this run: ${runDir}`);
 let status = 1;
 try {
-  status = run("node_modules/@playwright/test/cli.js", ["test", ...playwrightArgs], { ...process.env, E2E_RUN_DIR: runDir });
+  status = run("node_modules/@playwright/test/cli.js", ["test", ...playwrightArgs], { ...process.env, E2E_RUN_DIR: runDir, ...(devMode ? { E2E_MODE: "dev" } : {}) });
 } finally {
   try {
     rmSync(runDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });

@@ -14,12 +14,15 @@ if (!runDir || !runDir.startsWith(path.resolve(os.tmpdir()) + path.sep)) {
 }
 
 export const APP_PORT = 3123;
+/** `npm run test:e2e:dev`: the app runs under `next dev` and only the dev-mode spec runs. */
+const DEV_MODE = process.env.E2E_MODE === "dev";
 const FAKE_MODEL_PORT = 3124;
 /** A small context window, so a long Lab message is refused; every other flow still fits. */
 export const E2E_CONTEXT_TOKENS = 3072;
 
 export default defineConfig({
   testDir: "./e2e",
+  ...(DEV_MODE ? { testMatch: "dev-mode.spec.ts" } : { testIgnore: "dev-mode.spec.ts" }),
   outputDir: "./.e2e-artifacts/test-results",
   fullyParallel: false,
   workers: 1,
@@ -43,14 +46,18 @@ export default defineConfig({
       timeout: 20_000,
     },
     {
-      command: `node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port ${APP_PORT}`,
+      command: DEV_MODE
+        ? `node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port ${APP_PORT}`
+        : `node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port ${APP_PORT}`,
       url: `http://127.0.0.1:${APP_PORT}`,
       // Never attach to a server that is already running: it would use another database.
       reuseExistingServer: false,
-      timeout: 60_000,
+      timeout: DEV_MODE ? 180_000 : 60_000,
       // Process variables win over .env.local, so every AI setting is pinned here.
       env: {
         EVOLUTION_ENGINE_DB_PATH: path.join(runDir, "e2e.sqlite"),
+        // Dev mode builds into its own folder, so it never collides with the owner's `next dev`.
+        ...(DEV_MODE ? { EVOLUTION_DIST_DIR: ".next-e2e-dev" } : {}),
         EVOLUTION_AI_PROVIDER: "local",
         LOCAL_AI_BASE_URL: `http://127.0.0.1:${FAKE_MODEL_PORT}/v1`,
         LOCAL_AI_MODEL: "fake-e2e-model",
