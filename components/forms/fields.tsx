@@ -2,7 +2,7 @@ import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTML
 import { cn } from "@/lib/cn";
 
 const control =
-  "w-full rounded-xl bg-surface px-3.5 text-sm text-ink ring-1 ring-inset ring-line-strong transition-shadow " +
+  "w-full rounded-control bg-surface px-3.5 text-sm text-ink ring-1 ring-inset ring-line-strong transition-shadow " +
   "placeholder:text-ink-subtle hover:ring-accent/30 focus:outline-none focus-visible:outline-none focus:ring-2 focus:ring-accent " +
   "aria-[invalid=true]:ring-danger/60 aria-[invalid=true]:focus:ring-danger disabled:cursor-not-allowed disabled:bg-surface-tint";
 

@@ -29,7 +29,7 @@ export function StatusBadge({ status, label, className }: StatusBadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset whitespace-nowrap",
+        "inline-flex items-center gap-1.5 rounded-tag px-2.5 py-1 text-xs font-medium ring-1 ring-inset whitespace-nowrap",
         styles[status],
         className,
       )}

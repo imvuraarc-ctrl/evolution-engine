@@ -35,6 +35,18 @@
   --color-accent-muted: #ede9fe;
   --color-accent-glow: #c4b5fd;
 
+  /* The one primary action, and work in progress (Stage 2: these follow the display they sit on) */
+  --color-action: #7c3aed;
+  --color-action-strong: #6d28d9;
+  --color-on-action: #ffffff;
+  --color-live: #b45309;
+  --color-live-soft: #fffbeb;
+
+  /* Radii that follow the display: pills and soft corners on the light canvas, precise on obsidian */
+  --radius-tag: 9999px;
+  --radius-control: 0.75rem;
+  --radius-card: 1rem;
+
   /* Status */
   --color-success: #047857;
   --color-success-soft: #ecfdf5;
@@ -582,6 +594,95 @@ body {
 .dna .console-display:has([data-display="obsidian"]) ::selection {
   background: rgb(121 162 255 / 0.28);
   color: var(--color-dna-ivory);
+}
+
+/* ------------------------------------------------------------------
+ * Rollout Stage 2: the shared components on an obsidian display.
+ * A converted screen marks its content `data-display="obsidian"`; inside
+ * that display the app's semantic colour names resolve to the Console 2050
+ * palette, so the shared parts (cards, buttons, tags, fields) take the new
+ * look there and nowhere else:
+ *   text: ivory / titanium / titanium-dim; lines: faint / strong;
+ *   accent (decoration) becomes ivory; the one primary action is gold;
+ *   completed is calm ivory; attention is amber; errors are oxide;
+ *   work in progress ("live") is sapphire.
+ * Every pair is checked by the e2e contrast sweep (e2e/screens.spec.ts).
+ * ------------------------------------------------------------------ */
+.console-display:has([data-display="obsidian"]) {
+  --color-canvas: var(--color-dna-base);
+  --color-surface: var(--color-dna-raised);
+  --color-surface-tint: #121317;
+  --color-night: var(--color-dna-overlay);
+  --color-night-raised: var(--color-dna-line-faint);
+  --color-ink: var(--color-dna-ivory);
+  --color-ink-muted: var(--color-dna-titanium);
+  /* A step lighter than titanium-dim: stays ≥ 4.5:1 on raised panels at the Subtle level too. */
+  --color-ink-subtle: #9a9fa7;
+  --color-line: var(--color-dna-line-faint);
+  --color-line-strong: var(--color-dna-line-strong);
+  --color-accent: var(--color-dna-ivory);
+  --color-accent-strong: var(--color-dna-ivory);
+  --color-accent-soft: var(--color-dna-overlay);
+  --color-accent-muted: var(--color-dna-line-faint);
+  --color-accent-glow: var(--color-dna-line-strong);
+  --color-action: var(--color-dna-gold);
+  --color-action-strong: #e2c98f;
+  --color-on-action: var(--color-dna-on-gold);
+  --color-live: var(--color-dna-sapphire);
+  --color-live-soft: #151c2c;
+  --color-success: var(--color-dna-ivory);
+  --color-success-soft: var(--color-dna-overlay);
+  --color-warning: var(--color-dna-amber);
+  --color-warning-soft: #261e15;
+  --color-danger: var(--color-dna-oxide);
+  --color-danger-soft: #271817;
+  --radius-tag: var(--radius-dna-tag);
+  --radius-control: var(--radius-dna-control);
+  --radius-card: var(--radius-dna-card);
+}
+
+/* Cards on obsidian are the raised material: lit from the top-left, shadow to the bottom-right. */
+.console-display:has([data-display="obsidian"]) [data-ui="card"][data-tone="default"] {
+  background-image: linear-gradient(135deg, #181a1f 0%, var(--color-dna-raised) 45%, #131519 100%);
+  box-shadow:
+    inset 0 0 0 1px var(--color-dna-line-faint),
+    inset 1px 1px 0 rgb(235 229 216 / 0.05),
+    6px 10px 24px -14px rgb(0 0 0 / 0.65);
+}
+
+/* Type voices on obsidian: page titles in the display serif, numbers in the mono voice. */
+.console-display:has([data-display="obsidian"]) [data-ui="page-title"],
+.console-display:has([data-display="obsidian"]) [data-ui="display-title"] {
+  font-family: var(--font-dna-serif);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.console-display:has([data-display="obsidian"]) [data-ui="eyebrow"] {
+  color: var(--color-dna-titanium);
+}
+
+.console-display:has([data-display="obsidian"]) .font-mono,
+.console-display:has([data-display="obsidian"]) .tabular-nums {
+  font-family: var(--font-dna-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Links in running text keep a visible underline once the violet is gone (never colour alone). */
+.console-display:has([data-display="obsidian"]) a[data-ui="text-link"] {
+  text-decoration: underline;
+  text-decoration-color: var(--color-dna-line-strong);
+  text-underline-offset: 3px;
+}
+
+/* Row titles that were coloured on hover now underline instead (a visible hover state without violet). */
+.console-display:has([data-display="obsidian"]) a[class*="hover:text-accent"]:not([data-ui]):hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.console-display:has([data-display="obsidian"]) a[data-ui="text-link"]:hover {
+  text-decoration-color: var(--color-dna-ivory);
 }
 
 /* ------------------------------------------------------------------

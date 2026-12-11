@@ -13,7 +13,7 @@ const tones = {
 } as const;
 
 export function Card({ as: Tag = "section", tone = "default", className, ...props }: CardProps) {
-  return <Tag className={cn("rounded-2xl p-6 md:p-7", tones[tone], className)} {...props} />;
+  return <Tag data-ui="card" data-tone={tone} className={cn("rounded-card p-6 md:p-7", tones[tone], className)} {...props} />;
 }
 
 type CardHeaderProps = {
