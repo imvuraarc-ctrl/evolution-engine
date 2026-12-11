@@ -41,11 +41,11 @@ tests (`npm.cmd test`) and 8 end-to-end browser tests (`npm.cmd run test:e2e`, i
 - **Phase 4:** sign-in, accounts, roles and membership, multiple workspaces and a hosted database.
   Today there is one personal workspace and a stand-in user (`server/workspace-context.ts`). The app
   listens on `127.0.0.1` only until then.
-- **Phase 5:** agents that build, run or test code in isolated environments. Today agents produce
+- **Phase 6 (sandboxed execution; was Phase 5 before the 2026-12-11 roadmap):** agents that build, run or test code in isolated environments. Today agents produce
   text only and have no tools.
-- **Phase 6:** shipping to external destinations with rollback. `external.execute`,
+- **Phase 10 (deploy & maintain; was Phase 6):** shipping to external destinations with rollback. `external.execute`,
   `external.publish` and `external.spend` stay switched off for everyone.
-- **Phase 7:** autonomy beyond today's rules. There is no background worker: every run is started by
+- **Phase 11 (graduated autonomy; was Phase 7):** autonomy beyond today's rules. There is no background worker: every run is started by
   a person, and coordinators cannot start runs or approve their own plans.
 - **Not planned yet:** money budgets per project or agent (only the daily token budget exists) and
   third-party integrations.

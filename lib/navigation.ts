@@ -71,10 +71,15 @@ export const roadmapPhases = [
   { id: 1, name: "Persistent workspace", summary: "Projects, objectives and an activity log, saved locally" },
   { id: 2, name: "Intelligence foundation", summary: "AI conversations with workspace context and plan proposals" },
   { id: 3, name: "Agent workforce", summary: "Configurable agents, task queue, runtime and supervised coordination" },
-  { id: 4, name: "Accounts & cloud data", summary: "Sign-in, hosted database and multiple workspaces" },
-  { id: 5, name: "Sandboxed execution", summary: "Build and test in isolated environments" },
-  { id: 6, name: "Deploy & maintain", summary: "Ship to your own destinations with rollback" },
-  { id: 7, name: "Graduated autonomy", summary: "Policy-governed autonomy that keeps improving" },
+  { id: 4, name: "Accounts & cloud data", summary: "Sign-in, the hosted City service and multiple workspaces" },
+  { id: 5, name: "Social: Rooms & the City", summary: "Personal Rooms, uploads placed in districts, the City and its list view, guestbooks, safety tools" },
+  { id: 6, name: "Sandboxed execution", summary: "Build and test in isolated environments" },
+  { id: 7, name: "Social: Caravans & Waystations", summary: "Publish and import workflows with lineage, under your own permissions; communities" },
+  { id: 8, name: "Social: Frequency & Encounters", summary: "Opt-in tuning to your objectives and two-sided introductions" },
+  { id: 9, name: "Social: Joint rooms", summary: "Shared objectives where both people approve every step" },
+  { id: 10, name: "Deploy & maintain", summary: "Ship to your own destinations with rollback" },
+  { id: 11, name: "Graduated autonomy", summary: "Policy-governed autonomy that keeps improving" },
+  { id: 12, name: "Federation (optional)", summary: "Communities can run their own City" },
 ] as const;
 
 export const CURRENT_PHASE = 3;
@@ -84,5 +89,5 @@ export const PHASE = {
   intelligence: 2,
   agents: 3,
   accounts: 4,
-  execution: 5,
+  execution: 6,
 } as const;
