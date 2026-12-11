@@ -13,18 +13,8 @@ import { PHASE } from "@/lib/navigation";
 
 export const metadata: Metadata = {
   title: "Settings",
-  description: "Account, workspace, autonomy, budgets and integration settings.",
+  description: "Account, workspace, budgets and integration settings.",
 };
-
-const autonomyLevels = [
-  { name: "Observe", description: "Agents may read and report. They never act." },
-  { name: "Suggest", description: "Agents propose actions; you carry them out." },
-  { name: "Act with approval", description: "Agents act after you approve each step." },
-  {
-    name: "Act within limits",
-    description: "Agents act on their own inside your policies and budgets; anything outside asks first.",
-  },
-];
 
 const sections: {
   title: string;
@@ -84,43 +74,6 @@ export default function SettingsPage() {
           </Suspense>
         </Card>
       </div>
-
-      <Card aria-labelledby="autonomy-title">
-        <CardHeader
-          id="autonomy-title"
-          title="Autonomy & approvals"
-          description="Choose how much agents may do without asking. Your choice applies per workspace and can be narrowed per project."
-          action={<StatusBadge status="planned" label="Planned" />}
-        />
-        <fieldset disabled aria-describedby="autonomy-note">
-          <legend className="sr-only">Default autonomy level</legend>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {autonomyLevels.map((level, index) => (
-              <label
-                key={level.name}
-                className="flex cursor-not-allowed flex-col rounded-xl bg-surface-tint p-4 ring-1 ring-inset ring-line has-[:checked]:bg-accent-soft has-[:checked]:ring-accent/30"
-              >
-                <span className="flex items-center gap-2">
-                  <input
-                    type="radio"
-                    name="autonomy"
-                    value={level.name}
-                    defaultChecked={index === 1}
-                    className="size-4 accent-accent"
-                  />
-                  <span className="text-sm font-semibold">{level.name}</span>
-                </span>
-                <span className="mt-2 text-xs leading-relaxed text-ink-muted">
-                  {level.description}
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <p id="autonomy-note" className="mt-4 text-xs text-ink-subtle">
-          Shown for review only and not saved. The planned default is “Suggest”.
-        </p>
-      </Card>
 
       <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
         {sections.map((section) => (
