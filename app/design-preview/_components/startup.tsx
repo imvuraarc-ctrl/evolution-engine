@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
-import { polar } from "./meridian";
+import { meridianTicks, polar } from "@/lib/design/meridian-geometry";
 
 /**
  * The start-up ritual, as a playable demo. On first load per browser
@@ -19,7 +19,7 @@ type Check = { label: string; result: string; ok: boolean; help?: string };
 const PASSING: Check[] = [
   { label: "Database", result: "OK", ok: true },
   { label: "AI provider", result: "Local model", ok: true },
-  { label: "Local model", result: "Answers", ok: true },
+  { label: "Local model", result: "Ready", ok: true },
 ];
 
 const WITH_FAILURE: Check[] = [
@@ -27,7 +27,7 @@ const WITH_FAILURE: Check[] = [
   PASSING[1],
   {
     label: "Local model",
-    result: "No answer",
+    result: "Offline",
     ok: false,
     help: "The local model did not answer. Start Ollama, then open the Evolution Lab again. Everything else works.",
   },
@@ -112,7 +112,7 @@ export function StartupDemo() {
                 className={cn("mt-2 flex flex-col gap-2", animate ? "dna-assemble-in" : "")}
                 style={animate ? { animationDelay: `${320 + checks.length * 180}ms` } : undefined}
               >
-                <span className={cn("dna-dot text-center text-[1.125rem] leading-6", ready ? "text-dna-ivory" : "text-dna-amber")}>
+                <span data-headline className={cn("dna-dot text-center text-[1.125rem] leading-6", ready ? "text-dna-ivory" : "text-dna-amber")}>
                   {ready ? "Ready" : "Ready, with one problem"}
                 </span>
                 {checks
@@ -159,27 +159,21 @@ function AssemblingMeridian({ animate }: { animate: boolean }) {
         <circle cx={24} cy={24} r={16} stroke="var(--color-dna-ivory)" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
         <circle cx={24} cy={24} r={1.75} fill="var(--color-dna-ivory)" />
       </g>
-      {Array.from({ length: 12 }, (_, i) => {
-        const deg = i * 30 - 90;
-        const cardinal = i % 3 === 0;
-        const [x0, y0] = polar(cardinal ? 18.5 : 19.5, deg);
-        const [x1, y1] = polar(cardinal ? 22 : 21, deg);
-        return (
-          <line
-            key={i}
-            x1={x0}
-            y1={y0}
-            x2={x1}
-            y2={y1}
-            stroke="var(--color-dna-titanium)"
-            strokeWidth={1}
-            vectorEffect="non-scaling-stroke"
-            strokeOpacity={cardinal ? 0.9 : 0.55}
-            className={animate ? "dna-assemble-in" : undefined}
-            style={animate ? { animationDelay: `${180 + i * 30}ms` } : undefined}
-          />
-        );
-      })}
+      {meridianTicks().map((tick, i) => (
+        <line
+          key={i}
+          x1={tick.x1}
+          y1={tick.y1}
+          x2={tick.x2}
+          y2={tick.y2}
+          stroke="var(--color-dna-titanium)"
+          strokeWidth={1}
+          vectorEffect="non-scaling-stroke"
+          strokeOpacity={tick.cardinal ? 0.9 : 0.55}
+          className={animate ? "dna-assemble-in" : undefined}
+          style={animate ? { animationDelay: `${180 + i * 30}ms` } : undefined}
+        />
+      ))}
       <g className={animate ? "dna-assemble-node" : undefined}>
         <circle cx={nx} cy={ny} r={3.5} fill="var(--color-dna-ivory)" stroke="var(--color-dna-base)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
       </g>

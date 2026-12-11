@@ -136,11 +136,11 @@ export function CompanionModule({
           {state.model ? (
             <Row
               label="Model"
-              value={state.model.reachable === undefined ? state.model.name : state.model.reachable ? "Answers" : "No answer"}
+              value={state.model.reachable === undefined ? state.model.name : state.model.reachable ? "Ready" : "Offline"}
               spoken={
                 state.model.reachable === undefined
                   ? `Model: ${state.model.name}.`
-                  : `Model ${state.model.name} ${state.model.reachable ? "answered the last check" : "did not answer the last check"}.`
+                  : `Model ${state.model.name} is ${state.model.reachable ? "ready: it answered the start-up check" : "offline: it did not answer the start-up check"}.`
               }
             />
           ) : null}

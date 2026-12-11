@@ -801,7 +801,7 @@ const COMPANION_SPEC: [string, string][] = [
   ["Running now", "The agent run in progress, from the runs table; the Meridian orbits in sapphire only while it lasts. Nothing running reads “Ready”."],
   ["Context", "The last AI call's input tokens against the context window, from its stored budget diagnostics. Absent until the first call."],
   ["Today", "Tokens used today against the daily budget, from the usage the server already counts."],
-  ["Model", "The configured model's name. “Answers” or “No answer” only for a local model, from the real start-up check; never for a cloud model the app cannot check without a paid call."],
+  ["Model", "The configured model's name. “Ready” or “Offline” only for a local model, from the real start-up check; never for a cloud model the app cannot check without a paid call."],
 ];
 
 type Proposal = { title: string; why: string; visual?: ReactNode };

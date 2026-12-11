@@ -294,7 +294,7 @@ export function OverviewComposition({ variant = "console" }: { variant?: ShellVa
             </span>
             <span className="text-dna-xs text-dna-titanium">Replaces the three statistics tiles; the same facts move onto the tiles.</span>
           </div>
-          <ul className="grid gap-3 @xl:grid-cols-2 @4xl:grid-cols-3">
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-3">
             {HOME.map((item) => (
               <li key={item.label}>
                 <span className="dna-surface-raised dna-tactile flex min-h-28 items-start gap-4 rounded-dna-card p-5">
@@ -302,12 +302,12 @@ export function OverviewComposition({ variant = "console" }: { variant?: ShellVa
                     <NavIcon icon={item.icon} className="size-5" />
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-1">
-                    <span className="text-dna-md font-semibold text-dna-ivory">{item.label}</span>
+                    <span className="text-dna-md font-semibold break-words text-dna-ivory">{item.label}</span>
                     <span className={cn("dna-figure text-dna-xs", item.attention ? "font-medium text-dna-amber" : "text-dna-titanium")}>
                       {item.fact}
                     </span>
                   </span>
-                  <svg viewBox="0 0 16 16" aria-hidden className="mt-2 size-4 shrink-0 text-dna-titanium">
+                  <svg viewBox="0 0 16 16" aria-hidden data-chevron className="mt-2 size-4 shrink-0 text-dna-titanium">
                     <path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </span>

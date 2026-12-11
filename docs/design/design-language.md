@@ -450,7 +450,7 @@ into the ceramic body. Words use the dot-matrix voice; small captions use the sa
 | Ready / Working | The agent run in progress (runs table). While it runs the Meridian orbits and pulses in sapphire, and the agent and elapsed time show | — |
 | Context | The last AI call's input tokens against the context window (its stored budget diagnostics), as a mini bar (amber at 80%, oxide at 100%) | No AI call yet: row left out |
 | Today | Tokens used today against the daily budget (the usage the server already counts), with a mini bar | — |
-| Model | The configured model's name; "Answers" / "No answer" only for a local model, from the start-up check | Reachability unknown: only the name |
+| Model | The configured model's name; "Ready" / "Offline" only for a local model, from the start-up check | Reachability unknown: only the name |
 
 - **Collapsible:** a real button with `aria-expanded`; Enter and Space work.
 - **Screen readers:** the dot-matrix text is hidden from them and replaced by a full sentence per value
