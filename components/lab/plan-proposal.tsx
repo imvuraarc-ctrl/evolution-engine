@@ -54,7 +54,7 @@ export function PlanProposalCard({
   return (
     <article
       aria-labelledby={`${ids}-title`}
-      className="rounded-2xl bg-surface p-5 shadow-card ring-1 ring-inset ring-accent/25"
+      className="rounded-card bg-surface p-5 shadow-card ring-1 ring-inset ring-accent/25"
     >
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
@@ -146,7 +146,7 @@ export function PlanProposalCard({
           <p className="text-sm text-ink-muted">
             Added to{" "}
             {proposal.acceptedProjectId ? (
-              <Link href={`/projects/${proposal.acceptedProjectId}`} className="font-medium text-accent-strong hover:underline">
+              <Link href={`/projects/${proposal.acceptedProjectId}`} data-ui="text-link" className="font-medium text-accent-strong hover:underline">
                 {proposal.acceptedProjectName ?? "the project"}
               </Link>
             ) : (
@@ -174,7 +174,7 @@ export function PlanProposalCard({
                 id={`${ids}-project`}
                 value={projectId}
                 onChange={(event) => setProjectId(event.target.value)}
-                className="h-9 max-w-[16rem] rounded-xl bg-surface px-3 text-sm text-ink ring-1 ring-inset ring-line-strong focus:outline-none focus:ring-2 focus:ring-accent"
+                className="h-9 max-w-[16rem] rounded-control bg-surface px-3 text-sm text-ink ring-1 ring-inset ring-line-strong focus:outline-none focus:ring-2 focus:ring-accent"
               >
                 {projects.map((project) => (
                   <option key={project.id} value={project.id}>

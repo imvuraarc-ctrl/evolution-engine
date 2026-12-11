@@ -96,7 +96,10 @@ describe("Design DNA rollout boundaries", () => {
 
   it("Stage 2 screens sit on an obsidian display", () => {
     // Each converted group marks its content obsidian once, in its layout.
-    const converted = [path.join("app", "(workspace)", "agents", "layout.tsx")]; // group 1: Agents, Tasks, Coordination
+    const converted = [
+      path.join("app", "(workspace)", "agents", "layout.tsx"), // group 1: Agents, Tasks, Coordination
+      path.join("app", "(workspace)", "evolution-lab", "layout.tsx"), // group 2: Evolution Lab
+    ];
     for (const file of converted) assert.match(readFileSync(path.join(root, file), "utf8"), /data-display="obsidian"/, file);
   });
 

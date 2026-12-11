@@ -650,6 +650,13 @@ body {
     6px 10px 24px -14px rgb(0 0 0 / 0.65);
 }
 
+/* Gold = human: the owner's Lab messages carry a champagne-gold hairline on their trailing edge. */
+.console-display:has([data-display="obsidian"]) [data-ui="owner-message"] {
+  box-shadow:
+    inset -1.5px 0 0 var(--color-dna-gold),
+    inset 0 0 0 1px var(--color-dna-line-faint);
+}
+
 /* Type voices on obsidian: page titles in the display serif, numbers in the mono voice. */
 .console-display:has([data-display="obsidian"]) [data-ui="page-title"],
 .console-display:has([data-display="obsidian"]) [data-ui="display-title"] {

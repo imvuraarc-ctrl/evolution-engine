@@ -26,13 +26,13 @@ export function ConversationNav({ conversations }: { conversations: Conversation
       <nav
         aria-label="Conversations"
         className={cn(
-          "rounded-2xl bg-surface p-3 shadow-card ring-1 ring-inset ring-line",
+          "rounded-card bg-surface p-3 shadow-card ring-1 ring-inset ring-line",
           !onIndex && "hidden lg:block",
         )}
       >
         <Link
           href="/evolution-lab"
-          className={buttonStyles(onIndex ? "secondary" : "primary", "sm", "w-full")}
+          className={buttonStyles("secondary", "sm", "w-full")}
           aria-current={onIndex ? "page" : undefined}
         >
           <Icon name="plus" className="size-4" />
@@ -78,6 +78,6 @@ export function ConversationNav({ conversations }: { conversations: Conversation
 
 export function ConversationNavFallback() {
   return (
-    <div className="hidden h-64 animate-pulse rounded-2xl bg-surface ring-1 ring-inset ring-line lg:block" />
+    <div className="hidden h-64 animate-pulse rounded-card bg-surface ring-1 ring-inset ring-line lg:block" />
   );
 }

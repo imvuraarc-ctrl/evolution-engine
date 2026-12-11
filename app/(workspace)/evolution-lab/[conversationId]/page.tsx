@@ -48,8 +48,8 @@ async function ConversationView({ params }: { params: Promise<{ conversationId: 
     <>
       <header className="mb-6 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div className="min-w-0">
-          <p className="text-xs font-semibold tracking-[0.18em] text-accent uppercase">Conversation</p>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight break-words text-balance md:text-3xl">
+          <p data-ui="eyebrow" className="text-xs font-semibold tracking-[0.18em] text-accent uppercase">Conversation</p>
+          <h1 data-ui="page-title" className="mt-2 text-2xl font-semibold tracking-tight break-words text-balance md:text-3xl">
             {conversation.title}
           </h1>
           <p className="mt-2 text-sm text-ink-subtle">
@@ -57,7 +57,7 @@ async function ConversationView({ params }: { params: Promise<{ conversationId: 
             {conversation.projectId ? (
               <>
                 {" · Focus: "}
-                <Link href={`/projects/${conversation.projectId}`} className="font-medium text-accent-strong hover:underline">
+                <Link href={`/projects/${conversation.projectId}`} data-ui="text-link" className="font-medium text-accent-strong hover:underline">
                   {conversation.projectName}
                 </Link>
               </>
@@ -77,7 +77,7 @@ async function ConversationView({ params }: { params: Promise<{ conversationId: 
       {!configuration.active ? (
         <div
           role="status"
-          className="mb-5 flex items-start gap-3 rounded-2xl bg-warning-soft p-4 text-sm text-warning ring-1 ring-inset ring-warning/25"
+          className="mb-5 flex items-start gap-3 rounded-card bg-warning-soft p-4 text-sm text-warning ring-1 ring-inset ring-warning/25"
         >
           <Icon name="plug" className="mt-0.5 size-4 shrink-0" />
           <p>
@@ -108,8 +108,8 @@ function ConversationSkeleton() {
     <div className="space-y-4" aria-hidden="true">
       <Skeleton className="h-4 w-28" />
       <Skeleton className="h-9 w-3/4" />
-      <Skeleton className="h-24 w-full rounded-2xl" />
-      <Skeleton className="h-24 w-2/3 rounded-2xl" />
+      <Skeleton className="h-24 w-full rounded-card" />
+      <Skeleton className="h-24 w-2/3 rounded-card" />
     </div>
   );
 }

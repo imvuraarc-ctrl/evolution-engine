@@ -154,7 +154,7 @@ export function ChatPanel({
                   }}
                   className="flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-ink-muted ring-1 ring-inset ring-line transition-colors hover:bg-surface-tint hover:text-ink"
                 >
-                  <Icon name="sparkle" className="mt-0.5 size-4 shrink-0 text-accent" />
+                  <Icon name="arrowRight" className="mt-0.5 size-4 shrink-0 text-ink-subtle" />
                   {suggestion}
                 </button>
               </li>
@@ -183,7 +183,7 @@ export function ChatPanel({
           startTransition(() => formAction(formData));
         }}
         aria-busy={busy}
-        className="sticky bottom-3 rounded-2xl bg-surface p-3 shadow-raised ring-1 ring-inset ring-line"
+        className="sticky bottom-3 rounded-card bg-surface p-3 shadow-raised ring-1 ring-inset ring-line"
       >
         <input type="hidden" name="mode" value={mode} />
         {conversationId ? null : <input type="hidden" name="projectId" value={projectId} />}
@@ -280,7 +280,7 @@ export function ChatPanel({
                 <span className="hidden xl:inline">Enter to send · Shift+Enter for a new line</span>
               )}
             </p>
-            <Button type="submit" size="sm" className="shrink-0 whitespace-nowrap" disabled={!canSend || busy || !draft.trim()}>
+            <Button type="submit" variant="secondary" size="sm" className="shrink-0 whitespace-nowrap" disabled={!canSend || busy || !draft.trim()}>
               {sending ? <Spinner /> : <Icon name="send" className="size-4" />}
               {mode === "plan" ? "Propose plan" : "Send"}
             </Button>
@@ -307,19 +307,27 @@ function ModelMeta({ message }: { message: Message }) {
   );
 }
 
+/**
+ * The owner's messages: the same graphite material as the replies, marked as
+ * human by a champagne-gold hairline on their trailing edge (globals.css,
+ * [data-ui="owner-message"]) and by the word "You" beneath, never a filled bubble.
+ */
+const ownerMessage =
+  "max-w-[min(100%,36rem)] rounded-card rounded-br-sm bg-surface px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap break-words text-ink ring-1 ring-inset ring-line";
+
 export function MessageBubble({ message }: { message: Message }) {
   if (message.role === "user") {
     return (
       <div className="flex flex-col items-end">
-        <div className="max-w-[min(100%,36rem)] rounded-2xl rounded-br-md bg-accent px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap break-words text-white">
+        <div data-ui="owner-message" className={ownerMessage}>
           {message.kind === "plan" ? (
-            <span className="mb-1 block text-[0.7rem] font-semibold tracking-wide text-white/75 uppercase">Plan request</span>
+            <span className="mb-1 block text-[0.7rem] font-semibold tracking-wide text-ink-muted uppercase">Plan request</span>
           ) : null}
           {message.content}
         </div>
-        <time dateTime={message.createdAt} className="mt-1.5 px-1 text-[0.7rem] text-ink-subtle">
-          {formatDateTime(message.createdAt)}
-        </time>
+        <p className="mt-1.5 px-1 text-[0.7rem] text-ink-subtle">
+          You · <time dateTime={message.createdAt}>{formatDateTime(message.createdAt)}</time>
+        </p>
       </div>
     );
   }
@@ -329,7 +337,7 @@ export function MessageBubble({ message }: { message: Message }) {
       <div className="flex flex-col items-start">
         <div
           role="note"
-          className="flex max-w-[min(100%,40rem)] items-start gap-3 rounded-2xl rounded-bl-md bg-danger-soft px-4 py-2.5 text-sm leading-relaxed text-danger ring-1 ring-inset ring-danger/20"
+          className="flex max-w-[min(100%,40rem)] items-start gap-3 rounded-card rounded-bl-sm bg-danger-soft px-4 py-2.5 text-sm leading-relaxed text-danger ring-1 ring-inset ring-danger/20"
         >
           <Icon name="alert" className="mt-0.5 size-4 shrink-0" />
           <span>
@@ -345,7 +353,7 @@ export function MessageBubble({ message }: { message: Message }) {
 
   return (
     <div className="flex flex-col items-start">
-      <div className="max-w-[min(100%,40rem)] rounded-2xl rounded-bl-md bg-surface px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap break-words text-ink shadow-card ring-1 ring-inset ring-line">
+      <div className="max-w-[min(100%,40rem)] rounded-card rounded-bl-sm bg-surface px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap break-words text-ink shadow-card ring-1 ring-inset ring-line">
         {message.content}
       </div>
       <ModelMeta message={message} />
@@ -369,20 +377,20 @@ function MessageBudget({ message, className }: { message: Message; className?: s
 function PendingUserBubble({ text, mode }: { text: string; mode: ComposerMode }) {
   return (
     <div className="flex flex-col items-end">
-      <div className="max-w-[min(100%,36rem)] rounded-2xl rounded-br-md bg-accent/80 px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap break-words text-white">
+      <div data-ui="owner-message" className={ownerMessage}>
         {mode === "plan" ? (
-          <span className="mb-1 block text-[0.7rem] font-semibold tracking-wide text-white/75 uppercase">Plan request</span>
+          <span className="mb-1 block text-[0.7rem] font-semibold tracking-wide text-ink-muted uppercase">Plan request</span>
         ) : null}
         {text}
       </div>
-      <span className="mt-1.5 px-1 text-[0.7rem] text-ink-subtle">Sending…</span>
+      <span className="mt-1.5 px-1 text-[0.7rem] text-ink-subtle">You · Sending…</span>
     </div>
   );
 }
 
 function ThinkingBubble({ mode }: { mode: ComposerMode }) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl rounded-bl-md bg-surface px-4 py-3 text-sm text-ink-muted shadow-card ring-1 ring-inset ring-line w-fit">
+    <div className="flex items-center gap-3 rounded-card rounded-bl-sm bg-surface px-4 py-3 text-sm text-ink-muted shadow-card ring-1 ring-inset ring-line w-fit">
       <Spinner />
       {mode === "plan" ? "Drafting a plan proposal…" : "Thinking…"}
     </div>

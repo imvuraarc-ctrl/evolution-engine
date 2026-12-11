@@ -6,14 +6,14 @@ import type { AIConfiguration, ProviderStatus } from "@/lib/domain/ai";
 export function ProviderBadge({ active }: { active: ProviderStatus | null }) {
   if (!active) {
     return (
-      <span className="inline-flex items-center gap-2 rounded-full bg-warning-soft px-3 py-1.5 text-xs font-medium text-warning ring-1 ring-inset ring-warning/25">
+      <span className="inline-flex items-center gap-2 rounded-tag bg-warning-soft px-3 py-1.5 text-xs font-medium text-warning ring-1 ring-inset ring-warning/25">
         <span aria-hidden="true" className="size-1.5 rounded-full bg-warning" />
         AI not configured
       </span>
     );
   }
   return (
-    <span className="inline-flex max-w-full items-center gap-2 rounded-full bg-success-soft px-3 py-1.5 text-xs font-medium text-success ring-1 ring-inset ring-success/20">
+    <span className="inline-flex max-w-full items-center gap-2 rounded-tag bg-success-soft px-3 py-1.5 text-xs font-medium text-success ring-1 ring-inset ring-success/20">
       <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-success" />
       <span className="truncate">
         {active.label} · <span className="font-mono">{active.model}</span>
@@ -66,10 +66,10 @@ export function ProviderSetup({ configuration }: { configuration: AIConfiguratio
   return (
     <section
       aria-labelledby="ai-setup-title"
-      className="rounded-2xl bg-surface p-6 shadow-card ring-1 ring-inset ring-line md:p-7"
+      className="rounded-card bg-surface p-6 shadow-card ring-1 ring-inset ring-line md:p-7"
     >
       <div className="flex items-start gap-4">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-warning-soft text-warning">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-card bg-warning-soft text-warning">
           <Icon name="plug" className="size-5" />
         </span>
         <div className="min-w-0">

@@ -24,8 +24,8 @@ export default function EvolutionLabPage() {
   return (
     <>
       <header className="mb-6">
-        <p className="text-xs font-semibold tracking-[0.18em] text-accent uppercase">Intelligence</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">Evolution Lab</h1>
+        <p data-ui="eyebrow" className="text-xs font-semibold tracking-[0.18em] text-accent uppercase">Intelligence</p>
+        <h1 data-ui="page-title" className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">Evolution Lab</h1>
         <p className="mt-3 max-w-2xl leading-relaxed text-ink-muted">
           Ask questions about your projects and objectives, or switch to Plan mode to turn a request into proposed
           objectives and tasks. Plans are proposals — nothing is created until you confirm.
@@ -73,7 +73,7 @@ function LabSkeleton() {
   return (
     <div className="space-y-4" aria-hidden="true">
       <Skeleton className="h-8 w-64 rounded-full" />
-      <Skeleton className="h-40 w-full rounded-2xl" />
+      <Skeleton className="h-40 w-full rounded-card" />
     </div>
   );
 }
