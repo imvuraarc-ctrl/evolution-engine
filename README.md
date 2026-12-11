@@ -17,18 +17,20 @@ The app is currently in **Phase 3**.
 | 1 | Persistent workspace | Projects, objectives and an activity log, saved locally | Done (no dedicated automated tests yet) |
 | 2 | Intelligence foundation | AI conversations with workspace context and plan proposals | Done (chat budgeting and limits tested; plan flow lightly tested) |
 | 3 | Agent workforce | Configurable agents, task queue, runtime and supervised coordination | In progress, see [docs/phase-3-checklist.md](docs/phase-3-checklist.md) |
-| 4 | Accounts & cloud data | Sign-in, the hosted City service and multiple workspaces | Not started |
-| 5 | Social: Rooms & the City | Personal Rooms, uploads placed in districts, the City and its list view, guestbooks, safety tools | Not started |
-| 6 | Sandboxed execution | Build and test in isolated environments | Not started |
-| 7 | Social: Caravans & Waystations | Publish and import workflows with lineage, under your own permissions; communities | Not started |
-| 8 | Social: Frequency & Encounters | Opt-in tuning to your objectives and two-sided introductions | Not started |
-| 9 | Social: Joint rooms | Shared objectives where both people approve every step | Not started |
-| 10 | Deploy & maintain | Ship to your own destinations with rollback | Not started |
-| 11 | Graduated autonomy | Policy-governed autonomy that keeps improving | Not started |
-| 12 | Federation (optional) | Communities can run their own City | Not started |
+| 4 | Home & the engine's voice | Top navigation, Home as your feed, and an engine that works for you in three tiers: on its own with Undo, by your rules, or only with your yes | Not started |
+| 5 | Accounts & cloud data | Sign-in, the hosted City service and multiple workspaces | Not started |
+| 6 | Social: Rooms & the City | Personal Rooms, uploads placed in districts, the City and its list view, guestbooks, safety tools | Not started |
+| 7 | Sandboxed execution | Build and test in isolated environments | Not started |
+| 8 | Social: Caravans & Waystations | Publish and import workflows with lineage, under your own permissions; communities | Not started |
+| 9 | Social: Frequency & Encounters | Opt-in tuning to your objectives and two-sided introductions | Not started |
+| 10 | Social: Joint rooms | Shared objectives where both people approve every step | Not started |
+| 11 | Deploy & maintain | Ship to your own destinations with rollback | Not started |
+| 12 | Graduated autonomy | Policy-governed autonomy that keeps improving | Not started |
+| 13 | Federation (optional) | Communities can run their own City | Not started |
 
-The social phases (5, 7, 8, 9, 12) follow the owner-approved plan in [docs/social/roadmap.md](docs/social/roadmap.md).
-Before Phase 4: Console 2050 rollout Stage 2 and the Phase 3 close-out.
+Phase 4 follows the owner-approved spec in [docs/social/feed.md](docs/social/feed.md) (preview at `/design-preview/home`); the social
+phases (6, 8, 9, 10, 13) follow the owner-approved plan in [docs/social/roadmap.md](docs/social/roadmap.md). Console 2050
+rollout Stage 2 is done; the Phase 3 close-out comes before Phase 4.
 
 ## Requirements
 
@@ -72,7 +74,7 @@ Open <http://localhost:3000> (or <http://127.0.0.1:3000>). The database is creat
 automatically on first use.
 
 **Local only:** `npm run dev` and `npm run start` bind to `127.0.0.1`, so other devices on your network
-cannot reach the app. That is deliberate until sign-in exists (Phase 4).
+cannot reach the app. That is deliberate until sign-in exists (Phase 5).
 
 ## Testing
 
