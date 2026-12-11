@@ -123,12 +123,37 @@ describe("Design DNA rollout boundaries", () => {
 });
 
 describe("Console 2050 boundaries", () => {
+  it("sapphire is the machine's voice: live-work components, plus a thin static edge on engine cards", () => {
+    // Glow, pulse, orbit and filled marks only where live AI work is drawn; nowhere else in the product.
+    const allowed = new Set([
+      path.join("components", "console", "companion.tsx"), // the running state
+      path.join("components", "console", "glow-layer.tsx"), // the work glow (only while a run is live)
+      path.join("components", "console", "meridian.tsx"), // the live node
+      path.join("components", "ui", "tag.tsx"), // the "live" tone, used only for running work (below)
+    ]);
+    const product = [path.join(root, "components"), ...readdirSync(path.join(root, "app")).filter((n) => n !== "design-preview").map((n) => path.join(root, "app", n))]
+      .flatMap((p) => (statSync(p).isDirectory() ? files(p) : /\.(ts|tsx)$/.test(p) ? [p] : []))
+      .filter((file) => /sapphire|\b(?:text|bg|ring)-live\b/.test(readFileSync(file, "utf8")))
+      .map((file) => path.relative(root, file));
+    assert.deepEqual(product.filter((name) => !allowed.has(name)), []);
+    // The "live" (sapphire) tag tone is given only to work in progress.
+    const tags = readFileSync(path.join(root, "components", "agents", "tags.tsx"), "utf8");
+    assert.deepEqual([...tags.matchAll(/(\w+): "live"/g)].map((m) => m[1]), ["running", "running"]);
+    // The engine-card edge (proposed feed) is a static hairline: an inset edge, never animated or filled.
+    const feed = readFileSync(path.join(root, "app", "design-preview", "home", "_components", "feed.tsx"), "utf8");
+    const edge = feed.match(/const machineEdge = "([^"]+)"/)?.[1] ?? "";
+    assert.match(edge, /^shadow-\[inset_2px_0_0_var\(--color-dna-sapphire\)/);
+    assert.doesNotMatch(edge, /animate|bg-dna-sapphire|glow/);
+  });
+
   it("the dot-matrix voice is used only by the Companion Module and the start-up ritual (plus its specimen)", () => {
     const allowed = new Set([
       path.join("components", "console", "companion.tsx"),
       path.join("components", "console", "startup-parts.tsx"),
       path.join("components", "console", "startup-ritual.tsx"),
       path.join("app", "design-preview", "page.tsx"),
+      // The proposed top bar's Companion instrument (the Companion, relocated; preview only).
+      path.join("app", "design-preview", "home", "_components", "frame.tsx"),
     ]);
     const users = [path.join(root, "app"), path.join(root, "components")]
       .flatMap(files)
