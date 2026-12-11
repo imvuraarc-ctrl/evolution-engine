@@ -589,10 +589,9 @@ body {
  * displays, a quiet environment behind them, and a sapphire glow through the
  * material while AI work is really in progress. Three levels mirror
  * TRANSLUCENCY in lib/design/tokens.ts (a unit test keeps them in step); the
- * level is chosen per browser (data-translucency on <html>). Medium is the
- * default. Backdrop blur only on the rail, top bar and overlays.
+ * level is chosen per browser (data-translucency on <html>). Strong is the
+ * default (owner decision, 2026-12-11). Backdrop blur only on the rail, top bar and overlays.
  * ------------------------------------------------------------------ */
-:root,
 [data-translucency="medium"] {
   --tl-rail: 0.8;
   --tl-top-bar: 0.93;
@@ -609,6 +608,7 @@ body {
   --tl-environment: 0.55;
 }
 
+:root,
 [data-translucency="strong"] {
   --tl-rail: 0.66;
   --tl-top-bar: 0.9;

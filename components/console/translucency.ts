@@ -9,7 +9,7 @@ export function isTranslucencyLevel(value: unknown): value is TranslucencyLevel 
 
 /**
  * Runs in <head> before the page paints, so the stored level applies with no
- * flash. Storage may be blocked: then the default (Medium) stays.
+ * flash. Storage may be blocked: then the default (Strong) stays.
  */
 export const TRANSLUCENCY_BOOT_SCRIPT = `try{var l=window.localStorage.getItem(${JSON.stringify(TRANSLUCENCY_KEY)});if(${JSON.stringify([...TRANSLUCENCY_LEVELS])}.indexOf(l)>-1)document.documentElement.setAttribute("data-translucency",l)}catch(e){}`;
 

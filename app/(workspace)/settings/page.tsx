@@ -172,10 +172,10 @@ export default function SettingsPage() {
             <StatusBadge status="preview" label="Rolling out" />
           </div>
           <div className="mt-5 rounded-xl bg-surface-tint p-4 ring-1 ring-inset ring-line">
-            <TranslucencySwitch tone="legacy" legend="Appearance preview (temporary): translucency" />
+            <TranslucencySwitch tone="legacy" legend="Translucency" />
             <p className="mt-3 text-xs text-ink-muted">
-              How much of the background shows through the console’s frame and displays. Try each level on real screens; the
-              choice is saved in this browser only. This switch is temporary and goes once a level is chosen.
+              How much of the background shows through the console’s frame and displays. Strong is the standard; the
+              choice is saved in this browser only.
             </p>
           </div>
         </Card>

@@ -182,16 +182,16 @@ test("reduced motion: the glow is a still tint, with no breathing and no fade", 
   }
 });
 
-test("Settings: the temporary Appearance preview switch changes the level at once and this browser remembers it", async ({ page }) => {
+test("Settings: the Translucency preference changes the level at once and this browser remembers it", async ({ page }) => {
   await page.addInitScript(() => window.sessionStorage.setItem("evolution-engine:startup-seen", "1"));
   await page.goto("/settings");
-  const group = page.getByRole("group", { name: "Appearance preview (temporary): translucency" });
-  await expect(group.getByRole("radio", { name: /Medium/ })).toBeChecked();
-  await group.getByText("Strong").click();
-  await expect(page.locator("html")).toHaveAttribute("data-translucency", "strong");
+  const group = page.getByRole("group", { name: "Translucency" });
+  await expect(group.getByRole("radio", { name: /Strong/ })).toBeChecked(); // the default
+  await group.getByText("Subtle").click();
+  await expect(page.locator("html")).toHaveAttribute("data-translucency", "subtle");
   await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-translucency", "strong");
-  await expect(page.getByRole("group", { name: "Appearance preview (temporary): translucency" }).getByRole("radio", { name: /Strong/ })).toBeChecked();
+  await expect(page.locator("html")).toHaveAttribute("data-translucency", "subtle");
+  await expect(page.getByRole("group", { name: "Translucency" }).getByRole("radio", { name: /Subtle/ })).toBeChecked();
   await page.screenshot({ path: path.join(SCREENSHOTS, "translucency-settings-switch-1440.png") });
 });
 

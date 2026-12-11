@@ -164,7 +164,8 @@ export function measuredPairs() {
 
 export const TRANSLUCENCY_LEVELS = ["subtle", "medium", "strong"] as const;
 export type TranslucencyLevel = (typeof TRANSLUCENCY_LEVELS)[number];
-export const DEFAULT_TRANSLUCENCY: TranslucencyLevel = "medium";
+/** The owner chose Strong as the standard (2026-12-11); people can change it in Settings. */
+export const DEFAULT_TRANSLUCENCY: TranslucencyLevel = "strong";
 
 export type TranslucencyTokens = {
   /** Opacity of the ceramic navigation rail (only the environment is ever behind it). */

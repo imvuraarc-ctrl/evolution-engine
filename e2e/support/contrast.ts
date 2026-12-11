@@ -124,8 +124,8 @@ export function backdropsFor(level: TranslucencyLevel): Backdrops {
   return { everywhere: environmentBackdrops(level), underTopBar: [...CONTENT_UNDER_TOP_BAR] };
 }
 
-/** The default level's backdrops. */
-export const APP_BACKDROPS: Backdrops = backdropsFor("medium");
+/** The default level's backdrops (Strong). */
+export const APP_BACKDROPS: Backdrops = backdropsFor("strong");
 
 /** Fails with a readable list when any text is below its WCAG AA minimum. */
 export function describeFailures(where: string, result: { failures: ContrastFailure[] }): string {
