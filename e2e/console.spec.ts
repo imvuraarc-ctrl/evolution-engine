@@ -54,7 +54,7 @@ test("start-up ritual: real checks on the first page of a session, skippable, th
   await page.keyboard.press("Escape");
   await expect(ritual).toHaveCount(0);
   // The local model's reachability now shows in the Companion, from that check.
-  const companion = page.getByRole("complementary").getByLabel("Companion: what the app is doing");
+  const companion = page.locator('[aria-label="Companion: what the app is doing"]');
   await expect(companion.getByText(/is ready: it answered the start-up check/)).toBeAttached({ timeout: 10_000 });
 
   await page.reload();
@@ -99,13 +99,13 @@ test("start-up ritual: a failed check is said plainly and the app carries on", a
   await expect(ritual.getByText("The local model did not answer.", { exact: false })).toBeVisible();
   await page.keyboard.press("Enter");
   await expect(ritual).toHaveCount(0);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Turn your objectives into real-world execution.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Good (morning|afternoon|evening)$/);
 });
 
 test("Companion: real values, and Working with the agent's name while a run is in progress", async ({ page }) => {
   await skipStartup(page);
   await page.goto("/agents");
-  const companion = page.getByRole("complementary").getByLabel("Companion: what the app is doing");
+  const companion = page.locator('[aria-label="Companion: what the app is doing"]');
   await expect(companion.getByText("Ready: nothing is running.")).toBeAttached();
   // app.spec.ts made real AI calls: today's tokens and the last call's context are shown.
   await expect(companion.getByText(/^Today [\d,]+ of 300,000 daily tokens are used\.$/)).toBeAttached();
@@ -121,7 +121,7 @@ test("Companion: real values, and Working with the agent's name while a run is i
   ).run(runId, agent.id, new Date(Date.now() - 14_000).toISOString());
   try {
     await expect(companion.getByText(new RegExp(`^Working: ${agent.name} has been running for 00:\\d\\d\\.$`))).toBeAttached({ timeout: 10_000 });
-    await expect(companion.getByText("Working", { exact: true })).toBeVisible();
+    await expect(page.getByRole("banner").getByRole("button", { name: new RegExp(`^Companion: ${agent.name} is working`) })).toBeVisible();
   } finally {
     db.prepare("DELETE FROM agent_runs WHERE id = ?").run(runId);
     db.close();
@@ -129,51 +129,55 @@ test("Companion: real values, and Working with the agent's name while a run is i
   await expect(companion.getByText("Ready: nothing is running.")).toBeAttached({ timeout: 10_000 });
 });
 
-test("Companion: opens and closes from the keyboard; folds into the top bar on narrow screens", async ({ page }) => {
+test("Companion: a compact instrument in the top bar that opens from the keyboard; a tab bar on narrow screens", async ({ page }) => {
   await skipStartup(page);
   await page.goto("/");
-  const toggle = page.getByRole("complementary").getByRole("button", { name: /Ready|Working/ });
-  await expect(toggle).toHaveAttribute("aria-expanded", "true");
-  await toggle.focus();
+  const instrument = page.getByRole("banner").getByRole("button", { name: /^Companion:/ });
+  await expect(instrument).toHaveAttribute("aria-expanded", "false");
+  await instrument.focus();
   await page.keyboard.press("Enter");
-  await expect(toggle).toHaveAttribute("aria-expanded", "false");
-  await page.keyboard.press(" ");
-  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(instrument).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator('[aria-label="Companion: what the app is doing"]')).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(instrument).toHaveAttribute("aria-expanded", "false");
+  await expect(instrument).toBeFocused();
 
   await page.setViewportSize({ width: 390, height: 844 });
-  const pill = page.getByRole("banner").getByRole("button", { name: /Ready|Working/ });
-  await expect(pill).toBeVisible();
-  await expect(pill).toHaveAttribute("aria-expanded", "false");
-  await pill.click();
-  await expect(pill).toHaveAttribute("aria-expanded", "true");
-  // The familiar menu still reaches every section.
-  await page.getByRole("button", { name: "Menu: open navigation" }).click();
-  const drawer = page.getByRole("dialog", { name: "Workspace navigation" });
-  for (const label of ["Overview", "Evolution Lab", "Agents", "Projects", "Objectives", "Activity", "Settings"]) {
-    await expect(drawer.getByRole("link", { name: label, exact: true })).toBeVisible();
-  }
-  await drawer.getByRole("link", { name: "Agents" }).click();
+  await expect(instrument).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("navigation")).toBeHidden();
+  // The familiar pattern on a phone: four tabs and More, at the bottom.
+  const tabs = page.getByRole("navigation", { name: "Workspace" }).last();
+  for (const label of ["Home", "Lab", "Agents", "Projects"]) await expect(tabs.getByRole("link", { name: label, exact: true })).toBeVisible();
+  await expect(tabs.getByRole("link", { name: "Home", exact: true })).toHaveAttribute("aria-current", "page");
+  await tabs.getByRole("button", { name: /More/ }).click();
+  const more = page.getByRole("dialog", { name: "More destinations" });
+  for (const label of ["Objectives", "Activity", "Settings"]) await expect(more.getByRole("link", { name: label })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(more).toBeHidden();
+  await tabs.getByRole("link", { name: "Agents", exact: true }).click();
   await expect(page).toHaveURL(/\/agents$/);
 });
 
-test("Overview: one gold action, six destination tiles with real facts, and the Meridian marks the page", async ({ page }) => {
+test("Home: the old Overview is kept whole under Your workspace; gold only where a human decides", async ({ page }) => {
   await skipStartup(page);
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   const main = page.locator("#main-content");
-  await expect(main.locator(".dna-btn-primary")).toHaveCount(1);
-  await expect(main.locator(".dna-btn-primary")).toHaveText("New project");
+  // No approval waits, so nothing on Home is gold.
+  await expect(main.locator(".dna-btn-primary")).toHaveCount(0);
+  await expect(main.getByRole("heading", { level: 2, name: "Your workspace" })).toBeVisible();
 
   const tiles = main.getByRole("region", { name: "Go to" }).getByRole("link");
   await expect(tiles).toHaveCount(6);
   await expect(tiles.nth(0)).toContainText("Ask or plan with");
   await expect(tiles.nth(1)).toContainText(/\d+ agents? · \d+ active/);
   await expect(tiles.nth(2)).toContainText(/\d+ active · \d+ in total/);
-  await expect(page.getByRole("navigation").first().locator("[aria-current=page]")).toHaveText("Overview");
+  const nav = page.getByRole("banner").getByRole("navigation", { name: "Workspace" });
+  await expect(nav.locator("[aria-current=page]")).toHaveText("Home");
 
   await tiles.filter({ hasText: "Objectives" }).click();
   await expect(page).toHaveURL(/\/objectives$/);
-  await expect(page.getByRole("navigation").first().locator("[aria-current=page]")).toHaveText("Objectives");
+  await expect(nav.locator("[aria-current=page]")).toHaveText("Objectives");
 });
 
 test("Settings shows the requests used this minute against the limit", async ({ page }) => {

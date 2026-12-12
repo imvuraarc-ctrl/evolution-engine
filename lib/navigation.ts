@@ -14,8 +14,8 @@ export type NavItem = {
 export const workspaceNav: readonly NavItem[] = [
   {
     href: "/",
-    label: "Overview",
-    description: "Your workspace at a glance",
+    label: "Home",
+    description: "Your posts and what the engine noticed",
     icon: "overview",
   },
   {

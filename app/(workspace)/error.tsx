@@ -37,7 +37,7 @@ export default function WorkspaceError({
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         <Button onClick={() => retry()}>Try again</Button>
         <Link href="/" className={buttonStyles("secondary")}>
-          Go to Overview
+          Go to Home
         </Link>
       </div>
     </div>

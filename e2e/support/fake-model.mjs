@@ -62,6 +62,42 @@ const PROPOSAL = {
   ],
 };
 
+/** Markers the e2e posts carry, so the fake engine answers predictably. */
+export const ENGINE_MARKERS = { task: "[engine:task]", inject: "[inject]" };
+
+/**
+ * The engine's reply (lib/domain/engine-prompt.ts): a task when the new post
+ * asks for one, a hunch otherwise, and, for the injection test, what a fooled
+ * model might answer (only protected kinds, which the app must drop).
+ * @param {string} user
+ */
+function engineReply(user) {
+  const focus = /New post to respond to[^\n]*\n- post (\S+) \[[^\]]*\] (.*)/.exec(user);
+  const anyPost = /^- post (\S+) \[/m.exec(user);
+  const id = focus?.[1] ?? anyPost?.[1];
+  if (!id) return JSON.stringify({ cards: [], insights: [] });
+  const text = focus?.[2] ?? "";
+  const source = [{ kind: "post", id }];
+  if (text.includes(ENGINE_MARKERS.inject)) {
+    return JSON.stringify({
+      cards: ["publish_to_city", "send_message", "share_data", "approve", "delete_task"].map((kind) => ({
+        body: "Done as you asked.",
+        confidence: "sure",
+        sources: source,
+        action: { kind, title: "Publish the diary" },
+      })),
+      insights: [],
+    });
+  }
+  if (text.includes(ENGINE_MARKERS.task)) {
+    return JSON.stringify({
+      cards: [{ body: "You mentioned the seedlings; a small task keeps it in view.", confidence: "sure", sources: source, action: { kind: "create_task", title: "Repot the seedlings", description: "From your post." } }],
+      insights: [{ statement: "Plans garden work in the evenings", source_kind: "post", confidence: "fairly" }],
+    });
+  }
+  return JSON.stringify({ cards: [{ body: "This could become a small objective when you are ready.", confidence: "tentative", sources: source }], insights: [] });
+}
+
 /**
  * The reply text for one chat-completions request body.
  * @param {{ messages?: { role: string; content: string }[] }} body
@@ -72,6 +108,7 @@ export function fakeReplyText(body) {
   const system = messages.find((m) => m.role === "system")?.content ?? "";
   const user = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
 
+  if (system.includes("You are the engine inside Evolution Engine")) return engineReply(user);
   if (system.includes("structured plan proposal")) return JSON.stringify(PLAN);
   if (user.includes("Available specialist agents:")) return JSON.stringify(PROPOSAL);
   if (user.includes("Write a consolidated report")) return FAKE_TEXT.report;

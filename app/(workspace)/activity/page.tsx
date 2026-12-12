@@ -10,6 +10,7 @@ import { ListSkeleton } from "@/components/ui/skeleton";
 import { Tag, type TagTone } from "@/components/ui/tag";
 import type { ActivityAction, ActivityEvent } from "@/lib/domain/activity";
 import { formatDate, formatDateTime } from "@/lib/format";
+import { getEngineLog } from "@/server/services/home";
 import { getActivityFeed } from "@/server/services/workspace";
 import { getWorkspaceContext } from "@/server/workspace-context";
 
@@ -39,12 +40,53 @@ export default function ActivityPage() {
       <PageHeader
         eyebrow="Transparency"
         title="Activity"
-        description="Every change in your workspace is recorded here, newest first. Later, actions taken by agents will appear in the same log so they can be reviewed and explained."
+        description="Every change in your workspace is recorded here, newest first, including what the engine did on its own and why."
       />
+      <Suspense fallback={<ListSkeleton rows={2} label="Loading the engine's actions…" />}>
+        <EngineLog />
+      </Suspense>
       <Suspense fallback={<ListSkeleton rows={6} label="Loading activity…" />}>
         <ActivityFeed />
       </Suspense>
     </>
+  );
+}
+
+/** What the engine did on its own (tier 1) or by the owner's rules (tier 2), with each reason. */
+async function EngineLog() {
+  const entries = await getEngineLog(await getWorkspaceContext());
+  if (entries.length === 0) return null;
+  return (
+    <Card aria-label="What the engine did" className="mb-6">
+      <h2 className="mb-1 text-sm font-semibold text-ink-subtle">What the engine did (last 30 days)</h2>
+      <p className="mb-4 text-xs text-ink-muted">
+        Each action with its reason. Undo it from its card on{" "}
+        <Link href="/" className="underline underline-offset-2">
+          Home
+        </Link>{" "}
+        within 7 days.
+      </p>
+      <ol className="space-y-3">
+        {entries.map((e) => (
+          <li key={e.id} className="flex flex-col gap-1 border-t border-line pt-3 first:border-t-0 first:pt-0 sm:flex-row sm:items-start sm:gap-4">
+            <span className="flex shrink-0 items-center gap-2">
+              <Tag tone="neutral">{e.tier === "policy" ? "By your rule" : "On its own"}</Tag>
+              {e.undone ? <Tag tone="neutral">Undone</Tag> : null}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className={e.undone ? "block text-sm text-ink line-through" : "block text-sm text-ink"}>{e.summary}</span>
+              <span className="block text-xs text-ink-muted">
+                Why: {e.reason}
+                {e.rule ? ` · Rule: ${e.rule}` : ""}
+              </span>
+            </span>
+            <time dateTime={e.when} className="shrink-0 text-xs text-ink-subtle tabular-nums">
+              {formatDateTime(e.when)}
+            </time>
+          </li>
+        ))}
+      </ol>
+    </Card>
   );
 }
 

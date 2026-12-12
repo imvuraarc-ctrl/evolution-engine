@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ProviderBadge, ProviderList } from "@/components/lab/provider-status";
 import { TranslucencySwitch } from "@/components/console/translucency-switch";
+import { EngineSettings } from "@/components/home/engine-settings";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ACTIONS, PERMISSION_TIERS, tierInfo } from "@/lib/domain/permissions";
 import { getAIConfiguration, getPolicySummary } from "@/server/services/intelligence";
@@ -62,6 +63,20 @@ export default function SettingsPage() {
         description="You stay in control. These settings will define who can use your workspace, what agents may do, how much they may spend and which apps they can reach."
       />
 
+      <section id="engine" aria-labelledby="engine-title" className="mb-6 scroll-mt-24">
+        <h2 id="engine-title" className="text-lg font-semibold tracking-tight">
+          What the engine knows
+        </h2>
+        <p className="mt-1 max-w-2xl text-sm text-ink-muted">
+          The engine works inside your workspace on its own, with Undo, and asks before anything leaves this machine. Here is everything it may read, when it checks in, your rules, and everything it has learned.
+        </p>
+        <div className="mt-4">
+          <Suspense fallback={<Skeleton className="h-64 w-full rounded-xl" />}>
+            <EngineSettings />
+          </Suspense>
+        </div>
+      </section>
+
       <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card aria-labelledby="ai-providers-title">
           <Suspense fallback={<Skeleton className="h-48 w-full rounded-xl" />}>
@@ -74,6 +89,7 @@ export default function SettingsPage() {
           </Suspense>
         </Card>
       </div>
+
 
       <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
         {sections.map((section) => (
@@ -98,10 +114,11 @@ export default function SettingsPage() {
               <div>
                 <h2 className="text-base font-semibold tracking-tight">Data & storage</h2>
                 <p className="mt-1 max-w-2xl text-sm text-ink-muted">
-                  Projects, objectives, activity and conversations are saved in a local database on
-                  the machine running Evolution Engine. Only Evolution Lab requests leave this machine:
-                  they go to the AI provider you configure, with a snapshot of your workspace as context. Cloud storage
-                  and sign-in arrive in Phase {PHASE.accounts}.
+                  Posts and their files, projects, objectives, activity and conversations are saved on the machine
+                  running Evolution Engine (files in a media folder beside the database). Evolution Lab requests go
+                  to the AI provider you configure, with a snapshot of your workspace as context. The engine sends
+                  nothing to a cloud AI without your yes for each request, and never sends thoughts or diary entries.
+                  Cloud storage and sign-in arrive in Phase {PHASE.accounts}.
                 </p>
               </div>
             </div>

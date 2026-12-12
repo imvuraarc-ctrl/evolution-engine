@@ -40,7 +40,7 @@ export function allScreens(): Screen[] {
   };
   db.close();
   const screens: (Screen | null)[] = [
-    { name: "overview", route: "/" },
+    { name: "home", route: "/" },
     { name: "lab", route: "/evolution-lab" },
     ids.conversation ? { name: "lab-conversation", route: `/evolution-lab/${ids.conversation}` } : null,
     { name: "agents", route: "/agents" },

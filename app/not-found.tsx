@@ -20,7 +20,7 @@ export default function NotFound() {
         continue.
       </p>
       <Link href="/" className={buttonStyles("primary", "md", "mt-8")}>
-        Go to Overview
+        Go to Home
       </Link>
     </main>
   );

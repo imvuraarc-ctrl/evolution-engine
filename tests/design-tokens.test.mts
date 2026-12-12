@@ -82,6 +82,7 @@ const MIGRATED = [
   path.join("app", "(workspace)", "page.tsx"),
   path.join("components", "console") + path.sep,
   path.join("components", "shell") + path.sep,
+  path.join("components", "home") + path.sep, // Home and the engine's voice (Phase 4)
 ];
 
 describe("Design DNA rollout boundaries", () => {
@@ -130,6 +131,7 @@ describe("Console 2050 boundaries", () => {
       path.join("components", "console", "glow-layer.tsx"), // the work glow (only while a run is live)
       path.join("components", "console", "meridian.tsx"), // the live node
       path.join("components", "ui", "tag.tsx"), // the "live" tone, used only for running work (below)
+      path.join("components", "home", "parts.tsx"), // the engine-card edge: a thin static hairline (below)
     ]);
     const product = [path.join(root, "components"), ...readdirSync(path.join(root, "app")).filter((n) => n !== "design-preview").map((n) => path.join(root, "app", n))]
       .flatMap((p) => (statSync(p).isDirectory() ? files(p) : /\.(ts|tsx)$/.test(p) ? [p] : []))
@@ -140,10 +142,14 @@ describe("Console 2050 boundaries", () => {
     const tags = readFileSync(path.join(root, "components", "agents", "tags.tsx"), "utf8");
     assert.deepEqual([...tags.matchAll(/(\w+): "live"/g)].map((m) => m[1]), ["running", "running"]);
     // The engine-card edge (proposed feed) is a static hairline: an inset edge, never animated or filled.
-    const feed = readFileSync(path.join(root, "app", "design-preview", "home", "_components", "feed.tsx"), "utf8");
-    const edge = feed.match(/const machineEdge = "([^"]+)"/)?.[1] ?? "";
-    assert.match(edge, /^shadow-\[inset_2px_0_0_var\(--color-dna-sapphire\)/);
-    assert.doesNotMatch(edge, /animate|bg-dna-sapphire|glow/);
+    for (const file of [path.join("app", "design-preview", "home", "_components", "feed.tsx"), path.join("components", "home", "parts.tsx")]) {
+      const source = readFileSync(path.join(root, file), "utf8");
+      const edge = source.match(/const machineEdge = "([^"]+)"/)?.[1] ?? "";
+      assert.match(edge, /^shadow-\[inset_2px_0_0_var\(--color-dna-sapphire\)/, file);
+      assert.doesNotMatch(edge, /animate|bg-dna-sapphire|glow/, file);
+      // The only sapphire in the real Home is that edge.
+      if (file.startsWith("components")) assert.equal(source.match(/sapphire/g)?.length, 1, `${file}: sapphire only in the edge`);
+    }
   });
 
   it("the dot-matrix voice is used only by the Companion Module and the start-up ritual (plus its specimen)", () => {
@@ -154,6 +160,8 @@ describe("Console 2050 boundaries", () => {
       path.join("app", "design-preview", "page.tsx"),
       // The proposed top bar's Companion instrument (the Companion, relocated; preview only).
       path.join("app", "design-preview", "home", "_components", "frame.tsx"),
+      // The Companion instrument in the real top bar (approved 2026-12-12).
+      path.join("components", "shell", "top-nav.tsx"),
     ]);
     const users = [path.join(root, "app"), path.join(root, "components")]
       .flatMap(files)

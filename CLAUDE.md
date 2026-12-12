@@ -60,8 +60,8 @@ turn-of-the-millennium console maker had released its successor in 2050. Optimis
 tactile, with atelier restraint; one coherent object, never retro. Spec: `docs/design/design-language.md`;
 creative direction: `docs/design/2040-design-brief.md`; preview: `/design-preview`. The language is
 **approved and rolled out** (spec §11a): Stages 1 and 2 are done, so every screen sits on obsidian and the old
-violet theme is gone. The next design change is the top navigation and Home of §4b; never restyle ahead of an
-approved stage, and each stage stops for an owner checkpoint.
+violet theme is gone. The top navigation and Home of §4b are built (Phase 4, approved 2026-12-12); never
+restyle ahead of an approved stage, and each stage stops for an owner checkpoint.
 
 - **IP boundary:** the console inspiration may be named in `docs/design` only. No console brand names,
   logos, swirls, brand orange, start-up sounds, typefaces or hardware shapes anywhere in the product
@@ -99,7 +99,7 @@ approved stage, and each stage stops for an owner checkpoint.
   - Ambient motion only while AI work is live, stopping when it stops.
   - Always respect `prefers-reduced-motion`.
 - **Familiar structure:**
-  - Same left navigation, labels and order; one gold primary action per screen.
+  - Same navigation labels and order (top bar; tab bar on phones), Home first; one gold primary action per screen.
   - Plain language, and design every state: empty, loading, error, success.
   - Keyboard usable, with visible focus.
   - Anything structurally new is a proposal that needs owner approval.
@@ -131,11 +131,11 @@ a true aerial flyover you can glide across and descend into, with the list view 
   above applies to every social screen. No public like or follower counts. Cultural inspirations and the
   trade-route name stay in `docs/social` only (a unit test checks).
 
-## 4b. THE FEED AND THE ENGINE'S VOICE (direction 2026-12-11; spec proposed, nothing built)
+## 4b. THE FEED AND THE ENGINE'S VOICE (approved 2026-12-12; built in Phase 4)
 
-Home becomes a feed of the owner's posts plus the engine's cards (`docs/social/feed.md`, preview
-`/design-preview/home`); navigation moves to a horizontal top bar. Do not change the real left rail or Home
-until the owner approves the spec. Non-negotiable when it is built:
+Home is a feed of the owner's posts plus the engine's cards (`docs/social/feed.md`, preview
+`/design-preview/home`); navigation is a horizontal top bar (a tab bar on phones), and the left rail is gone.
+The engine runs in-process (`server/engine/scheduler.ts`, started from `instrumentation.ts`). Non-negotiable:
 
 - **Autonomous by default, in three tiers** (amended 2026-12-11):
   - **Autonomous** (on, no approval): analysing the owner's content, suggesting, creating and organising

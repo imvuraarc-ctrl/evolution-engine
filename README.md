@@ -76,6 +76,24 @@ automatically on first use.
 **Local only:** `npm run dev` and `npm run start` bind to `127.0.0.1`, so other devices on your network
 cannot reach the app. That is deliberate until sign-in exists (Phase 5).
 
+### How the engine runs
+
+The engine (Home's machine voice) runs **inside the app's server process**, so it works only while the
+app is running; nothing runs while it is closed, and nothing is caught up later except the most recent
+missed check-in, once.
+
+- A check every 30 seconds (`server/engine/scheduler.ts`, started by `instrumentation.ts`) looks for due
+  work: a reaction to a new post (about a minute after posting, at most one per post), a check-in at
+  08:00, 13:00 or 18:00, and the owner's daily rules. Quiet hours (21:00–07:00) and Pause skip all of it.
+- Every run first claims a unique slot in the database, so a restart or a second server never runs the
+  same thing twice.
+- The engine is its own permission actor with its own share of the limits: 60,000 tokens a day and 2 of
+  the 8 requests a minute. It can only create tasks and objectives (with Undo for 7 days) and suggest;
+  anything protected (cloud AI, publishing, messaging, spending, deleting) becomes an approval request
+  that only you can decide.
+- All of it is editable in Settings → What the engine knows. `EVOLUTION_ENGINE_SCHEDULER=off` turns the
+  scheduler off for a server.
+
 ## Testing
 
 ```powershell
@@ -135,6 +153,9 @@ What the AI can and cannot do today, as enforced by the server (`lib/domain/perm
 - **Confirmation required** to turn a plan's objectives into real objectives (`plan.apply`) and to
   approve a coordination's task plan (`coordination.approve`). An agent can never give that
   confirmation.
+- **The engine** (Home) is its own actor: it may read the workspace, create tasks and objectives, and
+  run an agent only under a rule you made, within its own share of the limits. Protected actions are
+  refused for it outright; it can only ask, through an approval request.
 - **People only:** only a person can start agent runs, manage agents and tasks, or chat with the
   Lab. An agent may only record its own task result and, as a coordinator, propose tasks that stay
   inactive until you approve them.

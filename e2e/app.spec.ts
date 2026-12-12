@@ -72,7 +72,7 @@ function openDb() {
 }
 
 const PAGES = [
-  { path: "/", heading: "Turn your objectives into real-world execution.", name: "overview" },
+  { path: "/", heading: /^Good (morning|afternoon|evening)$/, name: "home" },
   { path: "/evolution-lab", heading: null, name: "lab" },
   { path: "/agents", heading: "Agent Headquarters", name: "agents", empty: "No agents yet" },
   { path: "/agents/tasks", heading: "Tasks", name: "tasks", empty: "No tasks yet" },
@@ -92,13 +92,14 @@ test("every main page loads without browser errors and shows its empty state", a
     await shot(page, `empty-${entry.name}`);
   }
 
-  // The sidebar reaches every section.
+  // The top navigation reaches every section, Home first.
   await page.goto("/");
-  const sidebar = page.getByRole("navigation").first();
-  for (const label of ["Overview", "Evolution Lab", "Agents", "Projects", "Objectives", "Activity", "Settings"]) {
-    await expect(sidebar.getByRole("link", { name: label })).toBeVisible();
+  const nav = page.getByRole("banner").getByRole("navigation", { name: "Workspace" });
+  for (const label of ["Home", "Evolution Lab", "Agents", "Projects", "Objectives", "Activity", "Settings"]) {
+    await expect(nav.getByRole("link", { name: label, exact: true })).toBeVisible();
   }
-  await sidebar.getByRole("link", { name: "Projects" }).click();
+  await expect(nav.getByRole("link").first()).toHaveText("Home");
+  await nav.getByRole("link", { name: "Projects" }).click();
   await expect(page).toHaveURL(/\/projects$/);
 
   expect(errors, "browser errors").toEqual([]);

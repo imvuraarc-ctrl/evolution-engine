@@ -63,6 +63,9 @@ export default defineConfig({
         LOCAL_AI_MODEL: "fake-e2e-model",
         LOCAL_AI_CONTEXT_TOKENS: String(E2E_CONTEXT_TOKENS),
         LOCAL_AI_TIMEOUT_MS: "20000",
+        // The engine's scheduler, fast enough for a test: a tick a second, reactions after 1.5 s.
+        EVOLUTION_ENGINE_TICK_MS: "1000",
+        EVOLUTION_ENGINE_REACTION_DELAY_MS: "1500",
         LOCAL_AI_API_KEY: "",
         ANTHROPIC_API_KEY: "",
         OPENAI_API_KEY: "",

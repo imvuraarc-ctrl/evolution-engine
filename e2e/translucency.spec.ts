@@ -122,7 +122,7 @@ test("the glow appears only while a Lab reply is really in progress, and leaves 
   // The model is "thinking": the glow and the Companion say work is in progress.
   await expect.poll(async () => Number(await (await request.get(`http://127.0.0.1:${FAKE_MODEL_PORT}/held`)).text()), { timeout: 15_000 }).toBe(1);
   await expect(glow(page)).toHaveAttribute("data-glow", "on", { timeout: 10_000 });
-  await expect(page.getByRole("complementary").getByText(/^Working: Evolution Lab has been running for/)).toBeAttached();
+  await expect(page.locator('[aria-label="Companion: what the app is doing"]').getByText(/^Working: Evolution Lab has been running for/)).toBeAttached();
   await page.screenshot({ path: path.join(SCREENSHOTS, "translucency-medium-lab-reply-in-progress-1440.png") });
 
   await request.get(`http://127.0.0.1:${FAKE_MODEL_PORT}/release`);
@@ -142,13 +142,12 @@ test("reduced transparency and forced colours give solid surfaces", async ({ pag
         const style = getComputedStyle(document.querySelector(selector)!);
         return { background: style.backgroundColor, blur: style.backdropFilter };
       };
-      return { rail: read("aside.dna-frame-rail"), bar: read("header.dna-frame-bar"), display: read("main.console-display") };
+      return { bar: read("header.dna-frame-bar"), display: read("main.console-display") };
     });
   const solid = await surfaces();
-  expect(solid.rail.background).toBe("rgb(230, 224, 212)");
   expect(solid.bar.background).toBe("rgb(230, 224, 212)");
   expect(solid.display.background).toBe("rgb(13, 14, 17)");
-  expect(solid.rail.blur).toMatch(/blur\(0px\)/);
+  expect(solid.bar.blur).toMatch(/blur\(0px\)|^none$/);
 
   await cdp.send("Emulation.setEmulatedMedia", { features: [] });
   await page.reload();
@@ -195,7 +194,7 @@ test("Settings: the Translucency preference changes the level at once and this b
   await page.screenshot({ path: path.join(SCREENSHOTS, "translucency-settings-switch-1440.png") });
 });
 
-test("scrolling the Overview stays smooth at Strong with the glow (frame timing recorded)", async ({ page }) => {
+test("scrolling Home stays smooth at Strong with the glow (frame timing recorded)", async ({ page }) => {
   test.setTimeout(90_000);
   await prepare(page, "strong");
   const stop = startRun();
