@@ -185,6 +185,15 @@ describe("reading the engine's reply", () => {
     }
   });
 
+  it("drops a card that only copies a placeholder from the format", () => {
+    for (const body of ["...", "…", "<one or two kind sentences to the person>"]) {
+      const reply = JSON.stringify({ cards: [{ body, confidence: "sure", sources: [{ kind: "post", id: "post-1" }], action: { kind: "create_task", title: "Water the tomatoes" } }] });
+      const parsed = parseEngineReply(reply, known, 2);
+      assert.equal(parsed.ok, true);
+      if (parsed.ok) assert.equal(parsed.cards.length, 0, body);
+    }
+  });
+
   it("refuses a reply that is not JSON", () => {
     assert.equal(parseEngineReply("Sure! I think you should rest.", known, 2).ok, false);
   });

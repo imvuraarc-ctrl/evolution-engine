@@ -203,7 +203,8 @@ export function parseEngineReply(reply: string, known: KnownSources, maxCards: n
     if (!item || typeof item !== "object") continue;
     const card = item as Record<string, unknown>;
     const body = text(card.body, 400)?.replaceAll("!", ".");
-    if (!body) {
+    // A copied placeholder ("...") is not a card: real text has letters.
+    if (!body || !/\p{L}{2}/u.test(body) || /^<[^>]*>$/.test(body)) {
       dropped.push("a card with no text");
       continue;
     }
