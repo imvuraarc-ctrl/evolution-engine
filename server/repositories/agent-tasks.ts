@@ -114,6 +114,15 @@ export function listTasks(db: DatabaseSync, workspaceId: string, filter: TaskFil
     .map(toTask);
 }
 
+/**
+ * Removes a task that was never worked on (the engine's Undo). Only a pending
+ * task with no attempts goes; its dependency links go with it (cascade).
+ */
+export function deleteUnstartedTask(db: DatabaseSync, workspaceId: string, id: string): boolean {
+  const result = db.prepare("DELETE FROM agent_tasks WHERE workspace_id = ? AND id = ? AND status = 'pending' AND attempts = 0").run(workspaceId, id);
+  return Number(result.changes) > 0;
+}
+
 export function findTask(db: DatabaseSync, workspaceId: string, id: string): AgentTask | null {
   const row = db.prepare(`${TASK_SELECT} WHERE t.workspace_id = ? AND t.id = ?`).get(workspaceId, id);
   return row ? toTask(row) : null;
@@ -310,14 +319,14 @@ export function listRuns(
 export function insertRun(
   db: DatabaseSync,
   workspaceId: string,
-  values: Pick<AgentRun, "taskId" | "coordinationId" | "agentId" | "purpose" | "provider" | "model" | "triggeredBy">,
+  values: Pick<AgentRun, "taskId" | "coordinationId" | "agentId" | "purpose" | "provider" | "model" | "triggeredBy"> & { actor?: "owner" | "engine"; policyId?: string | null },
   now: string,
 ): string {
   const id = crypto.randomUUID();
   db.prepare(
     `INSERT INTO agent_runs
-       (id, workspace_id, task_id, coordination_id, agent_id, purpose, provider, model, status, triggered_by, started_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'running', ?, ?)`,
+       (id, workspace_id, task_id, coordination_id, agent_id, purpose, provider, model, status, triggered_by, started_at, actor, policy_id)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'running', ?, ?, ?, ?)`,
   ).run(
     id,
     workspaceId,
@@ -329,6 +338,8 @@ export function insertRun(
     values.model,
     values.triggeredBy,
     now,
+    values.actor ?? "owner",
+    values.policyId ?? null,
   );
   return id;
 }
@@ -417,6 +428,23 @@ export function failStaleRuns(db: DatabaseSync, workspaceId: string, olderThanIs
 export function countRunsSince(db: DatabaseSync, workspaceId: string, sinceIso: string): number {
   const row = db
     .prepare("SELECT COUNT(*) AS n FROM agent_runs WHERE workspace_id = ? AND started_at >= ?")
+    .get(workspaceId, sinceIso);
+  return Number(row?.n ?? 0);
+}
+
+/** Agent runs the engine started (by the owner's rules) since a time: the engine's share of the rate limit. */
+export function countEngineAgentRunsSince(db: DatabaseSync, workspaceId: string, sinceIso: string): number {
+  const row = db.prepare("SELECT COUNT(*) AS n FROM agent_runs WHERE workspace_id = ? AND actor = 'engine' AND started_at >= ?").get(workspaceId, sinceIso);
+  return Number(row?.n ?? 0);
+}
+
+/** Tokens the engine's agent runs used since a time: part of the engine's daily share. */
+export function sumEngineAgentRunTokensSince(db: DatabaseSync, workspaceId: string, sinceIso: string): number {
+  const row = db
+    .prepare(
+      `SELECT COALESCE(SUM(COALESCE(input_tokens, 0) + COALESCE(output_tokens, 0)), 0) AS n
+       FROM agent_runs WHERE workspace_id = ? AND actor = 'engine' AND started_at >= ?`,
+    )
     .get(workspaceId, sinceIso);
   return Number(row?.n ?? 0);
 }

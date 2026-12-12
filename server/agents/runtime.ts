@@ -135,6 +135,8 @@ export async function executeAgent<T = string>(options: ExecuteOptions<T>): Prom
       provider: resolved.ok ? resolved.provider.id : agent.provider,
       model: resolved.ok ? resolved.provider.model : agent.model,
       triggeredBy: `${ctx.actor.type}:${ctx.actor.id}`,
+      actor: ctx.actor.type === "engine" ? "engine" : "owner",
+      policyId: ctx.actor.type === "engine" ? ctx.actor.policyId ?? null : null,
     },
     startedAt,
   );

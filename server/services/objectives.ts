@@ -45,7 +45,7 @@ export function createObjective(
       entityType: "objective",
       entityId: objective.id,
       action: "created",
-      summary: `Created objective “${objective.title}”`,
+      summary: `${ctx.actor.type === "engine" ? "The engine created" : "Created"} objective “${objective.title}”`,
       createdAt: now,
     });
     return { ok: true, value: objective };

@@ -66,7 +66,8 @@ const ALL_ACTIONS = Object.keys(ACTIONS) as ActionId[];
 describe("permission levels", () => {
   it("allows every enabled action for a person, with confirmation where protected", () => {
     const { user } = workspace();
-    for (const action of ALL_ACTIONS) {
+    // engine.* actions belong to the engine alone (tests/engine-services.test.mts).
+    for (const action of ALL_ACTIONS.filter((a) => !a.startsWith("engine."))) {
       const definition = ACTIONS[action];
       const decision = authorize(user, action, { confirmed: definition.tier === "protected" });
       assert.equal(decision.allowed, definition.enabled, `${action} for a person`);
@@ -75,7 +76,7 @@ describe("permission levels", () => {
 
   it("allows autonomous actions without confirmation", () => {
     const { user } = workspace();
-    for (const action of ALL_ACTIONS.filter((a) => ACTIONS[a].tier === "autonomous")) {
+    for (const action of ALL_ACTIONS.filter((a) => ACTIONS[a].tier === "autonomous" && !a.startsWith("engine."))) {
       assert.ok(authorize(user, action).allowed, action);
     }
   });
@@ -111,9 +112,13 @@ describe("permission levels", () => {
     assert.deepEqual(peopleOnly.sort(), [
       "agent.run",
       "agents.manage",
+      "ai.cloud",
       "ai.plan",
       "ai.reply",
       "coordination.approve",
+      "data.delete",
+      "engine.analyse",
+      "engine.create",
       "external.execute",
       "external.publish",
       "external.spend",

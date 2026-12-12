@@ -1,7 +1,7 @@
 import "server-only";
 import type { DatabaseSync, SQLRow } from "node:sqlite";
 import type { Agent, AgentInput, AgentProvider, AgentRole, AgentStatus, AgentSummary } from "@/lib/domain/agents";
-import type { Actor } from "../workspace-context";
+import { storedActorType, type Actor } from "../workspace-context";
 
 function toAgent(row: SQLRow): Agent {
   return {
@@ -116,7 +116,7 @@ export function recordAgentEvent(
   db.prepare(
     `INSERT INTO agent_events (id, workspace_id, actor_type, actor_id, entity_type, entity_id, action, summary, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-  ).run(crypto.randomUUID(), workspaceId, actor.type, actor.id, event.entityType, event.entityId, event.action, event.summary, now);
+  ).run(crypto.randomUUID(), workspaceId, storedActorType(actor), actor.id, event.entityType, event.entityId, event.action, event.summary, now);
 }
 
 export function listAgentEvents(
@@ -134,7 +134,7 @@ export function listAgentEvents(
     .all(...params, options.limit ?? 30)
     .map((row) => ({
       id: String(row.id),
-      actorType: String(row.actor_type) as Actor["type"],
+      actorType: (String(row.actor_type) === "system" && String(row.actor_id) === "engine" ? "engine" : String(row.actor_type)) as Actor["type"],
       actorId: String(row.actor_id),
       entityType: String(row.entity_type) as AgentEvent["entityType"],
       entityId: String(row.entity_id),

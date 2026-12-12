@@ -1,7 +1,7 @@
 import { formatDateTime } from "@/lib/format";
 import type { AgentEvent } from "@/server/repositories/agents";
 
-const actorLabels: Record<AgentEvent["actorType"], string> = { user: "You", agent: "Agent", system: "System" };
+const actorLabels: Record<AgentEvent["actorType"], string> = { user: "You", agent: "Agent", system: "System", engine: "Engine" };
 
 /** Audit trail of registry, task and coordination changes, with who made them. */
 export function EventFeed({ events }: { events: AgentEvent[] }) {
