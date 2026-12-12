@@ -413,6 +413,33 @@ describe("rules", () => {
     assert.equal((await runPolicy(id, rule.id)).ok, false);
   });
 
+  it("wait while the engine's share is used up, and a run refused by a limit is skipped with nothing to show", async () => {
+    const { id, owner } = workspace();
+    const agent = createAgent(owner, { name: "Waiter", description: "", role: "researcher", instructions: "Help.", provider: "default", model: null });
+    assert.ok(agent.ok);
+    const task = createTask(owner, { title: "Later", description: "x", agentId: agent.value.id, projectId: null, objectiveId: null, priority: "medium" });
+    assert.ok(task.ok);
+    const rule = createRunAgentPolicy(owner, agent.value.id, "00:00");
+    assert.ok(rule.ok && rule.id);
+    // The engine's 2 requests this minute are used: the rule is not due yet (its slot stays free).
+    const run = getDb().prepare("INSERT INTO engine_runs (id, workspace_id, trigger, slot, status, input_tokens, output_tokens, started_at) VALUES (?, ?, 'manual', ?, 'succeeded', 10, 0, ?)");
+    run.run(crypto.randomUUID(), id, "busy-1", new Date().toISOString());
+    run.run(crypto.randomUUID(), id, "busy-2", new Date().toISOString());
+    assert.equal(duePolicies(id, new Date()).length, 0);
+    getDb().prepare("DELETE FROM engine_runs WHERE workspace_id = ? AND slot LIKE 'busy-%'").run(id);
+    assert.equal(duePolicies(id, new Date()).length, 1);
+    // Everyone's 8 a minute are used by the owner: the run is refused, recorded as skipped, no action logged.
+    const log = getDb().prepare("INSERT INTO authorization_log (id, workspace_id, actor_type, actor_id, action, tier, decision, reason, created_at) VALUES (?, ?, 'user', 'local-user', 'ai.reply', 'policy', 'allowed', 'x', ?)");
+    for (let i = 0; i < 8; i++) log.run(crypto.randomUUID(), id, new Date().toISOString());
+    const ran = await runPolicy(id, rule.id);
+    assert.equal(ran.ok, false);
+    assert.match(ran.message, /Rate limit/);
+    assert.equal(tasksRepo.findTask(getDb(), id, task.value.id)?.status, "pending");
+    const row = getDb().prepare("SELECT status, error_message FROM engine_runs WHERE workspace_id = ? AND trigger = 'policy'").get(id)!;
+    assert.equal(row.status, "skipped");
+    assert.equal(engineRepo.listActionsSince(getDb(), id, "0000").length, 0);
+  });
+
   it("an agent on a cloud provider turns the rule run into an approval request", async () => {
     const { id, owner } = workspace();
     Object.assign(process.env, { OPENAI_API_KEY: "test-key-not-real", OPENAI_MODEL: "test-model" });

@@ -6,6 +6,7 @@ import { getDb } from "../db/connection";
 import * as agentsRepo from "../repositories/agents";
 import * as tasksRepo from "../repositories/agent-tasks";
 import * as engineRepo from "../repositories/engine";
+import { engineUsageToday } from "../security/permissions";
 import { engineContext, type WorkspaceContext } from "../workspace-context";
 import { runTask } from "./agent-tasks";
 import { nowIso } from "./result";
@@ -61,6 +62,9 @@ export function duePolicies(workspaceId: string, now: Date): engineRepo.EnginePo
   const db = getDb();
   const consent = engineRepo.getConsent(db, workspaceId, now.toISOString());
   if (consent.paused || isQuiet(now, consent.quietStart, consent.quietEnd)) return [];
+  // While the engine's own share is used up, a rule waits (its day's slot stays unclaimed) instead of failing.
+  const usage = engineUsageToday(engineContext(workspaceId));
+  if (usage.requestsThisMinute >= usage.rateLimit || usage.tokens >= usage.limit) return [];
   const minutes = now.getHours() * 60 + now.getMinutes();
   return engineRepo
     .listPolicies(db, workspaceId)
@@ -126,11 +130,22 @@ export async function runPolicy(workspaceId: string, policyId: string, options: 
   }
   const results: string[] = [];
   let completed = 0;
+  let ran = 0;
+  let refused: string | null = null;
   for (const task of tasks) {
     const outcome = await runTask(ctx, task.id);
+    if (!outcome.ok && outcome.code === "denied") {
+      refused = outcome.message;
+      break;
+    }
+    ran++;
     if (outcome.ok && outcome.status === "completed") completed++;
     results.push(`“${task.title}”: ${outcome.ok ? outcome.status : outcome.message}`);
-    if (!outcome.ok && outcome.code === "denied") break;
+  }
+  if (ran === 0) {
+    // Nothing ran (refused by a limit): said plainly on the run, no action to show or undo.
+    finish("skipped", refused ?? "Nothing ran.");
+    return { ok: false, message: refused ?? "Nothing ran." };
   }
   engineRepo.insertAction(
     db,
@@ -139,16 +154,16 @@ export async function runPolicy(workspaceId: string, policyId: string, options: 
       tier: "policy",
       policyId: policy.id,
       kind: "run_agent",
-      summary: `I ran ${agent.name} on ${tasks.length} ready ${tasks.length === 1 ? "task" : "tasks"}: ${completed} completed.`,
-      reason: `${results.join(" · ")}. Runs can't be undone; they only wrote text inside your workspace.`,
-      sources: tasks.map((t) => ({ kind: "task" as const, id: t.id })),
+      summary: `I ran ${agent.name} on ${ran} ready ${ran === 1 ? "task" : "tasks"}: ${completed} completed.`,
+      reason: `${results.join(" · ")}${refused ? ` · The rest waited: ${refused}` : ""}. Runs can't be undone; they only wrote text inside your workspace.`,
+      sources: tasks.slice(0, ran).map((t) => ({ kind: "task" as const, id: t.id })),
       undo: null,
       runId,
     },
     nowIso(),
   );
   finish("succeeded", "");
-  return { ok: true, message: `Ran ${tasks.length} ${tasks.length === 1 ? "task" : "tasks"}.` };
+  return { ok: true, message: `Ran ${ran} ${ran === 1 ? "task" : "tasks"}.` };
 }
 
 export function listPoliciesFor(ctx: WorkspaceContext) {
