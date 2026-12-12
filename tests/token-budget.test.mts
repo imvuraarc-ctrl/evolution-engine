@@ -746,8 +746,8 @@ describe("migration v5: context-budget diagnostics", () => {
 
       db = new DatabaseSync(file);
       db.exec("PRAGMA foreign_keys = ON;");
-      migrate(db);
-      assert.equal(LATEST_SCHEMA_VERSION, 5);
+      // Up to v5 exactly: later migrations have their own upgrade tests (tests/migration-v6.test.mts).
+      migrate(db, 5);
       assert.equal(Number(db.prepare("PRAGMA user_version").get()?.user_version), 5);
       for (const column of BUDGET_COLUMNS) {
         assert.ok(columns(db, "agent_runs").includes(column), `agent_runs.${column}`);
@@ -782,7 +782,7 @@ describe("migration v5: context-budget diagnostics", () => {
       assert.throws(() => db.prepare("UPDATE agent_runs SET response_truncated = 2 WHERE id = 'run1'").run(), /CHECK/);
       assert.throws(() => db.prepare("UPDATE messages SET response_truncated = 2 WHERE id = 'm1'").run(), /CHECK/);
 
-      migrate(db);
+      migrate(db, 5);
       assert.equal(Number(db.prepare("PRAGMA user_version").get()?.user_version), 5, "running again changes nothing");
       db.close();
     } finally {
@@ -790,11 +790,11 @@ describe("migration v5: context-budget diagnostics", () => {
     }
   });
 
-  it("a fresh database migrates straight to v5", () => {
+  it("a fresh database migrates straight to the latest version, with the v5 columns", () => {
     const db = new DatabaseSync(":memory:");
     db.exec("PRAGMA foreign_keys = ON;");
     migrate(db);
-    assert.equal(Number(db.prepare("PRAGMA user_version").get()?.user_version), 5);
+    assert.equal(Number(db.prepare("PRAGMA user_version").get()?.user_version), LATEST_SCHEMA_VERSION);
     for (const column of BUDGET_COLUMNS) assert.ok(columns(db, "agent_runs").includes(column));
     db.close();
   });
