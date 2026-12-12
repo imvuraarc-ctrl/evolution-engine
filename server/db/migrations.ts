@@ -268,6 +268,175 @@ const migrations: { version: number; name: string; sql: string }[] = [
       ALTER TABLE messages ADD COLUMN budget_notes TEXT;
       ALTER TABLE messages ADD COLUMN response_truncated INTEGER CHECK (response_truncated IN (0, 1));
     `,
+  },  {
+    version: 6,
+    name: "Home and the engine's voice: posts, media, engine runs, suggestions, actions, rules, approvals, consent",
+    // Additive only (docs/social/feed.md, "Data model"): new tables, plus two columns on agent_runs.
+    // Rows from before keep every value; their runs get actor 'owner'. Check-ins and reactions live in
+    // engine_runs (agent_runs.purpose has a CHECK that could only change by rebuilding the table).
+    sql: `
+      CREATE TABLE posts (
+        id            TEXT PRIMARY KEY,
+        workspace_id  TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+        kind          TEXT NOT NULL CHECK (kind IN ('thought','diary','photo','album','music','video','project')),
+        body          TEXT NOT NULL DEFAULT '',
+        project_id    TEXT REFERENCES projects(id) ON DELETE SET NULL,
+        visibility    TEXT NOT NULL DEFAULT 'private' CHECK (visibility IN ('private')),
+        analysable    INTEGER NOT NULL DEFAULT 1 CHECK (analysable IN (0, 1)),
+        care_flag     INTEGER NOT NULL DEFAULT 0 CHECK (care_flag IN (0, 1)),
+        created_at    TEXT NOT NULL,
+        updated_at    TEXT NOT NULL,
+        deleted_at    TEXT
+      );
+      CREATE INDEX posts_workspace_created_idx ON posts (workspace_id, created_at DESC);
+
+      CREATE TABLE post_media (
+        id           TEXT PRIMARY KEY,
+        post_id      TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+        kind         TEXT NOT NULL CHECK (kind IN ('image','audio','video')),
+        path         TEXT NOT NULL,
+        mime         TEXT NOT NULL,
+        bytes        INTEGER NOT NULL,
+        width        INTEGER,
+        height       INTEGER,
+        duration_ms  INTEGER,
+        alt_text     TEXT,
+        position     INTEGER NOT NULL DEFAULT 0
+      );
+      CREATE INDEX post_media_post_idx ON post_media (post_id, position);
+
+      CREATE TABLE engine_runs (
+        id            TEXT PRIMARY KEY,
+        workspace_id  TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+        trigger       TEXT NOT NULL CHECK (trigger IN ('check_in','reaction','manual','policy')),
+        slot          TEXT NOT NULL,
+        post_id       TEXT REFERENCES posts(id) ON DELETE SET NULL,
+        provider      TEXT,
+        model         TEXT,
+        status        TEXT NOT NULL CHECK (status IN ('running','succeeded','failed','skipped')),
+        output        TEXT,
+        error_code    TEXT,
+        error_message TEXT,
+        input_tokens  INTEGER,
+        output_tokens INTEGER,
+        started_at    TEXT NOT NULL,
+        finished_at   TEXT,
+        duration_ms   INTEGER
+      );
+      CREATE UNIQUE INDEX engine_runs_slot_idx ON engine_runs (workspace_id, slot);
+      CREATE INDEX engine_runs_started_idx ON engine_runs (workspace_id, started_at DESC);
+
+      CREATE TABLE suggestions (
+        id             TEXT PRIMARY KEY,
+        workspace_id   TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+        run_id         TEXT REFERENCES engine_runs(id) ON DELETE SET NULL,
+        body           TEXT NOT NULL,
+        action_kind    TEXT NOT NULL DEFAULT 'none' CHECK (action_kind IN ('task','objective','plan','none')),
+        action_payload TEXT,
+        confidence     TEXT NOT NULL CHECK (confidence IN ('tentative','fairly','sure')),
+        status         TEXT NOT NULL DEFAULT 'shown' CHECK (status IN ('shown','done','snoozed','dismissed','expired')),
+        snoozed_until  TEXT,
+        created_at     TEXT NOT NULL
+      );
+      CREATE INDEX suggestions_status_created_idx ON suggestions (workspace_id, status, created_at DESC);
+
+      CREATE TABLE suggestion_sources (
+        suggestion_id TEXT NOT NULL REFERENCES suggestions(id) ON DELETE CASCADE,
+        source_kind   TEXT NOT NULL CHECK (source_kind IN ('post','objective','task','project','run','insight')),
+        source_id     TEXT NOT NULL,
+        PRIMARY KEY (suggestion_id, source_kind, source_id)
+      );
+      CREATE INDEX suggestion_sources_source_idx ON suggestion_sources (source_kind, source_id);
+
+      CREATE TABLE engine_insights (
+        id            TEXT PRIMARY KEY,
+        workspace_id  TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+        statement     TEXT NOT NULL,
+        source_kind   TEXT NOT NULL,
+        confidence    TEXT NOT NULL CHECK (confidence IN ('tentative','fairly','sure')),
+        origin        TEXT NOT NULL CHECK (origin IN ('inferred','edited','stated')),
+        created_at    TEXT NOT NULL,
+        updated_at    TEXT NOT NULL,
+        deleted_at    TEXT
+      );
+      CREATE INDEX engine_insights_workspace_idx ON engine_insights (workspace_id, updated_at DESC);
+
+      CREATE TABLE suggestion_feedback (
+        id            TEXT PRIMARY KEY,
+        suggestion_id TEXT NOT NULL REFERENCES suggestions(id) ON DELETE CASCADE,
+        verdict       TEXT NOT NULL CHECK (verdict IN ('done','not_now','not_helpful')),
+        reason        TEXT CHECK (reason IN ('wrong','timing','too_personal')),
+        created_at    TEXT NOT NULL
+      );
+
+      CREATE TABLE engine_policies (
+        id            TEXT PRIMARY KEY,
+        workspace_id  TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+        description   TEXT NOT NULL,
+        action_kind   TEXT NOT NULL,
+        parameters    TEXT NOT NULL DEFAULT '{}',
+        schedule      TEXT NOT NULL,
+        daily_limit   INTEGER NOT NULL DEFAULT 1 CHECK (daily_limit BETWEEN 1 AND 10),
+        enabled       INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0, 1)),
+        created_at    TEXT NOT NULL,
+        updated_at    TEXT NOT NULL
+      );
+
+      CREATE TABLE engine_actions (
+        id            TEXT PRIMARY KEY,
+        workspace_id  TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+        tier          TEXT NOT NULL CHECK (tier IN ('autonomous','policy')),
+        policy_id     TEXT REFERENCES engine_policies(id) ON DELETE SET NULL,
+        kind          TEXT NOT NULL,
+        summary       TEXT NOT NULL,
+        reason        TEXT NOT NULL,
+        sources       TEXT NOT NULL DEFAULT '[]',
+        undo          TEXT,
+        undone_at     TEXT,
+        run_id        TEXT REFERENCES engine_runs(id) ON DELETE SET NULL,
+        created_at    TEXT NOT NULL
+      );
+      CREATE INDEX engine_actions_workspace_idx ON engine_actions (workspace_id, created_at DESC);
+
+      CREATE TABLE approval_requests (
+        id              TEXT PRIMARY KEY,
+        workspace_id    TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+        action_id       TEXT NOT NULL,
+        payload         TEXT NOT NULL,
+        summary         TEXT NOT NULL,
+        leaves_machine  INTEGER NOT NULL DEFAULT 0 CHECK (leaves_machine IN (0, 1)),
+        reason          TEXT NOT NULL,
+        sources         TEXT NOT NULL DEFAULT '[]',
+        status          TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','declined','expired')),
+        outcome         TEXT,
+        decided_at      TEXT,
+        created_at      TEXT NOT NULL
+      );
+      CREATE INDEX approval_requests_status_idx ON approval_requests (workspace_id, status, created_at DESC);
+
+      CREATE TABLE engine_consent (
+        workspace_id      TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE,
+        posts             INTEGER NOT NULL DEFAULT 1 CHECK (posts IN (0, 1)),
+        thoughts_diary    INTEGER NOT NULL DEFAULT 1 CHECK (thoughts_diary IN (0, 1)),
+        tasks_objectives  INTEGER NOT NULL DEFAULT 1 CHECK (tasks_objectives IN (0, 1)),
+        runs              INTEGER NOT NULL DEFAULT 1 CHECK (runs IN (0, 1)),
+        activity          INTEGER NOT NULL DEFAULT 1 CHECK (activity IN (0, 1)),
+        paused_until      TEXT,
+        frequency         TEXT NOT NULL DEFAULT 'normal' CHECK (frequency IN ('off','low','normal','high')),
+        quiet_start       TEXT NOT NULL DEFAULT '21:00',
+        quiet_end         TEXT NOT NULL DEFAULT '07:00',
+        check_in_times    TEXT NOT NULL DEFAULT '["08:00","13:00","18:00"]',
+        reactions         INTEGER NOT NULL DEFAULT 1 CHECK (reactions IN (0, 1)),
+        max_cards         INTEGER NOT NULL DEFAULT 2 CHECK (max_cards BETWEEN 1 AND 2),
+        cloud_sources     TEXT NOT NULL DEFAULT '[]',
+        first_run_seen_at TEXT,
+        created_at        TEXT,
+        updated_at        TEXT
+      );
+
+      ALTER TABLE agent_runs ADD COLUMN actor TEXT NOT NULL DEFAULT 'owner' CHECK (actor IN ('owner','engine'));
+      ALTER TABLE agent_runs ADD COLUMN policy_id TEXT;
+    `,
   },
 ];
 
