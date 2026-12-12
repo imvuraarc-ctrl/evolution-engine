@@ -164,8 +164,10 @@ async function CoordinationDetail({ params }: { params: Promise<{ coordinationId
               {doneCount}/{live.length} completed · {readyCount} ready now. Runs up to {TASK_LIMITS.runBatch} ready tasks per batch.
             </p>
             <div className="flex flex-wrap gap-2">
+              {/* The one gold action is whichever step comes next: run the ready tasks, or, once none is left, the report. */}
               <ActionButton
                 action={consolidateReportAction.bind(null, c.id)}
+                variant={readyCount === 0 && doneCount > 0 ? "primary" : "secondary"}
                 pendingLabel="Writing report…"
                 disabled={doneCount === 0}
                 title={doneCount === 0 ? "Run at least one task first" : "The coordinator consolidates completed results"}
@@ -174,7 +176,7 @@ async function CoordinationDetail({ params }: { params: Promise<{ coordinationId
               </ActionButton>
               <ActionButton
                 action={runCoordinationBatchAction.bind(null, c.id)}
-                variant="primary"
+                variant={readyCount === 0 && doneCount > 0 ? "secondary" : "primary"}
                 pendingLabel="Agents working…"
                 disabled={readyCount === 0}
                 title={readyCount === 0 ? "No task is ready to run" : undefined}

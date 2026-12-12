@@ -233,13 +233,20 @@ test("coordination: propose, approve, run, final report", async ({ page }) => {
   const runBatch = page.getByRole("button", { name: "Run next batch" });
   await runBatch.click();
   await expect(page.getByText("1/2 completed · 1 ready now", { exact: false })).toBeVisible();
+  // The one gold (primary) action is the next step: running, while a task is ready…
+  const consolidate = page.getByRole("button", { name: "Consolidate report" });
+  await expect(runBatch).toHaveClass(/\bbg-action\b/);
+  await expect(consolidate).not.toHaveClass(/\bbg-action\b/);
   await expectOneNoticeOutsideContent(page);
   await runBatch.click();
   await expect(page.getByText("2/2 completed · 0 ready now", { exact: false })).toBeVisible();
   // Several actions in a row still leave one notice, and it goes away by itself.
   await expectOneNoticeOutsideContent(page);
   await expect(page.locator("[data-notice]")).toHaveCount(0, { timeout: 8_000 });
-  await page.getByRole("button", { name: "Consolidate report" }).click();
+  // …and the report once nothing is left to run.
+  await expect(consolidate).toHaveClass(/\bbg-action\b/);
+  await expect(runBatch).not.toHaveClass(/\bbg-action\b/);
+  await consolidate.click();
 
   await expect(page.getByRole("region", { name: "Final report" })).toContainText(FAKE_TEXT.report);
   await expect(page.getByText(/This coordination is completed/)).toBeVisible();
