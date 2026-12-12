@@ -29,16 +29,17 @@ Status: **approved by the owner on 2026-12-11** (decisions below). The app's roa
 
 | Phase | Name | Size | Depends on |
 | --- | --- | --- | --- |
-| (now) | Console 2050 Stage 2, then the Phase 3 close-out | M | – |
-| 4 | Accounts & cloud data (sign-in, the hosted City service skeleton) | L | Stage 2 |
-| 5 | Social: Rooms & the City (the first social release) | L | 4, launch gates |
-| 6 | Sandboxed execution | L | 4 |
-| 7 | Social: Caravans & Waystations | L | 5, 6 |
-| 8 | Social: Frequency & Encounters | M–L | 5 |
-| 9 | Social: Joint rooms | M | 6, 7, 8 |
-| 10 | Deploy & maintain | L | 6 |
-| 11 | Graduated autonomy | L | 10, 9 |
-| 12 | Federation (optional) | L | 5–8 stable, moderation proven |
+| done | Console 2050 Stage 2 and the Phase 3 close-out (2026-12-11) | M | – |
+| 4 | Home & the engine's voice (feed.md) | L | owner review of /design-preview/home; migration v6 |
+| 5 | Accounts & cloud data (sign-in, the hosted City service skeleton) | L | 4 |
+| 6 | Social: Rooms & the City (the first social release) | L | 5, launch gates |
+| 7 | Sandboxed execution | L | 5 |
+| 8 | Social: Caravans & Waystations | L | 6, 7 |
+| 9 | Social: Frequency & Encounters | M–L | 6 |
+| 10 | Social: Joint rooms | M | 7, 8, 9 |
+| 11 | Deploy & maintain | L | 7 |
+| 12 | Graduated autonomy | L | 11, 10 |
+| 13 | Federation (optional) | L | 6–9 stable, moderation proven |
 
 ### Approved (2026-12-11): Home & the engine's voice is Phase 4
 
@@ -49,7 +50,7 @@ existing feed:
 
 | Phase | Name | Size | Depends on |
 | --- | --- | --- | --- |
-| (now) | Console 2050 Stage 2, then the Phase 3 close-out | M | – |
+| done | Console 2050 Stage 2 and the Phase 3 close-out | M | – |
 | **4 (new)** | **Home & the engine's voice**: top navigation, the feed, consent, "What the engine knows", the care card, the autonomous engine in three tiers (autonomous · policy · protected) with the `engine` permission actor | L | Stage 2; migration v6 approved |
 | 5 | Accounts & cloud data | L | 4 |
 | 6 | Social: Rooms & the City (adds "Publish to the City" per post and the Feed · Fly over switch) | L | 5, launch gates |

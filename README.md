@@ -9,15 +9,15 @@ leaves the machine.
 ## Roadmap
 
 The phases come from `lib/navigation.ts` (`roadmapPhases`), which is also what the app shows.
-The app is currently in **Phase 3**.
+The app is currently in **Phase 4**.
 
 | Phase | Name | Goal | Status |
 | --- | --- | --- | --- |
 | 0 | Foundation | Workspace shell, navigation and design system | Done |
 | 1 | Persistent workspace | Projects, objectives and an activity log, saved locally | Done (no dedicated automated tests yet) |
 | 2 | Intelligence foundation | AI conversations with workspace context and plan proposals | Done (chat budgeting and limits tested; plan flow lightly tested) |
-| 3 | Agent workforce | Configurable agents, task queue, runtime and supervised coordination | In progress, see [docs/phase-3-checklist.md](docs/phase-3-checklist.md) |
-| 4 | Home & the engine's voice | Top navigation, Home as your feed, and an engine that works for you in three tiers: on its own with Undo, by your rules, or only with your yes | Not started |
+| 3 | Agent workforce | Configurable agents, task queue, runtime and supervised coordination | Done, closed out 2026-12-11, see [docs/phase-3-checklist.md](docs/phase-3-checklist.md) |
+| 4 | Home & the engine's voice | Top navigation, Home as your feed, and an engine that works for you in three tiers: on its own with Undo, by your rules, or only with your yes | In progress (owner approved the preview 2026-12-12) |
 | 5 | Accounts & cloud data | Sign-in, the hosted City service and multiple workspaces | Not started |
 | 6 | Social: Rooms & the City | Personal Rooms, uploads placed in districts, the City and its list view, guestbooks, safety tools | Not started |
 | 7 | Sandboxed execution | Build and test in isolated environments | Not started |
@@ -30,7 +30,7 @@ The app is currently in **Phase 3**.
 
 Phase 4 follows the owner-approved spec in [docs/social/feed.md](docs/social/feed.md) (preview at `/design-preview/home`); the social
 phases (6, 8, 9, 10, 13) follow the owner-approved plan in [docs/social/roadmap.md](docs/social/roadmap.md). Console 2050
-rollout Stage 2 is done; the Phase 3 close-out comes before Phase 4.
+rollout Stage 2 and the Phase 3 close-out are done; the owner approved the preview on 2026-12-12 and Phase 4 is being built.
 
 ## Requirements
 

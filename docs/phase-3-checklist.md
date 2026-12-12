@@ -1,7 +1,7 @@
 # Phase 3 — Agent workforce: done-checklist
 
 Phase 3's goal (`lib/navigation.ts`): *configurable agents, task queue, runtime and supervised
-coordination*. Statuses below are based on the code and the automated tests as of commit `bf956da`: 169 unit
+coordination*. Statuses below are based on the code and the automated tests as of commit `bf956da` (see "Close-out" at the end for the final state): 169 unit
 tests (`npm.cmd test`) and 8 end-to-end browser tests (`npm.cmd run test:e2e`, in `e2e/app.spec.ts`).
 "Tested" means an automated test exercises the behavior.
 
@@ -34,19 +34,25 @@ tests (`npm.cmd test`) and 8 end-to-end browser tests (`npm.cmd run test:e2e`, i
 | **UI:** Headquarters and starter team, creating and running a task to completion | Implemented and tested | `e2e/app.spec.ts` |
 | **UI:** coordination from proposal through approval and batches to the final report | Implemented and tested | `e2e/app.spec.ts` |
 | **UI:** Retry hidden for a task in a cancelled coordination (shown for an ordinary failed task) | Implemented and tested | `e2e/app.spec.ts`, `tests/coordination-cleanup.test.mts` |
+| **UI:** the one gold (primary) action on a coordination is its next step: Run next batch while a task is ready, then Consolidate report | Implemented and tested | `e2e/app.spec.ts` |
 | **UI (Phases 1–2, smoke only):** project, objective, Lab chat with Context details, too-long refusal, Lab plan with confirmation | Implemented and tested | `e2e/app.spec.ts` |
 
 ## Deliberately left for later phases
 
-- **Phase 4:** sign-in, accounts, roles and membership, multiple workspaces and a hosted database.
-  Today there is one personal workspace and a stand-in user (`server/workspace-context.ts`). The app
+Phase numbers follow the roadmap the owner approved on 2026-12-11 (`lib/navigation.ts`, 0–13).
+
+- **Phase 4 (Home & the engine's voice):** the feed, and an engine that acts on its own inside the workspace
+  in three tiers, through its own permission actor (`docs/social/feed.md`). Until then there is no background
+  worker: every run is started by a person, and coordinators cannot start runs or approve their own plans.
+- **Phase 5 (accounts & cloud data):** sign-in, accounts, roles and membership, multiple workspaces and a hosted
+  database. Today there is one personal workspace and a stand-in user (`server/workspace-context.ts`). The app
   listens on `127.0.0.1` only until then.
-- **Phase 6 (sandboxed execution; was Phase 5 before the 2026-12-11 roadmap):** agents that build, run or test code in isolated environments. Today agents produce
-  text only and have no tools.
-- **Phase 10 (deploy & maintain; was Phase 6):** shipping to external destinations with rollback. `external.execute`,
+- **Phase 7 (sandboxed execution):** agents that build, run or test code in isolated environments. Today agents
+  produce text only and have no tools.
+- **Phase 11 (deploy & maintain):** shipping to external destinations with rollback. `external.execute`,
   `external.publish` and `external.spend` stay switched off for everyone.
-- **Phase 11 (graduated autonomy; was Phase 7):** autonomy beyond today's rules. There is no background worker: every run is started by
-  a person, and coordinators cannot start runs or approve their own plans.
+- **Phase 12 (graduated autonomy):** moving actions from "always ask" to rules, only after sandboxing and the
+  untrusted-content tests exist.
 - **Not planned yet:** money budgets per project or agent (only the daily token budget exists) and
   third-party integrations.
 
@@ -70,4 +76,21 @@ Known limits of the end-to-end tests:
 Outside Phase 3: Phase 1 (projects, objectives, activity) and the Phase 2 plan flow now have smoke
 tests in the browser, but still no dedicated unit tests.
 
-`CURRENT_PHASE` in `lib/navigation.ts` stays at 3 until you decide to start Phase 4.
+## Close-out (2026-12-11)
+
+Phase 3 is closed. Since the verdict above:
+
+- **Every screen was restyled** (Console 2050 Stage 2) with every feature kept: 203 unit tests and 53 end-to-end
+  tests pass in production mode, plus 5 in dev mode. The screen sweep checks every screen at every
+  translucency level, with and without the work glow, at five widths.
+- **Live check with the real model** (qwen2.5:3b on port 3123, test database): a task ran to completion
+  (14.8 s, 396 tokens). A coordination went from the coordinator's proposal of 3 tasks, through approval and
+  3 batches, to the final report. The Companion showed the work while it ran, and each run is in the agent's
+  execution history with its model, time and tokens.
+- **One fix found by that check:** once every task was done, the gold stayed on the disabled "Run next
+  batch". The gold now moves to "Consolidate report", the next step (tested above).
+- **Still open, not Phase 3:** Phase 1 (projects, objectives, activity) and the Phase 2 plan flow have browser
+  smoke tests but no dedicated unit tests. The Activity page lists workspace changes only; agent events are
+  on each agent's page and the coordination's own log, and join Activity in Phase 4.
+
+Phase 3 is complete. The owner approved the Phase 4 preview on 2026-12-12, so `CURRENT_PHASE` in `lib/navigation.ts` is now 4 (Home & the engine's voice).

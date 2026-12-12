@@ -12,7 +12,8 @@ Also read `AGENTS.md`: this project uses a Next.js version with breaking changes
   (`server/ai/`).
 - Location: `C:\dev\evolution-engine` on Windows.
 - Roadmap: `lib/navigation.ts` (`roadmapPhases`) and `README.md`.
-- Current phase: **3 — Agent workforce**, complete (`docs/phase-3-checklist.md`); Phase 4 not started.
+- Current phase: **4 — Home & the engine's voice**, in progress (owner approved `/design-preview/home` on
+  2026-12-12). Phase 3 (Agent workforce) is complete and closed out 2026-12-11 (`docs/phase-3-checklist.md`).
 
 ## 2. Owner and workflow
 

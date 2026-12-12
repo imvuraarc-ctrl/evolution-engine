@@ -83,7 +83,7 @@ export const roadmapPhases = [
   { id: 13, name: "Federation (optional)", summary: "Communities can run their own City" },
 ] as const;
 
-export const CURRENT_PHASE = 3;
+export const CURRENT_PHASE = 4;
 
 /** Phase numbers used in copy, kept in one place. */
 export const PHASE = {
