@@ -85,7 +85,8 @@ function latestPostId(): string {
 /** Test setup only: the engine on, whatever an earlier failed test left behind. */
 function engineOn() {
   const db = openDb();
-  db.prepare("UPDATE engine_consent SET paused_until = NULL").run();
+  const now = new Date().toISOString();
+  db.prepare("UPDATE engine_consent SET paused_until = ? WHERE paused_until > ?").run(now, now);
   db.close();
 }
 

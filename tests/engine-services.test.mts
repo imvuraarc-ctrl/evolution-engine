@@ -340,6 +340,34 @@ describe("engine runs", () => {
     assert.equal(prompts.length, 1);
   });
 
+  it("posts written while paused are left to the next check-in, not all reacted to on resume", () => {
+    const { id, owner } = workspace();
+    engine.pauseEngine(owner, "until_on");
+    const during = post(owner, "Written while the engine was paused");
+    // Written well inside the pause (the test runs in milliseconds).
+    getDb().prepare("UPDATE posts SET created_at = ? WHERE id = ?").run(new Date(Date.now() - 5_000).toISOString(), during);
+    assert.deepEqual(engine.dueWork(id, new Date(Date.now() + 90_000)).reactionPostIds, [], "paused");
+    engine.pauseEngine(owner, "resume");
+    const later = new Date(Date.now() + 90_000);
+    assert.equal(engine.dueWork(id, later).reactionPostIds.includes(during), false, "not after resume either");
+    const after = post(owner, "Written after the engine came back");
+    assert.deepEqual(engine.dueWork(id, new Date(Date.now() + 90_000)).reactionPostIds, [after]);
+  });
+
+  it("reacts only as far as the engine's share has room this minute; the rest waits, nothing is refused", () => {
+    const { id, owner } = workspace();
+    const first = post(owner, "One");
+    const second = post(owner, "Two");
+    post(owner, "Three");
+    const soon = new Date(Date.now() + 90_000);
+    assert.deepEqual(engine.dueWork(id, soon).reactionPostIds, [first, second], "two a minute, oldest first");
+    getDb()
+      .prepare("INSERT INTO engine_runs (id, workspace_id, trigger, slot, status, input_tokens, output_tokens, started_at) VALUES (?, ?, 'manual', 'used', 'succeeded', 10, 0, ?)")
+      .run(crypto.randomUUID(), id, new Date().toISOString());
+    assert.deepEqual(engine.dueWork(id, soon).reactionPostIds, [first], "one left this minute");
+    assert.equal(count("SELECT COUNT(*) AS n FROM engine_runs WHERE workspace_id = ? AND status = 'skipped'", id), 0);
+  });
+
   it("a paused engine skips scheduled runs but 'Check in now' still works", async () => {
     const { id, owner } = workspace();
     engine.pauseEngine(owner, "day");
@@ -438,6 +466,22 @@ describe("rules", () => {
     const row = getDb().prepare("SELECT status, error_message FROM engine_runs WHERE workspace_id = ? AND trigger = 'policy'").get(id)!;
     assert.equal(row.status, "skipped");
     assert.equal(engineRepo.listActionsSince(getDb(), id, "0000").length, 0);
+  });
+
+  it("a rule's own run is bookkeeping, not a request: with one engine request used, its agent still runs", async () => {
+    const { id, owner } = workspace();
+    const agent = createAgent(owner, { name: "Second", description: "", role: "researcher", instructions: "Help.", provider: "default", model: null });
+    assert.ok(agent.ok);
+    const task = createTask(owner, { title: "Tidy", description: "x", agentId: agent.value.id, projectId: null, objectiveId: null, priority: "medium" });
+    assert.ok(task.ok);
+    const rule = createRunAgentPolicy(owner, agent.value.id, "00:00");
+    assert.ok(rule.ok && rule.id);
+    getDb()
+      .prepare("INSERT INTO engine_runs (id, workspace_id, trigger, slot, status, input_tokens, output_tokens, started_at) VALUES (?, ?, 'manual', 'one-used', 'succeeded', 10, 0, ?)")
+      .run(crypto.randomUUID(), id, new Date().toISOString());
+    const ran = await runPolicy(id, rule.id);
+    assert.ok(ran.ok, ran.message);
+    assert.equal(tasksRepo.findTask(getDb(), id, task.value.id)?.status, "completed");
   });
 
   it("an agent on a cloud provider turns the rule run into an approval request", async () => {

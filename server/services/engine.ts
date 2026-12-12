@@ -477,7 +477,9 @@ export function neverOnItsOwn(ctx: WorkspaceContext, actionId: string): CardResu
 export function pauseEngine(ctx: WorkspaceContext, how: "day" | "week" | "until_on" | "resume"): CardResult {
   const denied = ownerOnly(ctx);
   if (denied) return denied;
-  const until = how === "resume" ? null : how === "until_on" ? PAUSED_INDEFINITELY : new Date(Date.now() + (how === "day" ? 1 : 7) * DAY_MS).toISOString();
+  // Resuming records the moment (a pause that ended now), so posts written during the pause are left to the
+  // next check-in instead of all being reacted to at once.
+  const until = how === "resume" ? nowIso() : how === "until_on" ? PAUSED_INDEFINITELY : new Date(Date.now() + (how === "day" ? 1 : 7) * DAY_MS).toISOString();
   engineRepo.setPausedUntil(getDb(), ctx.workspaceId, until, nowIso());
   return { ok: true, message: how === "resume" ? "The engine is back on." : "The engine is paused. Nothing runs until it's back on." };
 }
@@ -575,12 +577,22 @@ export function dueWork(workspaceId: string, now: Date): DueWork {
   // A check-in scheduled before the engine existed here (the moment v6 arrived) is never made up.
   const slotTime = slot ? new Date(`${slot.slice("check_in:".length)}:00`) : null;
   const beforeEngine = slotTime !== null && slotTime.getTime() < new Date(consent.createdAt).getTime();
-  const checkInSlot = slot && !beforeEngine && !engineRepo.hasRunForSlot(db, workspaceId, slot) ? slot : null;
+  const dueCheckIn = slot && !beforeEngine && !engineRepo.hasRunForSlot(db, workspaceId, slot) ? slot : null;
   const recent = postsRepo.listPostsSince(db, workspaceId, new Date(now.getTime() - 60 * 60_000).toISOString(), 20);
-  const reactionPostIds = recent
+  const pauseEnded = consent.pausedUntil;
+  const dueReactions = recent
     .filter((p) => mayReact(now, { id: p.id, createdAt: p.createdAt, analysable: p.analysable, careFlag: p.careFlag, deleted: p.deletedAt !== null }, settings, reactionDelayMs()))
+    // Written while the engine was paused: the next check-in sees it; no burst of reactions on resume.
+    .filter((p) => pauseEnded === null || p.createdAt >= pauseEnded)
     .filter((p) => (PRIVATE_KINDS.includes(p.kind) ? consent.sources.thoughtsDiary : consent.sources.posts))
     .filter((p) => !engineRepo.hasRunForSlot(db, workspaceId, reactionSlot(p.id)))
-    .map((p) => p.id);
+    .map((p) => p.id)
+    .reverse(); // oldest first
+  // Only as much as the engine's share has room for this minute; the rest waits for a later tick
+  // (still within the reaction window) instead of being claimed and refused.
+  const usage = engineUsageToday(engineContext(workspaceId));
+  const room = Math.max(0, usage.rateLimit - usage.requestsThisMinute);
+  const reactionPostIds = dueReactions.slice(0, room);
+  const checkInSlot = dueCheckIn && room > reactionPostIds.length ? dueCheckIn : null;
   return { checkInSlot, reactionPostIds };
 }

@@ -79,10 +79,14 @@ export function failStaleRuns(db: DatabaseSync, workspaceId: string, beforeIso: 
 }
 
 /** Engine runs that reached the model (or are running), excluding the run that is asking. */
+/**
+ * The engine's own model requests. A rule's run is bookkeeping (its agent runs are the requests, counted
+ * from agent_runs), so it never counts here.
+ */
 export function countEngineRequestsSince(db: DatabaseSync, workspaceId: string, sinceIso: string, excludeRunId = ""): number {
   const row = db
     .prepare(
-      `SELECT COUNT(*) AS n FROM engine_runs WHERE workspace_id = ? AND started_at >= ? AND id <> ?
+      `SELECT COUNT(*) AS n FROM engine_runs WHERE workspace_id = ? AND started_at >= ? AND id <> ? AND trigger <> 'policy'
          AND (status = 'running' OR COALESCE(input_tokens, 0) + COALESCE(output_tokens, 0) > 0 OR error_code IN ('invalid_output'))`,
     )
     .get(workspaceId, sinceIso, excludeRunId);
