@@ -27,7 +27,14 @@ const TICK_MS = Number(process.env.EVOLUTION_ENGINE_TICK_MS) > 0 ? Number(proces
 /** A run still "running" after this long was cut off by a stopped server. */
 const STALE_MS = 20 * 60_000;
 
-type SchedulerState = { timer: ReturnType<typeof setInterval> | null; busy: boolean };
+type SchedulerState = {
+  timer: ReturnType<typeof setInterval> | null;
+  busy: boolean;
+  /** When this server started the scheduler, and when a pass last began and ended (the heartbeat). */
+  startedAt: number | null;
+  beatAt: number | null;
+  busySince: number | null;
+};
 
 const globalState = globalThis as typeof globalThis & { __evolutionEngineScheduler?: SchedulerState };
 
@@ -43,11 +50,13 @@ export async function tick(workspaceId = DEFAULT_WORKSPACE_ID, now = new Date())
 }
 
 export function startEngineScheduler(): void {
-  const state = (globalState.__evolutionEngineScheduler ??= { timer: null, busy: false });
+  const state = (globalState.__evolutionEngineScheduler ??= { timer: null, busy: false, startedAt: null, beatAt: null, busySince: null });
   if (state.timer || process.env.EVOLUTION_ENGINE_SCHEDULER === "off") return;
+  state.startedAt = Date.now();
   state.timer = setInterval(() => {
     if (state.busy) return;
     state.busy = true;
+    state.beatAt = state.busySince = Date.now();
     tick()
       .catch((error: unknown) => {
         // Never crash the app; never log the owner's content.
@@ -55,9 +64,29 @@ export function startEngineScheduler(): void {
       })
       .finally(() => {
         state.busy = false;
+        state.busySince = null;
+        state.beatAt = Date.now();
       });
   }, TICK_MS);
   state.timer.unref?.();
+}
+
+export type SchedulerHealth =
+  | { state: "running"; lastBeatAt: string | null }
+  | { state: "not_running"; reason: "off" | "never_started" | "stalled"; lastBeatAt: string | null };
+
+/**
+ * Whether the scheduler in this server process is alive, for the owner to see (never silent): it beats
+ * at the start and end of every pass; a pass that holds a model call keeps it alive up to 20 minutes.
+ */
+export function schedulerHealth(now = Date.now()): SchedulerHealth {
+  const state = globalState.__evolutionEngineScheduler;
+  const lastBeatAt = state?.beatAt ? new Date(state.beatAt).toISOString() : null;
+  if (process.env.EVOLUTION_ENGINE_SCHEDULER === "off") return { state: "not_running", reason: "off", lastBeatAt };
+  if (!state?.timer || state.startedAt === null) return { state: "not_running", reason: "never_started", lastBeatAt };
+  if (state.busySince !== null) return now - state.busySince < STALE_MS ? { state: "running", lastBeatAt } : { state: "not_running", reason: "stalled", lastBeatAt };
+  const last = state.beatAt ?? state.startedAt;
+  return now - last <= Math.max(3 * TICK_MS, 120_000) ? { state: "running", lastBeatAt } : { state: "not_running", reason: "stalled", lastBeatAt };
 }
 
 export function stopEngineScheduler(): void {

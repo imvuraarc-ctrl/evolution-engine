@@ -1,7 +1,7 @@
 import "server-only";
 import { io } from "next/cache";
 import { POST_KIND_LABELS } from "@/lib/domain/feed";
-import { checkInTimesFor, isQuiet, localDate, minutesOf, rankFeed, UNDO_WINDOW_MS, type FeedEntry, type SourceRef } from "@/lib/domain/engine";
+import { checkInTimesFor, stripPlaceholders, isQuiet, localDate, minutesOf, rankFeed, UNDO_WINDOW_MS, type FeedEntry, type SourceRef } from "@/lib/domain/engine";
 import type { ActionView, ApprovalView, PostView, SuggestionView } from "@/components/home/cards";
 import type { SourceLink } from "@/components/home/parts";
 import { getActiveProvider } from "../ai";
@@ -13,6 +13,7 @@ import * as postsRepo from "../repositories/posts";
 import { listProjects } from "../repositories/projects";
 import { engineUsageToday, getUsageToday } from "../security/permissions";
 import { engineContext, type WorkspaceContext } from "../workspace-context";
+import { schedulerHealth, type SchedulerHealth } from "../engine/scheduler";
 
 /**
  * Home's feed (docs/social/feed.md §B): the owner's posts and the engine's
@@ -126,8 +127,8 @@ export async function getHomeFeed(ctx: WorkspaceContext, options: { earlier?: bo
           action: {
             id: a.id,
             tier: a.tier,
-            summary: a.summary,
-            reason: a.reason,
+            summary: stripPlaceholders(a.summary),
+            reason: stripPlaceholders(a.reason),
             when: when(now, a.createdAt),
             rule: a.policyDescription,
             sources: links(a.sources),
@@ -145,7 +146,7 @@ export async function getHomeFeed(ctx: WorkspaceContext, options: { earlier?: bo
           key: `suggestion-${s.id}`,
           suggestion: {
             id: s.id,
-            body: s.body,
+            body: stripPlaceholders(s.body),
             when: when(now, s.createdAt),
             confidence: s.confidence,
             doIt: title ? `${s.actionKind === "objective" ? "add the objective" : "add the task"} “${excerpt(title)}”` : null,
@@ -186,8 +187,30 @@ export type TodayFacts = {
   readyTasks: number;
   dueThisWeek: number;
   usage: { tokens: number; limit: number };
-  engine: { tokens: number; limit: number; paused: boolean; nextCheckIn: string | null; quiet: string | null; hasProvider: boolean };
+  engine: {
+    tokens: number;
+    limit: number;
+    paused: boolean;
+    nextCheckIn: string | null;
+    quiet: string | null;
+    hasProvider: boolean;
+    scheduler: SchedulerHealth;
+    lastLook: { at: string; text: string } | null;
+  };
 };
+
+const LOOK_NAMES: Record<string, string> = { reaction: "Looked at your post", check_in: "Checked in", manual: "Looked when you asked" };
+
+/** The engine's latest look, in plain words, including when it found nothing worth a card. */
+export function lastLookText(look: engineRepo.LastLook): string {
+  const what = LOOK_NAMES[look.trigger] ?? "Looked";
+  if (look.status === "succeeded") {
+    const made = look.cards + look.actions;
+    return made === 0 ? `${what}: nothing worth a card this time.` : `${what}: ${made} ${made === 1 ? "card" : "cards"}.`;
+  }
+  if (look.status === "skipped") return `${what}: skipped. ${look.message ?? ""}`.trim();
+  return `${what}: it didn't finish. ${look.message ?? ""}`.trim();
+}
 
 /** The next check-in the scheduler will run, as "13:00" or "tomorrow 08:00"; null when none is coming. */
 export function nextCheckInLabel(now: Date, consent: engineRepo.EngineConsent): string | null {
@@ -223,6 +246,11 @@ export async function getTodayFacts(ctx: WorkspaceContext): Promise<TodayFacts> 
       nextCheckIn: nextCheckInLabel(now, consent),
       quiet: consent.quietStart === consent.quietEnd ? null : `${consent.quietStart}–${consent.quietEnd}`,
       hasProvider: getActiveProvider() !== null,
+      scheduler: schedulerHealth(),
+      lastLook: (() => {
+        const look = engineRepo.lastLook(db, ctx.workspaceId);
+        return look ? { at: look.at, text: lastLookText(look) } : null;
+      })(),
     },
   };
 }
@@ -239,8 +267,8 @@ export async function getEngineLog(ctx: WorkspaceContext, limit = 50): Promise<E
     id: a.id,
     when: a.createdAt,
     tier: a.tier,
-    summary: a.summary,
-    reason: a.reason,
+    summary: stripPlaceholders(a.summary),
+    reason: stripPlaceholders(a.reason),
     rule: a.policyDescription,
     undone: a.undoneAt !== null,
   }));

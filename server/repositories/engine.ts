@@ -93,6 +93,31 @@ export function countEngineRequestsSince(db: DatabaseSync, workspaceId: string, 
   return Number(row?.n ?? 0);
 }
 
+export type LastLook = { at: string; trigger: EngineRunTrigger; status: string; message: string | null; cards: number; actions: number };
+
+/** The engine's latest finished look (not a rule run), with what it produced. */
+export function lastLook(db: DatabaseSync, workspaceId: string): LastLook | null {
+  const row = db
+    .prepare(
+      `SELECT r.trigger, r.status, r.error_message, COALESCE(r.finished_at, r.started_at) AS at,
+              (SELECT COUNT(*) FROM suggestions s WHERE s.run_id = r.id) AS cards,
+              (SELECT COUNT(*) FROM engine_actions a WHERE a.run_id = r.id) AS actions
+         FROM engine_runs r
+        WHERE r.workspace_id = ? AND r.trigger <> 'policy' AND r.status <> 'running'
+        ORDER BY COALESCE(r.finished_at, r.started_at) DESC LIMIT 1`,
+    )
+    .get(workspaceId) as Record<string, unknown> | undefined;
+  if (!row) return null;
+  return {
+    at: String(row.at),
+    trigger: String(row.trigger) as EngineRunTrigger,
+    status: String(row.status),
+    message: row.error_message == null ? null : String(row.error_message),
+    cards: Number(row.cards),
+    actions: Number(row.actions),
+  };
+}
+
 export function sumEngineRunTokensSince(db: DatabaseSync, workspaceId: string, sinceIso: string): number {
   const row = db
     .prepare(`SELECT COALESCE(SUM(COALESCE(input_tokens,0) + COALESCE(output_tokens,0)),0) AS n FROM engine_runs WHERE workspace_id = ? AND started_at >= ?`)

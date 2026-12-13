@@ -27,7 +27,8 @@ import { approveRequest, declineRequest } from "@/server/services/approvals";
 import * as engine from "@/server/services/engine";
 import { createRunAgentPolicy, duePolicies, runPolicy, setPolicyEnabled } from "@/server/services/engine-policies";
 import { createPost, deletePost, setPostAnalysable } from "@/server/services/posts";
-import { tick } from "@/server/engine/scheduler";
+import { schedulerHealth, startEngineScheduler, stopEngineScheduler, tick } from "@/server/engine/scheduler";
+import { lastLookText } from "@/server/services/home";
 import { engineContext, type WorkspaceContext } from "@/server/workspace-context";
 
 const savedEnv = { ...process.env };
@@ -237,6 +238,50 @@ describe("posts", () => {
 });
 
 /* ---------------------------------------------------------------- runs, schedule, actions */
+
+describe("the owner's first real post (2026-12-12)", () => {
+  it("is due with the production timings on a fresh engine, without the first-run card, and its reply becomes a card", async () => {
+    const { id, owner } = workspace();
+    const postId = post(owner, "I am focused on school right now and I hope everything in my life goes according to plan.");
+    const posted = Date.now();
+    assert.equal(engineRepo.getConsent(getDb(), id, new Date().toISOString()).firstRunSeenAt, null, "'Got it' never clicked");
+    assert.deepEqual(engine.dueWork(id, new Date(posted + 59_000)).reactionPostIds, [], "not before a minute");
+    assert.deepEqual(engine.dueWork(id, new Date(posted + 61_000)).reactionPostIds, [postId], "due after a minute");
+    // Exactly what the local model answered on the owner's machine.
+    engineReply = JSON.stringify({
+      cards: [{ body: "<one or two kind sentences to the person>", confidence: "tentative", sources: [{ kind: "post", id: postId }], action: { kind: "create_task", title: "Review Study Schedule", description: "Create a study schedule for upcoming exams." } }],
+      insights: [{ statement: "<one thing you learned>", source_kind: "post", confidence: "fairly" }],
+    });
+    await tick(id, new Date(posted + 61_000));
+    const [card] = engineRepo.listVisibleSuggestions(getDb(), id, "0000", new Date().toISOString());
+    assert.ok(card, "a card for the owner");
+    assert.equal(card.body, "A task could help with this: “Review Study Schedule”.");
+    assert.equal(count("SELECT COUNT(*) AS n FROM engine_insights WHERE workspace_id = ? AND statement LIKE '<%'", id), 0);
+    const look = engineRepo.lastLook(getDb(), id)!;
+    assert.equal(lastLookText(look), "Looked at your post: 1 card.");
+  });
+
+  it("a look that found nothing says so, and a stopped scheduler is never silent", () => {
+    assert.equal(lastLookText({ at: "", trigger: "reaction", status: "succeeded", message: null, cards: 0, actions: 0 }), "Looked at your post: nothing worth a card this time.");
+    assert.match(lastLookText({ at: "", trigger: "check_in", status: "skipped", message: "The engine is paused.", cards: 0, actions: 0 }), /^Checked in: skipped\. The engine is paused\.$/);
+    stopEngineScheduler();
+    const state = (globalThis as { __evolutionEngineScheduler?: { startedAt: number | null } }).__evolutionEngineScheduler;
+    if (state) state.startedAt = null;
+    assert.deepEqual(schedulerHealth(), { state: "not_running", reason: "never_started", lastBeatAt: null });
+    startEngineScheduler();
+    try {
+      assert.equal(schedulerHealth().state, "running");
+      // No beat for longer than three ticks (or two minutes): stalled, said plainly.
+      assert.deepEqual(schedulerHealth(Date.now() + 10 * 60_000), { state: "not_running", reason: "stalled", lastBeatAt: null });
+      process.env.EVOLUTION_ENGINE_SCHEDULER = "off";
+      const off = schedulerHealth();
+      assert.equal(off.state === "not_running" ? off.reason : null, "off");
+    } finally {
+      delete process.env.EVOLUTION_ENGINE_SCHEDULER;
+      stopEngineScheduler();
+    }
+  });
+});
 
 describe("engine runs", () => {
   it("react to a new post once: an action with Undo, then Redo", async () => {

@@ -120,6 +120,44 @@ async function HomeFeed({ searchParams }: { searchParams: PageProps<"/">["search
 }
 
 const fmt = (n: number) => n.toLocaleString("en-US");
+const clock = (iso: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: false });
+
+const NOT_RUNNING: Record<string, string> = {
+  off: "The engine's background check is turned off for this server, so nothing runs on its own.",
+  never_started: "Its background check didn't start in this server, so nothing runs on its own. Restart the app to start it.",
+  stalled: "Its background check has stopped, so nothing runs on its own. Restart the app to start it again.",
+};
+
+/** Whether the engine is actually running in this server, and what its last look found. Never silent. */
+function EngineHeartbeat({ engine }: { engine: TodayFacts["engine"] }) {
+  const health = engine.scheduler;
+  return (
+    <div className="mt-2 flex flex-col gap-1 text-dna-xs text-dna-titanium" data-engine-heartbeat={health.state}>
+      {health.state === "running" ? (
+        <p>
+          Engine running{health.lastBeatAt ? (
+            <>
+              {" "}· checked <span className="font-dna-mono text-dna-ivory tabular-nums">{clock(health.lastBeatAt)}</span>
+            </>
+          ) : null}
+        </p>
+      ) : (
+        <p role="status" className="flex items-start gap-1.5 font-medium text-dna-amber">
+          <span aria-hidden className="mt-1 size-2 shrink-0 rotate-45 bg-dna-amber" />
+          <span>
+            Engine idle: not running. {NOT_RUNNING[health.reason]}
+            {health.lastBeatAt ? ` Last check ${clock(health.lastBeatAt)}.` : ""}
+          </span>
+        </p>
+      )}
+      {engine.lastLook ? (
+        <p>
+          <span className="font-dna-mono text-dna-ivory tabular-nums">{clock(engine.lastLook.at)}</span> {engine.lastLook.text}
+        </p>
+      ) : null}
+    </div>
+  );
+}
 
 function todayRows(today: TodayFacts) {
   return [
@@ -181,6 +219,7 @@ function TodayPanel({ today }: { today: TodayFacts }) {
             "No check-ins scheduled"
           )}
         </p>
+        <EngineHeartbeat engine={e} />
         <CheckInNow disabled={!e.hasProvider} title={e.hasProvider ? "Ask the engine to look now" : "Set up an AI provider first"} />
         <p className="mt-4 border-t border-dna-line-faint pt-3 text-dna-xs text-dna-titanium">
           <Link href="/settings#engine" className="underline decoration-dna-line-strong underline-offset-[3px]">
