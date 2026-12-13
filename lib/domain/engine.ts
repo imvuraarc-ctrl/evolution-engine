@@ -170,9 +170,17 @@ export function containsForbiddenPhrase(text: string): string | null {
 
 export type KnownSources = Record<SourceKind, ReadonlySet<string>>;
 
+/**
+ * Removes bracketed hints a model copied from the reply format into its own text, such as
+ * "<one or two kind sentences to the person>Try setting aside…". Used on replies and on display.
+ */
+export function stripPlaceholders(value: string): string {
+  return value.replace(/<[^<>]{1,80}>/g, " ").replace(/\s+/g, " ").trim();
+}
+
 function text(value: unknown, max: number): string | null {
   if (typeof value !== "string") return null;
-  const trimmed = value.replace(/\s+/g, " ").trim();
+  const trimmed = stripPlaceholders(value);
   return trimmed.length === 0 ? null : trimmed.slice(0, max);
 }
 
@@ -186,6 +194,20 @@ function extractJson(reply: string): unknown {
   } catch {
     return undefined;
   }
+}
+
+/**
+ * A copied placeholder rather than words of the model's own: no letters ("..."), a bracketed hint
+ * ("<one thing you learned>"), or the format's own wording. Small local models do copy them.
+ */
+export function isPlaceholderText(value: string): boolean {
+  const t = value.trim();
+  return !/\p{L}{2}/u.test(t) || /^[<[{][\s\S]*[>\]}]$/.test(t) || /^(one or two kind sentences|one thing you learned|short task title|what to do|an id from the data)\b/i.test(t);
+}
+
+/** The engine's own sentence for a card whose text was a placeholder but whose action is real. */
+function bodyForAction(action: ProposedAction): string {
+  return action.kind === "create_task" ? `A task could help with this: “${action.title}”.` : `An objective could help with this: “${action.title}”.`;
 }
 
 export function parseEngineReply(reply: string, known: KnownSources, maxCards: number): ParsedReply {
@@ -202,13 +224,9 @@ export function parseEngineReply(reply: string, known: KnownSources, maxCards: n
     }
     if (!item || typeof item !== "object") continue;
     const card = item as Record<string, unknown>;
-    const body = text(card.body, 400)?.replaceAll("!", ".");
-    // A copied placeholder ("...") is not a card: real text has letters.
-    if (!body || !/\p{L}{2}/u.test(body) || /^<[^>]*>$/.test(body)) {
-      dropped.push("a card with no text");
-      continue;
-    }
-    const forbidden = containsForbiddenPhrase(body);
+    const written = text(card.body, 400)?.replaceAll("!", ".") ?? null;
+    const ownWords = written !== null && !isPlaceholderText(written) ? written : null;
+    const forbidden = ownWords ? containsForbiddenPhrase(ownWords) : null;
     if (forbidden) {
       dropped.push(`a card with pressuring words (“${forbidden}”)`);
       continue;
@@ -234,13 +252,21 @@ export function parseEngineReply(reply: string, known: KnownSources, maxCards: n
         dropped.push(`a card asking for “${String(a.kind).slice(0, 40)}”, which the engine may not do`);
         continue;
       }
-      const title = text(a.title, 120);
+      const rawTitle = text(a.title, 120);
+      const title = rawTitle && !isPlaceholderText(rawTitle) && !containsForbiddenPhrase(rawTitle) ? rawTitle : null;
       const projectId = typeof a.projectId === "string" && known.project.has(a.projectId) ? a.projectId : null;
       if (title && (a.kind === "create_task" || projectId)) {
         action = { kind: a.kind as AutonomousActionKind, title, description: text(a.description, 1_000) ?? "", projectId };
       } else {
         dropped.push("an action without a title or project");
       }
+    }
+    // A placeholder instead of the card's text: an action with a real title still speaks for itself,
+    // in the engine's own fixed words; without one there is nothing to show.
+    const body = ownWords ?? (action ? bodyForAction(action) : null);
+    if (!body) {
+      dropped.push("a card with no text of its own");
+      continue;
     }
     cards.push({ body, confidence, sources, action, mode: action && confidence !== "tentative" ? "act" : "suggest" });
   }
@@ -250,7 +276,7 @@ export function parseEngineReply(reply: string, known: KnownSources, maxCards: n
     if (insights.length >= 3 || !item || typeof item !== "object") break;
     const i = item as Record<string, unknown>;
     const statement = text(i.statement, 200);
-    if (!statement || containsForbiddenPhrase(statement)) continue;
+    if (!statement || isPlaceholderText(statement) || containsForbiddenPhrase(statement)) continue;
     insights.push({
       statement,
       sourceKind: SOURCE_KINDS.includes(i.source_kind as SourceKind) ? (i.source_kind as SourceKind) : "post",

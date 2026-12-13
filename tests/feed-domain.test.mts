@@ -12,6 +12,8 @@ import {
   engineDailyTokenLimit,
   isQuiet,
   mayReact,
+  isPlaceholderText,
+  stripPlaceholders,
   parseEngineReply,
   rankFeed,
   type EngineSettings,
@@ -185,13 +187,39 @@ describe("reading the engine's reply", () => {
     }
   });
 
-  it("drops a card that only copies a placeholder from the format", () => {
-    for (const body of ["...", "…", "<one or two kind sentences to the person>"]) {
-      const reply = JSON.stringify({ cards: [{ body, confidence: "sure", sources: [{ kind: "post", id: "post-1" }], action: { kind: "create_task", title: "Water the tomatoes" } }] });
-      const parsed = parseEngineReply(reply, known, 2);
-      assert.equal(parsed.ok, true);
-      if (parsed.ok) assert.equal(parsed.cards.length, 0, body);
+  it("a copied placeholder is never shown as the engine's words or kept as something it learned", () => {
+    // The owner's first real reply from the local model (2026-12-12): the card text and an insight were the format's placeholders.
+    const owner = JSON.stringify({
+      cards: [{ body: "<one or two kind sentences to the person>", confidence: "tentative", sources: [{ kind: "post", id: "post-1" }], action: { kind: "create_task", title: "Review Study Schedule", description: "Create a study schedule." } }],
+      insights: [{ statement: "<one thing you learned>", source_kind: "post", confidence: "tentative" }],
+    });
+    const parsed = parseEngineReply(owner, known, 2);
+    assert.equal(parsed.ok, true);
+    if (!parsed.ok) return;
+    // The real action survives, in the engine's own fixed words; the placeholder insight does not.
+    assert.equal(parsed.cards.length, 1);
+    assert.equal(parsed.cards[0].body, "A task could help with this: “Review Study Schedule”.");
+    assert.equal(parsed.cards[0].action?.title, "Review Study Schedule");
+    assert.equal(parsed.cards[0].mode, "suggest", "tentative still only suggests");
+    assert.equal(parsed.insights.length, 0);
+
+    // Without a real action, a placeholder card has nothing to show.
+    for (const body of ["...", "…", "<one or two kind sentences to the person>", "[your words]"]) {
+      for (const action of [undefined, { kind: "create_task", title: "<short task title>" }]) {
+        const reply = JSON.stringify({ cards: [{ body, confidence: "sure", sources: [{ kind: "post", id: "post-1" }], action }] });
+        const result = parseEngineReply(reply, known, 2);
+        assert.equal(result.ok && result.cards.length, 0, `${body} / ${action?.title ?? "no action"}`);
+      }
     }
+    assert.equal(isPlaceholderText("Water the tomatoes each evening."), false);
+
+    // The owner's 13:00 check-in: the placeholder glued in front of the model's own sentence.
+    const glued = JSON.stringify({
+      cards: [{ body: "<one or two kind sentences to the person>Try setting aside some dedicated study time today.", confidence: "fairly", sources: [{ kind: "post", id: "post-1" }] }],
+    });
+    const cleaned = parseEngineReply(glued, known, 2);
+    assert.equal(cleaned.ok && cleaned.cards[0]?.body, "Try setting aside some dedicated study time today.");
+    assert.equal(stripPlaceholders("Why: <one thing you learned> Gardens at dusk."), "Why: Gardens at dusk.");
   });
 
   it("refuses a reply that is not JSON", () => {
