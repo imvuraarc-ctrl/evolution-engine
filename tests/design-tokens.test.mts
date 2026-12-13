@@ -186,6 +186,19 @@ describe("Console 2050 boundaries", () => {
     assert.deepEqual(hits, []);
   });
 
+  it("the public name is Evo Engine: the old name never shows in what people see (comments aside)", () => {
+    const scanned = [...everyFile(path.join(root, "app")), ...everyFile(path.join(root, "components")), path.join(root, "lib", "domain", "permissions.ts")];
+    const hits = scanned
+      .filter((file) => /\.(tsx?|css)$/.test(file))
+      .flatMap((file) =>
+        readFileSync(file, "utf8")
+          .split(/\r?\n/)
+          .filter((line) => /evolution engine|>Evolution<\/span>/i.test(line) && !/^\s*(\*|\/\/|\/\*)/.test(line))
+          .map((line) => `${path.relative(root, file)}: ${line.trim()}`),
+      );
+    assert.deepEqual(hits, []);
+  });
+
   it("the social layer's cultural inspirations and the trade-route name stay in docs/social only", () => {
     const named = /spacehey|friend ?project|friend ?rewind|\bameba\b|silk ?road/i;
     const scanned = ["app", "components", "lib", "server", "e2e", "public"]

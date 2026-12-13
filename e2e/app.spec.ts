@@ -92,8 +92,10 @@ test("every main page loads without browser errors and shows its empty state", a
     await shot(page, `empty-${entry.name}`);
   }
 
-  // The top navigation reaches every section, Home first.
+  // The top navigation reaches every section, Home first, under the public name.
   await page.goto("/");
+  await expect(page).toHaveTitle(/Evo Engine$/);
+  await expect(page.getByRole("banner").getByRole("link", { name: "Evo Engine — Home" })).toBeVisible();
   const nav = page.getByRole("banner").getByRole("navigation", { name: "Workspace" });
   for (const label of ["Home", "Evolution Lab", "Agents", "Projects", "Objectives", "Activity", "Settings"]) {
     await expect(nav.getByRole("link", { name: label, exact: true })).toBeVisible();

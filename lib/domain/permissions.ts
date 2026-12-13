@@ -171,7 +171,7 @@ export const ACTIONS = {
   "external.execute": {
     tier: "protected",
     label: "Act in external apps or accounts",
-    description: "Send messages or change anything in apps and accounts outside Evolution Engine. Not available.",
+    description: "Send messages or change anything in apps and accounts outside Evo Engine. Not available.",
     agentAllowed: false,
     engineAllowed: false,
     enabled: false,

@@ -14,10 +14,10 @@ export function TopBar() {
   return (
     <header className="dna-frame-bar sticky top-0 z-30">
       <div className="mx-auto flex h-16 max-w-[90rem] items-center justify-between gap-3 px-4 md:px-6">
-        <Link href="/" className="flex shrink-0 items-center gap-2.5 rounded-dna-control px-1 py-1" aria-label="Evolution Engine — Home">
+        <Link href="/" className="flex shrink-0 items-center gap-2.5 rounded-dna-control px-1 py-1" aria-label="Evo Engine — Home">
           <Meridian size={28} ringTone="graphite" node="graphite" tickTone="steel" />
           <span aria-hidden="true" className="hidden flex-col leading-tight min-[1240px]:flex">
-            <span className="text-dna-sm font-semibold tracking-tight text-dna-on-ceramic">Evolution</span>
+            <span className="text-dna-sm font-semibold tracking-tight text-dna-on-ceramic">Evo</span>
             <span className="text-[0.6rem] font-semibold tracking-[0.3em] text-dna-titanium-on-ceramic">ENGINE</span>
           </span>
         </Link>

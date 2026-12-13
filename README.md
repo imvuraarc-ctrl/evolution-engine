@@ -1,6 +1,6 @@
-# Evolution Engine
+# Evo Engine
 
-Evolution Engine is a personal workspace that turns objectives into organized work. You keep projects
+Evo Engine (formerly Evolution Engine) is a personal workspace that turns objectives into organized work. You keep projects
 and objectives in it, ask the **Evolution Lab** about them or have it propose plans that you approve,
 and hand written tasks to a small team of AI **agents** under your supervision. It runs on your own
 computer, stores everything in a local SQLite file, and can use a local model (Ollama) so nothing

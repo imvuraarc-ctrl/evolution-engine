@@ -62,9 +62,9 @@ export default function SocialPreviewPage() {
     <div className="mx-auto flex max-w-[75rem] flex-col gap-16 px-5 py-12 sm:px-8 md:py-16">
       <header className="flex flex-col gap-6">
         <div className="flex items-center gap-4">
-          <Meridian size={40} label="Evolution Engine mark" />
+          <Meridian size={40} label="Evo Engine mark" />
           <span className="flex flex-col leading-tight">
-            <span className="text-dna-md font-semibold tracking-tight text-dna-ivory">Evolution Engine</span>
+            <span className="text-dna-md font-semibold tracking-tight text-dna-ivory">Evo Engine</span>
             <span className="dna-eyebrow">Social layer · concept preview</span>
           </span>
         </div>

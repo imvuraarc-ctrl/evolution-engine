@@ -25,12 +25,12 @@ const dnaDot = Doto({ subsets: ["latin"], variable: "--dna-font-dot", axes: ["RO
 
 export const metadata: Metadata = {
   title: {
-    template: "%s · Evolution Engine",
-    default: "Evolution Engine",
+    template: "%s · Evo Engine",
+    default: "Evo Engine",
   },
   description:
-    "Evolution Engine turns human objectives into real-world execution — an open, policy-governed workspace for connected apps and AI agent teams.",
-  applicationName: "Evolution Engine",
+    "Evo Engine turns human objectives into real-world execution — an open, policy-governed workspace for connected apps and AI agent teams.",
+  applicationName: "Evo Engine",
 };
 
 export const viewport: Viewport = {

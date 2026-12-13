@@ -91,7 +91,7 @@ function Shell({
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-2 text-dna-sm font-semibold text-dna-on-ceramic">
             <Meridian size={20} ringTone="graphite" node="graphite" />
-            Evolution Engine
+            Evo Engine
           </span>
           <span className="dna-btn dna-btn-ceramic min-h-9 px-3 text-dna-xs">
             <Icon name="menu" className="size-4" />
@@ -106,7 +106,7 @@ function Shell({
         <span className="flex items-center gap-3 px-2">
           <Meridian size={28} ringTone="graphite" node="graphite" tickTone="steel" />
           <span className="flex flex-col leading-tight">
-            <span className="text-dna-sm font-semibold tracking-tight text-dna-on-ceramic">Evolution</span>
+            <span className="text-dna-sm font-semibold tracking-tight text-dna-on-ceramic">Evo</span>
             <span className="text-[0.64rem] font-semibold tracking-[0.3em] text-dna-titanium-on-ceramic">ENGINE</span>
           </span>
         </span>
@@ -164,7 +164,7 @@ function ObsidianShell({ active, children }: { active: string; children: ReactNo
       <div className="flex items-center justify-between border-b border-dna-line-faint px-4 py-3 @4xl:hidden">
         <span className="flex items-center gap-2 text-dna-sm font-semibold text-dna-ivory">
           <Meridian size={20} />
-          Evolution Engine
+          Evo Engine
         </span>
         <span className="dna-btn dna-btn-secondary min-h-9 px-3 text-dna-xs">
           <Icon name="menu" className="size-4" />
@@ -175,7 +175,7 @@ function ObsidianShell({ active, children }: { active: string; children: ReactNo
         <span className="flex items-center gap-3 px-2">
           <Meridian size={28} />
           <span className="flex flex-col leading-tight">
-            <span className="text-dna-sm font-semibold tracking-tight text-dna-ivory">Evolution</span>
+            <span className="text-dna-sm font-semibold tracking-tight text-dna-ivory">Evo</span>
             <span className="text-[0.64rem] font-semibold tracking-[0.3em] text-dna-titanium">ENGINE</span>
           </span>
         </span>

@@ -30,7 +30,7 @@ export default function WorkspaceLayout({ children }: LayoutProps<"/">) {
             <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 md:px-10 md:py-12">{children}</div>
           </main>
           <footer className="px-6 py-5 text-center text-[0.7rem] tracking-[0.2em] text-dna-on-ceramic">
-            EVOLUTION ENGINE · BUILT TO EVOLVE
+            EVO ENGINE · BUILT TO EVOLVE
           </footer>
           <TabBar />
         </div>
