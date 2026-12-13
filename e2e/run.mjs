@@ -42,6 +42,9 @@ const runDir = mkdtempSync(path.join(tmpdir(), "ee-e2e-"));
 console.log(`End-to-end database folder for this run: ${runDir}`);
 let status = 1;
 try {
+  // Every run starts from a v5 database, as the owner's did, and the app migrates it on first use.
+  const made = spawnSync(process.execPath, ["--import", "./tests/support/register.mjs", "e2e/support/make-v5-database.mts", path.join(runDir, "e2e.sqlite")], { cwd: root, stdio: "inherit" });
+  if (made.status !== 0) throw new Error("Could not create the v5 database for this run.");
   status = run("node_modules/@playwright/test/cli.js", ["test", ...playwrightArgs], { ...process.env, E2E_RUN_DIR: runDir, ...(devMode ? { E2E_MODE: "dev" } : {}) });
 } finally {
   try {

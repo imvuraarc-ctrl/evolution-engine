@@ -7,6 +7,8 @@
 // `next dev`.
 import { expect, test, type Page } from "@playwright/test";
 import { APP_BACKDROPS, describeFailures, findLowContrastText } from "./support/contrast";
+import path from "node:path";
+import { realPostGetsItsReaction } from "./support/production-timing";
 import { sweepScreens } from "./support/screens";
 
 const PAGES = [
@@ -35,6 +37,14 @@ function watchProblems(page: Page): string[] {
   page.on("pageerror", (error) => problems.push(`uncaught: ${error.message}`));
   return problems;
 }
+
+// Runs first, on the run's database as the app migrated it from v5; dev mode keeps the real timings.
+test("dev mode: a real post on a freshly migrated database gets its reaction with the production timings", async ({ page }) => {
+  test.setTimeout(5 * 60_000);
+  const runDir = process.env.E2E_RUN_DIR;
+  if (!runDir) throw new Error("E2E_RUN_DIR is not set");
+  await realPostGetsItsReaction(page, "", path.join(runDir, "e2e.sqlite"));
+});
 
 for (const width of WIDTHS) {
   test(`dev mode at ${width}px: key pages hydrate with no errors or warnings`, async ({ page }) => {
