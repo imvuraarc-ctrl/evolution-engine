@@ -209,6 +209,7 @@ export function lastLookText(look: engineRepo.LastLook): string {
     return made === 0 ? `${what}: nothing worth a card this time.` : `${what}: ${made} ${made === 1 ? "card" : "cards"}.`;
   }
   if (look.status === "skipped") return `${what}: skipped. ${look.message ?? ""}`.trim();
+  if (look.code === "invalid_output") return `${what}: no usable reply from the model, even after one retry, so nothing was shown.`;
   return `${what}: it didn't finish. ${look.message ?? ""}`.trim();
 }
 

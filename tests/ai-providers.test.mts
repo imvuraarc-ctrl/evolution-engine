@@ -133,6 +133,14 @@ describe("local provider (Ollama-compatible)", () => {
     assert.equal("response_format" in calls[1].body, false);
   });
 
+  it("asks for the exact structure when the caller gives a JSON schema (structured outputs)", async () => {
+    configure(LOCAL_ENV);
+    mockFetch(() => responses.openaiLike);
+    const schema = { type: "object", properties: { cards: { type: "array" } }, required: ["cards"] };
+    await providerFor(null).generate(request({ responseFormat: { name: "engine_reply", schema } }));
+    assert.deepEqual(calls[0].body.response_format, { type: "json_schema", json_schema: { name: "engine_reply", strict: true, schema } });
+  });
+
   it("times out at LOCAL_AI_TIMEOUT_MS", async () => {
     configure({ ...LOCAL_ENV, LOCAL_AI_TIMEOUT_MS: "1000" });
     mockFetch(() => responses.openaiLike, 5_000);
@@ -178,6 +186,13 @@ describe("cloud providers are unchanged", () => {
     assert.equal("max_tokens" in call.body, false);
     assert.equal("response_format" in call.body, false);
     assert.equal(call.headers.authorization, "Bearer dummy-openai");
+  });
+
+  it("OpenAI ignores a JSON schema too: cloud adapters are unchanged", async () => {
+    configure(CLOUD_ENV);
+    mockFetch(() => responses.openaiLike);
+    await providerFor("openai").generate(request({ responseFormat: { name: "engine_reply", schema: { type: "object" } } }));
+    assert.equal("response_format" in calls[0].body, false);
   });
 
   it("Anthropic keeps its Messages format and ignores the JSON hint", async () => {

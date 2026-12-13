@@ -18,11 +18,16 @@ export type GenerateRequest = {
   maxOutputTokens: number;
   /**
    * Asks for a JSON object where the provider supports a JSON output mode
-   * (currently only the local provider). A hint only: providers without
-   * support ignore it, and callers must still validate the output.
+   * (currently only the local provider). With a schema, the local provider
+   * asks the runtime to keep the reply to exactly that structure (Ollama's
+   * structured outputs). A hint only: providers without support ignore it,
+   * and callers must still validate the output.
    */
-  responseFormat?: "json";
+  responseFormat?: "json" | JsonSchemaFormat;
 };
+
+/** A named JSON schema the reply must follow (structured outputs). */
+export type JsonSchemaFormat = { name: string; schema: Record<string, unknown> };
 
 export type GenerateResult = {
   text: string;

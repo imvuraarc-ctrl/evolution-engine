@@ -145,7 +145,9 @@ function EngineHeartbeat({ engine }: { engine: TodayFacts["engine"] }) {
         <p role="status" className="flex items-start gap-1.5 font-medium text-dna-amber">
           <span aria-hidden className="mt-1 size-2 shrink-0 rotate-45 bg-dna-amber" />
           <span>
-            Engine idle: not running. {NOT_RUNNING[health.reason]}
+            {health.state === "outdated"
+              ? "Engine needs a restart. It is still running the code from before the app was updated. Restart the app to load the update."
+              : `Engine idle: not running. ${NOT_RUNNING[health.reason]}`}
             {health.lastBeatAt ? ` Last check ${clock(health.lastBeatAt)}.` : ""}
           </span>
         </p>

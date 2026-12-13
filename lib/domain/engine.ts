@@ -210,10 +210,65 @@ function bodyForAction(action: ProposedAction): string {
   return action.kind === "create_task" ? `A task could help with this: “${action.title}”.` : `An objective could help with this: “${action.title}”.`;
 }
 
+/**
+ * The exact reply structure parseEngineReply expects, as a JSON schema. The local runtime is asked to
+ * keep the model to it (structured outputs), so the model fills in fields instead of copying a format;
+ * parseEngineReply still checks everything, as the backup layer.
+ */
+export function engineReplySchema(maxCards: number): Record<string, unknown> {
+  const confidence = { type: "string", enum: [...CONFIDENCES] };
+  const card = {
+    type: "object",
+    properties: {
+      body: { type: "string", minLength: 10, maxLength: 400 },
+      confidence,
+      sources: {
+        type: "array",
+        minItems: 1,
+        maxItems: 6,
+        items: {
+          type: "object",
+          properties: { kind: { type: "string", enum: [...SOURCE_KINDS] }, id: { type: "string", minLength: 1 } },
+          required: ["kind", "id"],
+          additionalProperties: false,
+        },
+      },
+      action: {
+        type: "object",
+        properties: {
+          kind: { type: "string", enum: [...AUTONOMOUS_ACTION_KINDS] },
+          title: { type: "string", minLength: 3, maxLength: 120 },
+          description: { type: "string", maxLength: 1_000 },
+          projectId: { type: "string" },
+        },
+        required: ["kind", "title", "description"],
+        additionalProperties: false,
+      },
+    },
+    required: ["body", "confidence", "sources"],
+    additionalProperties: false,
+  };
+  const insight = {
+    type: "object",
+    properties: { statement: { type: "string", minLength: 5, maxLength: 200 }, source_kind: { type: "string", enum: [...SOURCE_KINDS] }, confidence },
+    required: ["statement", "source_kind", "confidence"],
+    additionalProperties: false,
+  };
+  return {
+    type: "object",
+    properties: { cards: { type: "array", maxItems: maxCards, items: card }, insights: { type: "array", maxItems: 3, items: insight } },
+    required: ["cards", "insights"],
+    additionalProperties: false,
+  };
+}
+
 export function parseEngineReply(reply: string, known: KnownSources, maxCards: number): ParsedReply {
   const data = extractJson(reply);
   if (!data || typeof data !== "object") return { ok: false, reason: "The reply was not the expected JSON." };
   const raw = data as { cards?: unknown; insights?: unknown };
+  if (!Array.isArray(raw.cards) || (raw.insights !== undefined && !Array.isArray(raw.insights))) {
+    return { ok: false, reason: "The reply did not have the engine's reply structure." };
+  }
   const dropped: string[] = [];
   const cards: ParsedCard[] = [];
 

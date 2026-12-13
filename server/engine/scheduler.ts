@@ -27,6 +27,13 @@ const TICK_MS = Number(process.env.EVOLUTION_ENGINE_TICK_MS) > 0 ? Number(proces
 /** A run still "running" after this long was cut off by a stopped server. */
 const STALE_MS = 20 * 60_000;
 
+/**
+ * The version of the scheduler's and the engine's run code. A running timer keeps the code it was started
+ * with until the app restarts (a dev server's hot reload does not replace it), so Today can say "restart"
+ * when the timer is older than the code. Raise it when the scheduler or the engine's run code changes.
+ */
+export const SCHEDULER_CODE_VERSION = 2;
+
 type SchedulerState = {
   timer: ReturnType<typeof setInterval> | null;
   busy: boolean;
@@ -34,6 +41,8 @@ type SchedulerState = {
   startedAt: number | null;
   beatAt: number | null;
   busySince: number | null;
+  /** SCHEDULER_CODE_VERSION of the code that started the timer (absent before version 2). */
+  version?: number;
 };
 
 const globalState = globalThis as typeof globalThis & { __evolutionEngineScheduler?: SchedulerState };
@@ -53,6 +62,7 @@ export function startEngineScheduler(): void {
   const state = (globalState.__evolutionEngineScheduler ??= { timer: null, busy: false, startedAt: null, beatAt: null, busySince: null });
   if (state.timer || process.env.EVOLUTION_ENGINE_SCHEDULER === "off") return;
   state.startedAt = Date.now();
+  state.version = SCHEDULER_CODE_VERSION;
   state.timer = setInterval(() => {
     if (state.busy) return;
     state.busy = true;
@@ -73,6 +83,8 @@ export function startEngineScheduler(): void {
 
 export type SchedulerHealth =
   | { state: "running"; lastBeatAt: string | null }
+  /** Running, but with the code from before the app was updated: a restart loads the update. */
+  | { state: "outdated"; lastBeatAt: string | null }
   | { state: "not_running"; reason: "off" | "never_started" | "stalled"; lastBeatAt: string | null };
 
 /**
@@ -83,6 +95,7 @@ export function schedulerHealth(now = Date.now()): SchedulerHealth {
   const state = globalState.__evolutionEngineScheduler;
   const lastBeatAt = state?.beatAt ? new Date(state.beatAt).toISOString() : null;
   if (process.env.EVOLUTION_ENGINE_SCHEDULER === "off") return { state: "not_running", reason: "off", lastBeatAt };
+  if (state?.timer && state.version !== SCHEDULER_CODE_VERSION) return { state: "outdated", lastBeatAt };
   if (!state?.timer || state.startedAt === null) return { state: "not_running", reason: "never_started", lastBeatAt };
   if (state.busySince !== null) return now - state.busySince < STALE_MS ? { state: "running", lastBeatAt } : { state: "not_running", reason: "stalled", lastBeatAt };
   const last = state.beatAt ?? state.startedAt;

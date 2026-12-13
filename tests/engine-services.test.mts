@@ -27,7 +27,7 @@ import { approveRequest, declineRequest } from "@/server/services/approvals";
 import * as engine from "@/server/services/engine";
 import { createRunAgentPolicy, duePolicies, runPolicy, setPolicyEnabled } from "@/server/services/engine-policies";
 import { createPost, deletePost, setPostAnalysable } from "@/server/services/posts";
-import { schedulerHealth, startEngineScheduler, stopEngineScheduler, tick } from "@/server/engine/scheduler";
+import { SCHEDULER_CODE_VERSION, schedulerHealth, startEngineScheduler, stopEngineScheduler, tick } from "@/server/engine/scheduler";
 import { lastLookText } from "@/server/services/home";
 import { engineContext, type WorkspaceContext } from "@/server/workspace-context";
 
@@ -38,6 +38,10 @@ let wsSeq = 0;
 
 /** What the fake engine model replies next, and every prompt it was sent. */
 let engineReply = '{"cards":[],"insights":[]}';
+/** Replies used first, one per engine call, before falling back to engineReply. */
+let engineReplies: string[] = [];
+/** The request bodies the engine sent. */
+let engineBodies: Record<string, unknown>[] = [];
 let prompts: string[] = [];
 let fetchUrls: string[] = [];
 
@@ -51,12 +55,15 @@ before(() => {
   Object.assign(process.env, { EVOLUTION_ENGINE_DB_PATH: path.join(dir, "test.sqlite"), ...LOCAL });
   globalThis.fetch = (async (url: string | URL | Request, init: RequestInit = {}) => {
     fetchUrls.push(String(url));
-    const body = JSON.parse(String(init.body)) as { messages: { role: string; content: string }[] };
+    const body = JSON.parse(String(init.body)) as { messages: { role: string; content: string }[] } & Record<string, unknown>;
     const system = body.messages.find((m) => m.role === "system")?.content ?? "";
     const user = body.messages.filter((m) => m.role === "user").map((m) => m.content).join("\n");
     const isEngine = system.includes("You are the engine inside Evolution Engine");
-    if (isEngine) prompts.push(user);
-    const content = isEngine ? engineReply : `Result of ${/^Task: (.*)$/m.exec(user)?.[1] ?? "?"}`;
+    if (isEngine) {
+      prompts.push(user);
+      engineBodies.push(body);
+    }
+    const content = isEngine ? (engineReplies.shift() ?? engineReply) : `Result of ${/^Task: (.*)$/m.exec(user)?.[1] ?? "?"}`;
     return new Response(
       JSON.stringify({ model: "test-model", choices: [{ index: 0, message: { role: "assistant", content }, finish_reason: "stop" }], usage: { prompt_tokens: 300, completion_tokens: 100 } }),
       { status: 200, headers: { "content-type": "application/json" } },
@@ -74,6 +81,8 @@ after(() => {
 
 beforeEach(() => {
   engineReply = '{"cards":[],"insights":[]}';
+  engineReplies = [];
+  engineBodies = [];
   prompts = [];
   fetchUrls = [];
   Object.assign(process.env, LOCAL);
@@ -273,6 +282,11 @@ describe("the owner's first real post (2026-12-12)", () => {
       assert.equal(schedulerHealth().state, "running");
       // No beat for longer than three ticks (or two minutes): stalled, said plainly.
       assert.deepEqual(schedulerHealth(Date.now() + 10 * 60_000), { state: "not_running", reason: "stalled", lastBeatAt: null });
+      // A timer started by code from before an update keeps running the old code: say "restart".
+      const live = (globalThis as { __evolutionEngineScheduler?: { version?: number } }).__evolutionEngineScheduler!;
+      delete live.version;
+      assert.equal(schedulerHealth().state, "outdated");
+      live.version = SCHEDULER_CODE_VERSION;
       process.env.EVOLUTION_ENGINE_SCHEDULER = "off";
       const off = schedulerHealth();
       assert.equal(off.state === "not_running" ? off.reason : null, "off");
@@ -280,6 +294,81 @@ describe("the owner's first real post (2026-12-12)", () => {
       delete process.env.EVOLUTION_ENGINE_SCHEDULER;
       stopEngineScheduler();
     }
+  });
+});
+
+/** A JSON schema, read loosely in the assertions below. */
+type Schema = { required?: string[]; maxItems?: number; minItems?: number; maxLength?: number; enum?: string[]; items: Schema; properties: Record<string, Schema> };
+
+describe("the engine's reply structure (structured outputs)", () => {
+  const goodReply = (postId: string) =>
+    JSON.stringify({ cards: [{ body: "Your notes on the tomatoes show a watering gap on hot days.", confidence: "fairly", sources: [{ kind: "post", id: postId }] }], insights: [] });
+
+  it("asks the local model for exactly the reply structure the parser expects", async () => {
+    const { id, owner } = workspace();
+    const postId = post(owner, "Tomatoes wilt on hot afternoons.");
+    engineReply = goodReply(postId);
+    const outcome = await engine.runEngine(id, { trigger: "manual", slot: "s1", focusPostId: null });
+    assert.equal(outcome.status, "ran");
+    const format = engineBodies[0]?.response_format as { type: string; json_schema: { name: string; strict: boolean; schema: Schema } };
+    assert.equal(format.type, "json_schema");
+    assert.equal(format.json_schema.name, "engine_reply");
+    assert.equal(format.json_schema.strict, true);
+    const schema = format.json_schema.schema;
+    assert.deepEqual(schema.required, ["cards", "insights"]);
+    assert.equal(schema.properties.cards.maxItems, 2);
+    const card = schema.properties.cards.items;
+    assert.deepEqual(card.required, ["body", "confidence", "sources"]);
+    assert.deepEqual(card.properties.confidence.enum, ["tentative", "fairly", "sure"]);
+    assert.equal(card.properties.body.maxLength, 400);
+    assert.equal(card.properties.sources.minItems, 1);
+    assert.deepEqual(card.properties.action.properties.kind.enum, ["create_task", "create_objective"]);
+    assert.equal(schema.properties.insights.maxItems, 3);
+  });
+
+  it("valid JSON becomes a card on the first call", async () => {
+    const { id, owner } = workspace();
+    const postId = post(owner, "Tomatoes wilt on hot afternoons.");
+    engineReply = goodReply(postId);
+    const outcome = await engine.runEngine(id, { trigger: "manual", slot: "s2", focusPostId: null });
+    assert.deepEqual(outcome.status === "ran" ? [outcome.cards, engineBodies.length] : outcome, [1, 1]);
+  });
+
+  it("invalid JSON or a reply without the structure is retried once, and the retry's card is used", async () => {
+    for (const bad of ["Sure! Here are some cards: cards = [...]", '{"cards":"none"}']) {
+      const { id, owner } = workspace();
+      const postId = post(owner, "Tomatoes wilt on hot afternoons.");
+      engineReplies = [bad];
+      engineReply = goodReply(postId);
+      const outcome = await engine.runEngine(id, { trigger: "manual", slot: "s3", focusPostId: null });
+      assert.equal(engineBodies.length, 2, `one retry after: ${bad}`);
+      assert.equal(outcome.status === "ran" ? outcome.cards : -1, 1);
+      engineBodies = [];
+    }
+  });
+
+  it("a retry that also fails is recorded as 'no usable reply' and said on Today, never silently", async () => {
+    const { id, owner } = workspace();
+    post(owner, "Tomatoes wilt on hot afternoons.");
+    engineReply = "not json at all";
+    const outcome = await engine.runEngine(id, { trigger: "manual", slot: "s4", focusPostId: null });
+    assert.equal(outcome.status, "failed");
+    assert.equal(engineBodies.length, 2, "exactly one retry");
+    const look = engineRepo.lastLook(getDb(), id)!;
+    assert.equal(look.code, "invalid_output");
+    assert.equal(lastLookText(look), "Looked when you asked: no usable reply from the model, even after one retry, so nothing was shown.");
+  });
+
+  it("the retry stays inside the engine's limits: with its 2 requests this minute used, there is no retry", async () => {
+    const { id, owner, engine: engineCtx } = workspace();
+    post(owner, "Tomatoes wilt on hot afternoons.");
+    engineReply = "not json at all";
+    // One engine request already logged this minute: the run's own call is the second, so no third.
+    const earlier = engineRepo.claimRun(getDb(), id, { trigger: "manual", slot: "earlier", postId: null, provider: "local", model: "m" }, new Date().toISOString())!;
+    assert.ok(authorize(engineCtx, "engine.analyse", { engineRunId: earlier }).allowed);
+    const outcome = await engine.runEngine(id, { trigger: "manual", slot: "s5", focusPostId: null });
+    assert.equal(outcome.status, "failed");
+    assert.equal(engineBodies.length, 1, "no retry past the engine's 2 a minute");
   });
 });
 

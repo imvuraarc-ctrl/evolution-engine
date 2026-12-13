@@ -7,6 +7,7 @@ import {
   localDate,
   mayReact,
   minutesOf,
+  engineReplySchema,
   parseEngineReply,
   PAUSED_INDEFINITELY,
   reactionSlot,
@@ -228,20 +229,23 @@ export async function runEngine(workspaceId: string, options: RunOptions): Promi
       system,
       messages: [{ role: "user" as const, content: `${engineDataSection(snapshot, dataBudget)}\n\nReply with the JSON only.` }],
       maxOutputTokens: 600,
-      responseFormat: "json" as const,
+      // Structured outputs: the local runtime keeps the reply to the engine's structure (cloud adapters ignore it).
+      responseFormat: { name: "engine_reply", schema: engineReplySchema(maxCards) },
     };
     let result = await provider.generate(request);
     let parsed = parseEngineReply(result.text, known, maxCards);
     let inputTokens = result.usage.inputTokens ?? 0;
     let outputTokens = result.usage.outputTokens ?? 0;
-    if (!parsed.ok && authorize(ctx, "engine.analyse", { engineRunId: runId }).allowed) {
-      // One retry for a reply that broke the JSON format; otherwise no card.
+    // One retry for a reply that broke the JSON or the reply structure; otherwise no card. This run's
+    // first request now counts too (no engineRunId), so the retry stays inside the engine's 2 a minute.
+    if (!parsed.ok && authorize(ctx, "engine.analyse").allowed) {
       result = await provider.generate(request);
       parsed = parseEngineReply(result.text, known, maxCards);
       inputTokens += result.usage.inputTokens ?? 0;
       outputTokens += result.usage.outputTokens ?? 0;
     }
     if (!parsed.ok) {
+      // Never silent: Today's last-look line says there was no usable reply.
       engineRepo.finishRun(db, runId, { status: "failed", output: result.text, errorCode: "invalid_output", errorMessage: parsed.reason, inputTokens, outputTokens }, nowIso());
       return { status: "failed", reason: parsed.reason, runId };
     }

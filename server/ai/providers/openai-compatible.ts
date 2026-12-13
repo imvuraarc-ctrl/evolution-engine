@@ -17,7 +17,7 @@ type Options = {
   tokenLimitField?: "max_completion_tokens" | "max_tokens";
   /** Request timeout. Defaults to the shared cloud timeout. */
   timeoutMs?: number;
-  /** Send `response_format: json_object` when a request asks for JSON. */
+  /** Send `response_format` (json_object, or json_schema with a schema) when a request asks for JSON. */
   jsonMode?: boolean;
 };
 
@@ -51,8 +51,12 @@ export function createOpenAICompatibleProvider(options: Options): ProviderAdapte
           ...request.messages.map((m) => ({ role: m.role, content: m.content })),
         ],
       };
-      // JSON mode constrains syntax only; callers still validate the content.
+      // JSON mode constrains syntax only; a schema also constrains the structure. Callers still validate.
       if (jsonMode && request.responseFormat === "json") payload.response_format = { type: "json_object" };
+      else if (jsonMode && typeof request.responseFormat === "object") {
+        const { name, schema } = request.responseFormat;
+        payload.response_format = { type: "json_schema", json_schema: { name, strict: true, schema } };
+      }
 
       const body = await postJson(id, endpoint, apiKey ? { authorization: `Bearer ${apiKey}` } : {}, payload, timeoutMs);
 
