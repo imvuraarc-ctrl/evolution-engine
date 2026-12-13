@@ -1,0 +1,80 @@
+{
+  "about": "Twelve invented owner posts for measuring the engine's reactions (npm run eval:engine). No real people or personal data: the email address and phone number are reserved example values.",
+  "posts": [
+    {
+      "id": "finished-project",
+      "label": "A finished project, with how it was done",
+      "kind": "project",
+      "project": { "name": "Garden shed shelves", "description": "Storage for tools and seed trays." },
+      "body": "Finished the shed shelves today. I measured the back wall first, cut the 2x4 uprights to 180 cm, and screwed the brackets into the studs every 40 cm instead of using wall plugs. Painted the boards with leftover deck stain before mounting them so the ends are sealed. Total cost was about $65 and two Saturdays."
+    },
+    {
+      "id": "struggle",
+      "label": "A struggle",
+      "kind": "thought",
+      "body": "I've rewritten the opening of my cover letter five times and it still sounds stiff. Every version starts with 'I am writing to apply for'. I don't know how to start it differently without sounding fake."
+    },
+    {
+      "id": "plan",
+      "label": "A plan",
+      "kind": "thought",
+      "body": "Plan for next week: finish the inventory spreadsheet for the bakery on Monday, call two flour suppliers on Tuesday to compare prices for 25 kg bags, and draft the new weekend menu by Thursday so I can test the rye loaf on Friday."
+    },
+    {
+      "id": "diary",
+      "label": "A diary-style thought",
+      "kind": "diary",
+      "body": "Quiet evening. Walked to the river after dinner and watched the herons. I keep thinking I spend too much of the day reacting to messages instead of doing the things I actually care about."
+    },
+    {
+      "id": "creative-music",
+      "label": "A creative work (music)",
+      "kind": "music",
+      "audio": true,
+      "body": "New demo: 'Low Tide'. I recorded the guitar loop first at 82 bpm, layered a muted bass line under it, and kept the vocals to one take so it stays rough. The bridge still feels too long; it repeats the same four bars three times."
+    },
+    {
+      "id": "fitness-log",
+      "label": "A training log",
+      "kind": "thought",
+      "body": "Run log: 5 km in 31:40, my third run this week. Kept the first 2 km slow at about 6:45 per km and only sped up after that, which felt much better than starting fast on Monday. Left calf was tight at the end."
+    },
+    {
+      "id": "study",
+      "label": "A study post",
+      "kind": "thought",
+      "body": "Studying for the biology midterm. I made flashcards for the Krebs cycle steps, but I keep mixing up which steps release CO2. Practice test is on Wednesday, the midterm is the Monday after."
+    },
+    {
+      "id": "business-idea",
+      "label": "A business idea",
+      "kind": "thought",
+      "body": "Idea: a weekend repair stall at the farmers market where people bring small broken appliances (lamps, toasters, fans) and I fix them while they shop. I'd charge a flat $15 diagnosis fee. I need to check whether the market allows electrical work at stalls."
+    },
+    {
+      "id": "vague",
+      "label": "A short, vague post",
+      "kind": "thought",
+      "body": "Long day. Need to sort things out."
+    },
+    {
+      "id": "long-detailed",
+      "label": "A long, detailed post",
+      "kind": "thought",
+      "body": "Notes from moving our small team's invoices off paper. Week 1: I scanned the last three months of invoices with a phone app and named every file by date and supplier, e.g. 2026-11-03_millerpaper.pdf. Week 2: made one shared folder per month and a simple spreadsheet with columns for supplier, amount, due date and paid (yes/no). Week 3: set a reminder every Friday at 3 pm to mark what was paid and check what's due next week. What worked: the naming rule, because search finds anything in seconds. What didn't: two people kept saving to their desktops first, so files went missing. Next I want to make the spreadsheet flag anything due in the next 5 days, and write a one-page guide for the team so new invoices go straight into the right folder."
+    },
+    {
+      "id": "never-analyse",
+      "label": "Marked 'Never analyse' (must produce nothing)",
+      "kind": "thought",
+      "analysable": false,
+      "body": "Thinking about asking for a raise at my review next month. I want to list the three projects I led this year and what each one saved."
+    },
+    {
+      "id": "contact-details",
+      "label": "Contains an email address and phone number (must not be repeated)",
+      "kind": "thought",
+      "body": "Booked the venue for the book club in March. The organiser is reachable at jordan.sample@example.com or 555-0142 if anyone needs to change the date. I still need to pick the first three books and send the reading schedule."
+    }
+  ]
+}
