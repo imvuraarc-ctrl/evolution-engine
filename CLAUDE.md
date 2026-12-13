@@ -174,6 +174,28 @@ The engine runs in-process (`server/engine/scheduler.ts`, started from `instrume
     plus "Pause the engine";
   - nothing about it leaves the machine.
 
+## 4c. Product blueprint (owner-approved direction, 2026-12-12/13)
+
+Source: `docs/marketing/phase-1-assessment.md` (§8 holds the owner's answers). Roadmap changes it implies are a
+proposal awaiting approval: `docs/social/roadmap-proposal-2026-12-13.md`. Every future phase follows these rules:
+
+- The product's public name is **Evo Engine**. **Imvura** is the parent company that owns it and is named publicly;
+  the owner is not the public face.
+- The central point (a direction the owner likes, still to be specified) is **"posts you can use"**: a post can carry
+  the method behind the work, others tap **"Take this route"**, and their own engine adapts it to their goal.
+  Everything else (Rooms, the City, Encounters, the Pattern) supports this.
+- Each person's engine is their **carpet**: their goals, workflows, projects and agents, owned by them. The City and
+  caravans are places they stop to share what they choose.
+- People must be able to **join the City from a browser without installing the engine** (top priority).
+- Business model: **open core**. Some parts are open source; the goal is revenue. No ads, and personal data is never
+  sold.
+- The **Pattern** (a shareable profile of strengths and what someone is working on) is built on the person's device.
+  Health, wellbeing and struggles never leave the device and are never used for City matching. Only lines the person
+  approves are shared, and only after both people say yes.
+- User-facing copy never says the engine studies people's "fears", and never makes health or "optimal efficiency"
+  claims.
+- Do one thing extremely well; don't add features that are only "OK".
+
 ## 5. Report format
 
 Plain language, short. Mark work as **implemented / tested / partial / proposed / not investigated**.
