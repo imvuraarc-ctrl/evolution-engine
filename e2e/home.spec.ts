@@ -90,6 +90,22 @@ function engineOn() {
   db.close();
 }
 
+async function ensureProject(page: Page) {
+  if (count("SELECT COUNT(*) AS n FROM projects WHERE workspace_id = 'personal'") > 0) return;
+  await page.goto("/projects/new");
+  await page.getByRole("textbox", { name: "Name" }).fill("Garden planner");
+  await page.getByRole("button", { name: "Create project" }).click();
+  await expect.poll(() => count("SELECT COUNT(*) AS n FROM projects WHERE workspace_id = 'personal'")).toBeGreaterThan(0);
+  await page.goto("/");
+}
+
+async function ensureStarterTeam(page: Page) {
+  if (count("SELECT COUNT(*) AS n FROM agents WHERE workspace_id = 'personal' AND status = 'active'") > 0) return;
+  await page.goto("/agents");
+  await page.getByRole("button", { name: "Create starter team" }).click();
+  await expect.poll(() => count("SELECT COUNT(*) AS n FROM agents WHERE workspace_id = 'personal' AND status = 'active'")).toBeGreaterThan(0);
+}
+
 /** Writes a post through the real composer. */
 async function post(page: Page, body: string, options: { kind?: string; files?: { name: string; mimeType: string; buffer: Buffer }[]; neverAnalyse?: boolean } = {}) {
   const composer = page.getByRole("form", { name: "Share anything" });
@@ -159,6 +175,7 @@ async function pausedPosting(page: Page, errors: string[]) {
   ids.push(await post(page, "Two angles of the shed.", { kind: "Photos", files: [{ name: "a.png", mimeType: "image/png", buffer: PNG }, { name: "b.png", mimeType: "image/png", buffer: PNG }] }));
   ids.push(await post(page, "A rough demo.", { kind: "Music", files: [{ name: "demo.mp3", mimeType: "audio/mpeg", buffer: MP3 }] }));
   ids.push(await post(page, "Timelapse of the build.", { kind: "Video", files: [{ name: "build.mp4", mimeType: "video/mp4", buffer: MP4 }] }));
+  await ensureProject(page);
   ids.push(await post(page, "Shipped the garden planner.", { kind: "Project" }));
 
   const rows = query<{ kind: string; visibility: string; analysable: number; media: number }>(
@@ -427,6 +444,7 @@ test("a policy rule runs an agent's ready tasks once a day, by the owner's rule"
   test.setTimeout(150_000);
   await skipStartup(page);
   await waitForEngineRoom();
+  await ensureStarterTeam(page);
   const agent = query<{ id: string; name: string }>("SELECT id, name FROM agents WHERE workspace_id = 'personal' AND status = 'active' AND provider IN ('default', 'local') ORDER BY created_at LIMIT 1")[0];
   const db = openDb();
   const taskId = randomUUID();

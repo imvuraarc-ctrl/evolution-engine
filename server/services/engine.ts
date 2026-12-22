@@ -272,12 +272,16 @@ function neverRules(workspaceId: string): Set<string> {
 function applyReply(ctx: WorkspaceContext, runId: string, cards: ParsedCard[], insights: { statement: string; sourceKind: string; confidence: "tentative" | "fairly" | "sure" }[]) {
   const db = getDb();
   const never = neverRules(ctx.workspaceId);
+  const appliedCreates = new Set<string>();
   let actions = 0;
   let shown = 0;
   for (const card of cards) {
     if (card.action && card.mode === "act" && !never.has(card.action.kind)) {
+      const createKey = `${card.action.kind}:${card.action.title}:${card.action.description}:${card.action.projectId ?? ""}`;
+      if (appliedCreates.has(createKey)) continue;
       const done = performCreate(ctx, card.action, { reason: card.body, sources: card.sources, runId, tier: "autonomous", policyId: null });
       if (done.ok) {
+        appliedCreates.add(createKey);
         actions++;
         continue;
       }
