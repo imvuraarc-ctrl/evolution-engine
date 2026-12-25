@@ -50,3 +50,6 @@ next-env.d.ts
 
 # end-to-end test output (screenshots, traces)
 /.e2e-artifacts/
+
+# private Claude Code transcripts: never upload
+/docs/history/
