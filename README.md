@@ -18,15 +18,22 @@ The app is currently in **Phase 4**.
 | 2 | Intelligence foundation | AI conversations with workspace context and plan proposals | Done (chat budgeting and limits tested; plan flow lightly tested) |
 | 3 | Agent workforce | Configurable agents, task queue, runtime and supervised coordination | Done, closed out 2026-12-11, see [docs/phase-3-checklist.md](docs/phase-3-checklist.md) |
 | 4 | Home & the engine's voice | Top navigation, Home as your feed, and an engine that works for you in three tiers: on its own with Undo, by your rules, or only with your yes | In progress (owner approved the preview 2026-12-12) |
-| 5 | Accounts & cloud data | Sign-in, the hosted City service and multiple workspaces | Not started |
-| 6 | Social: Rooms & the City | Personal Rooms, uploads placed in districts, the City and its list view, guestbooks, safety tools | Not started |
+| 5 | Accounts & cloud data | Sign-in, the hosted City service and multiple workspaces; browser sign-up and a Room for people with no engine installed | Not started |
+| 6 | Social: Rooms & the City | Personal Rooms, uploads placed in districts, the City and its list view, guestbooks, safety tools, and text-only routes: “Take this route” adapts someone’s method to your goal | Not started |
 | 7 | Sandboxed execution | Build and test in isolated environments | Not started |
-| 8 | Social: Caravans & Waystations | Publish and import workflows with lineage, under your own permissions; communities | Not started |
+| 8 | Social: Executable routes & Waystations | Routes with tools or code, run in the sandbox under your own permissions, with lineage; communities | Not started |
 | 9 | Social: Frequency & Encounters | Opt-in tuning to your objectives and two-sided introductions | Not started |
 | 10 | Social: Joint rooms | Shared objectives where both people approve every step | Not started |
-| 11 | Deploy & maintain | Ship to your own destinations with rollback | Not started |
+| 11 | Deploy & maintain | Ship to your own destinations with rollback; later, a hosted carpet as a paid tier | Not started |
 | 12 | Graduated autonomy | Policy-governed autonomy that keeps improving | Not started |
 | 13 | Federation (optional) | Communities can run their own City | Not started |
+
+Approved by the owner on 2026-12-13 ([docs/social/roadmap-proposal-2026-12-13.md](docs/social/roadmap-proposal-2026-12-13.md)):
+people can join the City from a browser with no engine installed (Phase 5); the first social release includes
+text-only routes (agent roles, instructions and a plan; nothing executes beyond what agents can already do), while
+executable routes wait for sandboxed execution (Phase 8). A browser-only person's carpet is their Room at launch;
+an in-browser model becomes the free carpet once tested; a hosted carpet is the paid tier later, and nothing is
+bought without the owner's approval.
 
 Phase 4 follows the owner-approved spec in [docs/social/feed.md](docs/social/feed.md) (preview at `/design-preview/home`); the social
 phases (6, 8, 9, 10, 13) follow the owner-approved plan in [docs/social/roadmap.md](docs/social/roadmap.md). Console 2050

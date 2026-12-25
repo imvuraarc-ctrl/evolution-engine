@@ -3,6 +3,36 @@
 Status: **approved by the owner on 2026-12-11** (decisions below). The app's roadmap (`lib/navigation.ts`,
 `roadmapPhases`) and the README now show this order.
 
+## Approved 2026-12-13: browser sign-up, text-only routes, the carpet
+
+The owner approved [roadmap-proposal-2026-12-13.md](roadmap-proposal-2026-12-13.md) in full:
+
+- **(a)** Phase 5 (Accounts & cloud data) includes **browser sign-up and a Room for people with no engine
+  installed**. Phase 5 grows from L to L+.
+- **(b)** The first social release (Phase 6) includes **text-only routes**: "Take this route" brings someone's
+  agent roles, instructions and plan into your workspace as drafts, and nothing executes beyond what agents can
+  already do. **Executable routes** stay behind sandboxed execution and are Phase 8 (now "Executable routes &
+  Waystations"). Phase 6 grows from L to L + M.
+- **(c)** A browser-only person's **carpet**: their Room only at launch; an **in-browser model** as the free carpet
+  once a performance test passes; a **hosted carpet** as the paid tier later (with Deploy & maintain), and nothing
+  is bought without the owner's approval at the time.
+
+| Phase | Name | Size | Depends on |
+| --- | --- | --- | --- |
+| 4 | Home & the engine's voice (in progress) | L | – |
+| 5 | Accounts & cloud data, with browser sign-up and a Room without an engine | L+ | 4 |
+| 6 | Social: Rooms & the City, with text-only routes | L + M | 5, launch gates |
+| 7 | Sandboxed execution | L | 5 |
+| 8 | Social: Executable routes & Waystations | M–L | 6, 7 |
+| 9 | Social: Frequency & Encounters | M–L | 6 |
+| 10 | Social: Joint rooms | M | 7, 8, 9 |
+| 11 | Deploy & maintain (later: the hosted carpet as the paid tier) | L | 7 |
+| 12 | Graduated autonomy | L | 11, 10 |
+| 13 | Federation (optional) | L | 6–9 stable, moderation proven |
+| spike | In-browser carpet performance test | S | any time after 5 |
+
+The tables below are the earlier approved order (2026-12-11), kept for the record.
+
 ## Owner decisions (2026-12-11)
 
 1. **Architecture: hybrid.** Each engine stays private on its own machine; only explicitly published content goes

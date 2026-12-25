@@ -1,7 +1,9 @@
 # Roadmap proposal: what the product blueprint changes (2026-12-13)
 
-Status: **proposed, not approved.** Nothing here changes `lib/navigation.ts`, the roadmap phases or
-`CURRENT_PHASE` until the owner approves it. Source: the product blueprint in `CLAUDE.md` §4c and
+Approved by the owner on 2026-12-13.
+
+Status: **approved, all of (a), (b) and (c).** `lib/navigation.ts`, the README and [roadmap.md](roadmap.md) now
+show it; `CURRENT_PHASE` stays 4. Source: the product blueprint in `CLAUDE.md` §4c and
 `docs/marketing/phase-1-assessment.md` §8.
 
 Labels: **Fact** = true of the code or docs today. **Recommendation** = a call for the owner to approve or change.
