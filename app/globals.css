@@ -78,12 +78,6 @@
 
 :root {
   color-scheme: light;
-  --font-geist-sans: ui-sans-serif, system-ui, sans-serif;
-  --font-geist-mono: ui-monospace, SFMono-Regular, monospace;
-  --dna-font-sans: "Instrument Sans", "Segoe UI", sans-serif;
-  --dna-font-serif: "Cormorant Garamond", Georgia, serif;
-  --dna-font-mono: "JetBrains Mono", "SFMono-Regular", monospace;
-  --dna-font-dot: "Doto", "JetBrains Mono", monospace;
 }
 
 html {
