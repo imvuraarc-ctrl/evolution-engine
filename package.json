@@ -13,7 +13,8 @@
     "test": "node --import ./tests/support/register.mjs --test \"tests/**/*.test.mts\"",
     "test:e2e": "node e2e/run.mjs",
     "test:e2e:dev": "node e2e/run.mjs --dev",
-    "eval:engine": "node --import ./tests/support/register.mjs scripts/eval-engine.mts"
+    "eval:engine": "node --import ./tests/support/register.mjs scripts/eval-engine.mts",
+    "compare:models": "node scripts/compare-models.mjs"
   },
   "dependencies": {
     "next": "16.4.6",

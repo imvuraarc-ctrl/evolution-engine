@@ -27,7 +27,7 @@ const ENV_KEYS = [
   "LOCAL_AI_BASE_URL",
   "LOCAL_AI_MODEL",
   "LOCAL_AI_API_KEY",
-  "LOCAL_AI_TIMEOUT_MS",
+  "LOCAL_AI_THINKING", "LOCAL_AI_TIMEOUT_MS",
 ];
 
 const responses: Record<string, unknown> = {
@@ -139,6 +139,16 @@ describe("local provider (Ollama-compatible)", () => {
     const schema = { type: "object", properties: { cards: { type: "array" } }, required: ["cards"] };
     await providerFor(null).generate(request({ responseFormat: { name: "engine_reply", schema } }));
     assert.deepEqual(calls[0].body.response_format, { type: "json_schema", json_schema: { name: "engine_reply", strict: true, schema } });
+  });
+
+  it("asks a thinking model to answer directly only when LOCAL_AI_THINKING is off", async () => {
+    mockFetch(() => responses.openaiLike);
+    configure({ ...LOCAL_ENV, LOCAL_AI_THINKING: "off" });
+    await providerFor(null).generate(request());
+    configure(LOCAL_ENV);
+    await providerFor(null).generate(request());
+    assert.equal(calls[0].body.reasoning_effort, "none");
+    assert.equal("reasoning_effort" in calls[1].body, false, "other models are asked as before");
   });
 
   it("times out at LOCAL_AI_TIMEOUT_MS", async () => {

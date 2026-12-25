@@ -19,6 +19,8 @@ type Options = {
   timeoutMs?: number;
   /** Send `response_format` (json_object, or json_schema with a schema) when a request asks for JSON. */
   jsonMode?: boolean;
+  /** Ask a model that thinks before it answers to skip that: thinking uses up the reply limit and can leave the answer empty. */
+  thinkingOff?: boolean;
 };
 
 /**
@@ -35,6 +37,7 @@ export function createOpenAICompatibleProvider(options: Options): ProviderAdapte
     tokenLimitField = "max_completion_tokens",
     timeoutMs = REQUEST_TIMEOUT_MS,
     jsonMode = false,
+    thinkingOff = false,
   } = options;
   const endpoint = `${baseUrl.replace(/\/+$/, "")}/chat/completions`;
 
@@ -57,6 +60,8 @@ export function createOpenAICompatibleProvider(options: Options): ProviderAdapte
         const { name, schema } = request.responseFormat;
         payload.response_format = { type: "json_schema", json_schema: { name, strict: true, schema } };
       }
+
+      if (thinkingOff) payload.reasoning_effort = "none";
 
       const body = await postJson(id, endpoint, apiKey ? { authorization: `Bearer ${apiKey}` } : {}, payload, timeoutMs);
 

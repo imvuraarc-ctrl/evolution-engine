@@ -35,6 +35,7 @@ function adapter({ status, apiKey, baseUrl, timeoutMs }: Settings, model: string
         tokenLimitField: "max_tokens",
         timeoutMs: timeoutMs ?? undefined,
         jsonMode: true,
+        thinkingOff: process.env.LOCAL_AI_THINKING?.trim() === "off",
       });
   }
 }

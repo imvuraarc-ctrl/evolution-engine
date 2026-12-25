@@ -1,0 +1,78 @@
+// Tries stronger local models on the engine's quality posts (npm run compare:models).
+//
+// For each model: downloads it with Ollama if needed, checks that it gives a real JSON answer, then runs
+// both quality sets through scripts/eval-engine.mts (a temporary database, never the main one). A model
+// that fails is noted and the next one still runs. It changes no settings: the app keeps its own model.
+// Results: .e2e-artifacts/engine-quality/, with a summary in compare-latest.json. Grading is done by reading.
+import { spawnSync } from "node:child_process";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+const MODELS = ["qwen3.5:4b", "granite4.2:3b"];
+const root = path.resolve(import.meta.dirname, "..");
+const outDir = path.join(root, ".e2e-artifacts", "engine-quality");
+const base = process.env.LOCAL_AI_BASE_URL || "http://127.0.0.1:11434/v1";
+const gb = (bytes) => Math.round((bytes / 1024 ** 3) * 10) / 10;
+mkdirSync(outDir, { recursive: true });
+
+const summary = { startedAt: new Date().toISOString(), totalGb: gb(os.totalmem()), models: [] };
+const save = () => writeFileSync(path.join(outDir, "compare-latest.json"), JSON.stringify(summary, null, 2));
+
+/** One small request in the engine's own style: a schema, a short limit and no thinking. */
+async function probe(model) {
+  const started = Date.now();
+  const response = await fetch(`${base}/chat/completions`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    signal: AbortSignal.timeout(300_000),
+    body: JSON.stringify({
+      model,
+      max_tokens: 100,
+      reasoning_effort: "none",
+      messages: [{ role: "user", content: "Which color is a ripe banana? Reply with JSON." }],
+      response_format: { type: "json_schema", json_schema: { name: "probe", strict: true, schema: { type: "object", properties: { color: { type: "string" } }, required: ["color"], additionalProperties: false } } },
+    }),
+  });
+  if (!response.ok) throw new Error(`Ollama answered ${response.status}`);
+  const content = (await response.json()).choices?.[0]?.message?.content ?? "";
+  if (typeof JSON.parse(content).color !== "string") throw new Error("the reply had the wrong structure");
+  return Math.round((Date.now() - started) / 1000);
+}
+
+for (const model of MODELS) {
+  const entry = { model, status: "failed", problem: null, freeGbBefore: null, freeGbLoaded: null, probeSeconds: null, files: [], minutes: null };
+  summary.models.push(entry);
+  const started = Date.now();
+  try {
+    console.log(`\n=== ${model}: downloading if needed ===`);
+    const pulled = spawnSync("ollama", ["pull", model], { stdio: "inherit" });
+    if (pulled.error || pulled.status !== 0) throw new Error("the download did not finish");
+    entry.freeGbBefore = gb(os.freemem());
+    entry.probeSeconds = await probe(model);
+    entry.freeGbLoaded = gb(os.freemem());
+    for (const set of ["tuning", "holdout"]) {
+      console.log(`\n=== ${model}: ${set} posts ===`);
+      const before = new Set(readdirSync(outDir));
+      const run = spawnSync(process.execPath, ["--import", "./tests/support/register.mjs", "scripts/eval-engine.mts", "--set", set], {
+        cwd: root,
+        stdio: "inherit",
+        env: { ...process.env, LOCAL_AI_BASE_URL: base, LOCAL_AI_MODEL: model, LOCAL_AI_THINKING: "off", LOCAL_AI_CONTEXT_TOKENS: "8192", LOCAL_AI_TIMEOUT_MS: "600000" },
+      });
+      const made = readdirSync(outDir).filter((f) => !before.has(f) && JSON.parse(readFileSync(path.join(outDir, f), "utf8")).model === model);
+      entry.files.push(...made);
+      if (run.status !== 0 || made.length !== 1) throw new Error(`the ${set} posts did not finish`);
+    }
+    entry.status = "finished";
+  } catch (error) {
+    entry.problem = error instanceof Error ? error.message : String(error);
+    console.log(`\n${model} could not be measured: ${entry.problem}`);
+  }
+  entry.minutes = Math.round((Date.now() - started) / 6_000) / 10;
+  spawnSync("ollama", ["stop", model], { stdio: "ignore" }); // frees its memory before the next model
+  save();
+}
+
+console.log("\n=== ALL DONE ===");
+for (const m of summary.models) console.log(`${m.model}: ${m.status}${m.problem ? ` (${m.problem})` : ""}, ${m.minutes} min`);
+console.log("The results are saved. Tell Claude: done");
