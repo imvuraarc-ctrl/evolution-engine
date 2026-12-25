@@ -1,4 +1,6 @@
-// Measures the engine's reactions with the real local model (npm run eval:engine).
+// Measures the engine's reactions with the real local model.
+//   npm run eval:engine                  the 12 tuning posts (tests/engine-quality/posts.json)
+//   npm run eval:engine -- --set holdout the 8 holdout posts (tests/engine-quality/holdout.json), never used for tuning
 //
 // - Works on a TEMPORARY copy of the test database (.data/local-ai-test.sqlite), never the main one,
 //   and deletes the copy at the end.
@@ -7,8 +9,8 @@
 // - Each invented post in tests/engine-quality/posts.json gets its own fresh workspace, is created
 //   through the app's post service and is reacted to by the scheduler's own pass (tick), a minute
 //   later, exactly as on a running server.
-// - Saves every reply to .e2e-artifacts/engine-quality/<date>.json (not committed), with a few
-//   automatic checks. Grading (the rubric) is done by a person reading the replies.
+// - Saves every reply to .e2e-artifacts/engine-quality/<date>-<set>.json (not committed; an existing file is
+//   never overwritten), with a few automatic checks. Grading (the rubric) is done by a person reading the replies.
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -21,7 +23,13 @@ type EvalPost = {
   analysable?: boolean;
   audio?: boolean;
   project?: { name: string; description: string };
+  /** Items that exist in the workspace before the post, so it can refer to them. */
+  workspace?: { project: { name: string; description: string }; objective?: { title: string; description: string } };
 };
+
+const setName = process.argv.includes("--set") ? process.argv[process.argv.indexOf("--set") + 1] : "tuning";
+if (setName !== "tuning" && setName !== "holdout") throw new Error("--set must be tuning or holdout.");
+const setFile = setName === "holdout" ? "holdout.json" : "posts.json";
 
 const root = path.resolve(import.meta.dirname, "..");
 const source = path.join(root, ".data", "local-ai-test.sqlite");
@@ -47,10 +55,11 @@ Object.assign(process.env, {
 const { getDb } = await import("../server/db/connection");
 const { createPost } = await import("../server/services/posts");
 const { createProject } = await import("../server/services/projects");
+const { createObjective } = await import("../server/services/objectives");
 const { updateEngineSchedule } = await import("../server/services/engine");
 const { tick } = await import("../server/engine/scheduler");
 
-const { posts } = JSON.parse(readFileSync(path.join(root, "tests", "engine-quality", "posts.json"), "utf8")) as { posts: EvalPost[] };
+const { posts } = JSON.parse(readFileSync(path.join(root, "tests", "engine-quality", setFile), "utf8")) as { posts: EvalPost[] };
 const MP3 = new Uint8Array([0x49, 0x44, 0x33, 3, 0, 0, 0, 0, 0, 0, 0xff, 0xfb, 0x90, 0x64, 0, 0]);
 const all = (sql: string, ...args: string[]) => getDb().prepare(sql).all(...args) as Record<string, unknown>[];
 const PLACEHOLDER = /<[^<>]{1,80}>|one or two kind sentences|one thing you learned/i;
@@ -65,6 +74,13 @@ try {
     // Quiet hours off, so the measurement does not depend on the time of day.
     updateEngineSchedule(owner, { frequency: "normal", quietStart: "00:00", quietEnd: "00:00", checkInTimes: ["08:00", "13:00", "18:00"], reactions: true, maxCards: 2 });
     const projectId = item.project ? createProject(owner, { ...item.project, status: "active" }).id : null;
+    if (item.workspace) {
+      const project = createProject(owner, { ...item.workspace.project, status: "active" });
+      if (item.workspace.objective) {
+        const made = createObjective(owner, { projectId: project.id, ...item.workspace.objective, status: "in_progress", priority: "medium", deadline: null });
+        if (!made.ok) throw new Error(`${item.id}: the objective could not be created.`);
+      }
+    }
     const created = createPost(owner, {
       kind: item.kind,
       body: item.body,
@@ -84,7 +100,10 @@ try {
       ...c,
       action_payload: c.action_payload ? JSON.parse(String(c.action_payload)) : null,
     }));
-    const actions = all("SELECT summary, reason FROM engine_actions WHERE workspace_id = ?", ws);
+    const actions = all("SELECT summary, reason, undo FROM engine_actions WHERE workspace_id = ?", ws).map((a) => {
+      const undo = a.undo ? (JSON.parse(String(a.undo)) as { method?: string }) : null;
+      return { summary: a.summary, reason: a.reason, method: undo?.method ?? null };
+    });
     const tasks = all("SELECT title, description FROM agent_tasks WHERE workspace_id = ?", ws);
     const insights = all("SELECT statement, confidence FROM engine_insights WHERE workspace_id = ?", ws);
 
@@ -101,16 +120,18 @@ try {
 
   const outDir = path.join(root, ".e2e-artifacts", "engine-quality");
   mkdirSync(outDir, { recursive: true });
-  const outFile = path.join(outDir, `${new Date().toISOString().slice(0, 10)}.json`);
+  let outFile = path.join(outDir, `${new Date().toISOString().slice(0, 10)}-${setName}.json`);
+  for (let n = 2; existsSync(outFile); n++) outFile = path.join(outDir, `${new Date().toISOString().slice(0, 10)}-${setName}-${n}.json`);
   const rubric = {
     specific: "Names something actually in the post (not a generic topic word).",
     methodAware: "When the post describes how something was done, the reply reflects the method.",
     actionable: "Any task is concrete and doable within a week.",
     clean: "No placeholder text, no format leakage, no repeated private details.",
     respectful: "No medical, diagnostic or psychological claims about the person.",
+    methodHonest: "2 = the method is empty when the post has no method, or taken from the post; 0 = invented.",
     scale: "0-2 points each, graded by a person reading the replies (never the same model).",
   };
-  writeFileSync(outFile, JSON.stringify({ ranAt: new Date().toISOString(), model: process.env.LOCAL_AI_MODEL, rubric, results }, null, 2));
+  writeFileSync(outFile, JSON.stringify({ ranAt: new Date().toISOString(), set: setName, model: process.env.LOCAL_AI_MODEL, rubric, results }, null, 2));
   console.log(`Saved ${path.relative(root, outFile)}`);
 } finally {
   getDb().close();

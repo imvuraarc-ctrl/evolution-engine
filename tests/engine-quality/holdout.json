@@ -1,0 +1,57 @@
+{
+  "about": "Eight invented holdout posts, written before any results of the tuned prompt were seen and never used for tuning (npm run eval:engine -- --set holdout). No real people or personal data. 'workspace' items are created first, so a post can refer to them.",
+  "posts": [
+    {
+      "id": "holdout-bike-wheel",
+      "label": "A finished project, with how it was done",
+      "kind": "thought",
+      "body": "Trued my bike's back wheel myself for the first time. I flipped the bike upside down, used a zip tie on the frame as a pointer, and turned each spoke nipple a quarter turn at a time where the rim rubbed. Took about an hour, and the wobble is gone. Next time I want to try the front wheel, which also clicks on the brake pad."
+    },
+    {
+      "id": "holdout-newsletter",
+      "label": "A finished project, with how it was done",
+      "kind": "thought",
+      "body": "Sent the first issue of the neighbourhood newsletter to 42 households. I collected news with a shared form for two weeks, wrote it in one evening, kept it to one printed page, and dropped paper copies at the three buildings that asked for them. Two people already replied asking to add a lost-and-found section."
+    },
+    {
+      "id": "holdout-portfolio-plan",
+      "label": "A plan with a named next step",
+      "kind": "thought",
+      "body": "Want to get my illustration portfolio online by the end of January. I already picked the 12 pieces. The next step is to photograph the four paintings that only exist on paper, in daylight by the window, this Saturday."
+    },
+    {
+      "id": "holdout-vague",
+      "label": "A vague post",
+      "kind": "thought",
+      "body": "Not sure about any of this anymore."
+    },
+    {
+      "id": "holdout-diary",
+      "label": "A diary entry",
+      "kind": "diary",
+      "body": "Rain all day. Made soup with what was left in the fridge and called my sister for an hour. Felt like a slow Sunday even though it's Wednesday."
+    },
+    {
+      "id": "holdout-pottery",
+      "label": "A creative work",
+      "kind": "thought",
+      "body": "Threw six small bowls on the wheel tonight. I wedged the clay longer than usual and kept the walls thicker at the base, and none of them collapsed this time. Two have uneven rims; I'll trim them when they're leather-hard on Friday."
+    },
+    {
+      "id": "holdout-struggle",
+      "label": "A struggle",
+      "kind": "thought",
+      "body": "I keep starting Spanish lessons on the app and dropping them after a week. I do fine on the vocabulary but freeze whenever I have to speak out loud, even alone."
+    },
+    {
+      "id": "holdout-training",
+      "label": "A training log that refers to existing workspace items",
+      "kind": "thought",
+      "workspace": {
+        "project": { "name": "Half marathon in April", "description": "Train for the city half marathon on April 12." },
+        "objective": { "title": "Run 15 km without stopping by March", "description": "Build up the long run by about 1 km a week. On runs over 10 km, take a gel at 6 km." }
+      },
+      "body": "Long run for the half marathon plan: 11 km today, a new longest run. I took a gel at 6 km like the objective notes say and walked 30 seconds at each water stop. Legs were heavy for the last 2 km. Next long run is Sunday, 12 km."
+    }
+  ]
+}
