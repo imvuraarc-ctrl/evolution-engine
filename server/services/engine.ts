@@ -9,6 +9,7 @@ import {
   minutesOf,
   engineReplySchema,
   parseEngineReply,
+  type EngineTexts,
   PAUSED_INDEFINITELY,
   reactionSlot,
   REACTION_DELAY_MS,
@@ -220,6 +221,13 @@ export async function runEngine(workspaceId: string, options: RunOptions): Promi
 
   const maxCards = Math.min(2, Math.max(1, consent.maxCards));
   const { snapshot, known } = buildSnapshot(workspaceId, now, options.focusPostId, consent, cloud, maxCards);
+  // What the reply is checked against: methods come only from the cited post, insights only from the data.
+  const postTexts = new Map([snapshot.focus, ...snapshot.posts].filter((p) => p !== null).map((p) => [p.id, p.body]));
+  const texts: EngineTexts = {
+    posts: postTexts,
+    all: [...postTexts.values(), ...snapshot.objectives.map((o) => o.title), ...snapshot.tasks.map((t) => t.title), ...snapshot.projects.map((p) => p.name)].join("\n"),
+  };
+  const sourceIds = [...new Set(Object.values(known).flatMap((ids) => [...ids]))];
   if (options.focusPostId && !snapshot.focus) return skip("That post isn't for the engine to read.");
   const dataBudget = Math.max(2_000, Math.min(18_000, Math.floor((provider.contextWindow - 1_700) * 3.5)));
 
@@ -230,17 +238,17 @@ export async function runEngine(workspaceId: string, options: RunOptions): Promi
       messages: [{ role: "user" as const, content: `${engineDataSection(snapshot, dataBudget)}\n\nReply with the JSON only.` }],
       maxOutputTokens: 600,
       // Structured outputs: the local runtime keeps the reply to the engine's structure (cloud adapters ignore it).
-      responseFormat: { name: "engine_reply", schema: engineReplySchema(maxCards) },
+      responseFormat: { name: "engine_reply", schema: engineReplySchema(maxCards, sourceIds) },
     };
     let result = await provider.generate(request);
-    let parsed = parseEngineReply(result.text, known, maxCards);
+    let parsed = parseEngineReply(result.text, known, maxCards, texts);
     let inputTokens = result.usage.inputTokens ?? 0;
     let outputTokens = result.usage.outputTokens ?? 0;
     // One retry for a reply that broke the JSON or the reply structure; otherwise no card. This run's
     // first request now counts too (no engineRunId), so the retry stays inside the engine's 2 a minute.
     if (!parsed.ok && authorize(ctx, "engine.analyse").allowed) {
       result = await provider.generate(request);
-      parsed = parseEngineReply(result.text, known, maxCards);
+      parsed = parseEngineReply(result.text, known, maxCards, texts);
       inputTokens += result.usage.inputTokens ?? 0;
       outputTokens += result.usage.outputTokens ?? 0;
     }
@@ -279,7 +287,7 @@ function applyReply(ctx: WorkspaceContext, runId: string, cards: ParsedCard[], i
     if (card.action && card.mode === "act" && !never.has(card.action.kind)) {
       const createKey = `${card.action.kind}:${card.action.title}:${card.action.description}:${card.action.projectId ?? ""}`;
       if (appliedCreates.has(createKey)) continue;
-      const done = performCreate(ctx, card.action, { reason: card.body, sources: card.sources, runId, tier: "autonomous", policyId: null });
+      const done = performCreate(ctx, card.action, { reason: card.body, sources: card.sources, runId, tier: "autonomous", policyId: null, method: card.method });
       if (done.ok) {
         appliedCreates.add(createKey);
         actions++;
@@ -293,7 +301,11 @@ function applyReply(ctx: WorkspaceContext, runId: string, cards: ParsedCard[], i
         runId,
         body: card.body,
         actionKind: card.action ? (card.action.kind === "create_task" ? "task" : "objective") : "none",
-        actionPayload: card.action ? { title: card.action.title, description: card.action.description, projectId: card.action.projectId } : null,
+        actionPayload: card.action
+          ? { title: card.action.title, description: card.action.description, projectId: card.action.projectId, ...(card.method ? { method: card.method } : {}) }
+          : card.method
+            ? { method: card.method }
+            : null,
         confidence: card.confidence,
         sources: card.sources,
       },
@@ -315,7 +327,7 @@ type CreateItem = { kind: "create_task" | "create_objective"; title: string; des
 function performCreate(
   ctx: WorkspaceContext,
   item: CreateItem,
-  meta: { reason: string; sources: SourceRef[]; runId: string | null; tier: "autonomous" | "policy"; policyId: string | null },
+  meta: { reason: string; sources: SourceRef[]; runId: string | null; tier: "autonomous" | "policy"; policyId: string | null; method?: string | null },
 ): { ok: true; actionId: string } | { ok: false; reason: string } {
   const decision = authorize(ctx, "engine.create");
   if (!decision.allowed) return { ok: false, reason: decision.reason };
@@ -336,7 +348,7 @@ function performCreate(
   const actionId = engineRepo.insertAction(
     getDb(),
     ctx.workspaceId,
-    { tier: meta.tier, policyId: meta.policyId, kind: item.kind, summary, reason: meta.reason, sources: meta.sources, undo, runId: meta.runId },
+    { tier: meta.tier, policyId: meta.policyId, kind: item.kind, summary, reason: meta.reason, sources: meta.sources, undo: meta.method ? { ...undo, method: meta.method } : undo, runId: meta.runId },
     nowIso(),
   );
   return { ok: true, actionId };
@@ -357,17 +369,19 @@ export function doSuggestion(ctx: WorkspaceContext, suggestionId: string): CardR
   const db = getDb();
   const suggestion = engineRepo.findSuggestion(db, ctx.workspaceId, suggestionId);
   if (!suggestion || (suggestion.status !== "shown" && suggestion.status !== "snoozed")) return { ok: false, message: "This card has already been answered." };
-  if (suggestion.actionPayload && (suggestion.actionKind === "task" || suggestion.actionKind === "objective")) {
+  const payload = suggestion.actionPayload && "title" in suggestion.actionPayload ? suggestion.actionPayload : null;
+  if (payload && (suggestion.actionKind === "task" || suggestion.actionKind === "objective")) {
+    const { method, ...action } = payload;
     const done = performCreate(
       engineContext(ctx.workspaceId),
-      { kind: suggestion.actionKind === "task" ? "create_task" : "create_objective", ...suggestion.actionPayload },
-      { reason: `You chose “Do it” on: ${suggestion.body}`, sources: suggestion.sources, runId: suggestion.runId, tier: "autonomous", policyId: null },
+      { kind: suggestion.actionKind === "task" ? "create_task" : "create_objective", ...action },
+      { reason: `You chose “Do it” on: ${suggestion.body}`, sources: suggestion.sources, runId: suggestion.runId, tier: "autonomous", policyId: null, method },
     );
     if (!done.ok) return { ok: false, message: done.reason };
   }
   engineRepo.setSuggestionStatus(db, ctx.workspaceId, suggestionId, "done");
   engineRepo.insertFeedback(db, suggestionId, "done", null, nowIso());
-  return { ok: true, message: suggestion.actionPayload ? "Done inside your workspace, with Undo." : "Noted as done." };
+  return { ok: true, message: payload ? "Done inside your workspace, with Undo." : "Noted as done." };
 }
 
 /** The end of the next quiet hours: when a "Not now" card comes back. */

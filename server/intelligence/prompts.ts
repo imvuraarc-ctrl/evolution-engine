@@ -7,7 +7,7 @@ import { joinParts, requiredPart, workspaceSnapshotPart, type PromptPart } from 
  * model never claims to have taken an action it cannot take.
  */
 
-const SHARED = `You are the intelligence layer of Evolution Engine, a workspace that turns a person's objectives into organized, executable work.
+const SHARED = `You are the intelligence layer of Evo Engine, a workspace that turns a person's objectives into organized, executable work.
 
 What you can do in this phase:
 - Answer questions and reason about the person's projects, objectives, priorities, deadlines and recent activity.

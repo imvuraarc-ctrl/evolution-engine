@@ -301,7 +301,7 @@ test("a suggestion takes feedback for learning, and 'What the engine knows' edit
   const engine = page.locator("#engine");
   await expect(engine.getByText(/Not helpful \(bad timing\)/)).toBeVisible();
   // The insight the engine learned earlier is listed, editable and deletable.
-  const statement = "Plans garden work in the evenings";
+  const statement = "Repots the seedlings this weekend";
   await expect(engine.getByText(statement)).toBeVisible();
   await engine.getByRole("button", { name: `Edit: ${statement}` }).click();
   const input = engine.getByRole("textbox", { name: "Edit what the engine knows" });

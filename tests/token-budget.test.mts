@@ -621,7 +621,7 @@ describe("budgeted requests with a fake local model", () => {
     const body = requests.at(-1)!;
     assert.equal(promptOf(body), latest, "latest message intact");
     assert.match(systemOf(body), /\[Earlier conversation shortened: \d+ older messages were left out/);
-    assert.match(systemOf(body), /^You are the intelligence layer of Evolution Engine/);
+    assert.match(systemOf(body), /^You are the intelligence layer of Evo Engine/);
     assert.ok(!body.messages.some((m) => m.content.startsWith("user-0 ")), "oldest turn dropped");
 
     const row = lastAssistant(ctx, conversationId);

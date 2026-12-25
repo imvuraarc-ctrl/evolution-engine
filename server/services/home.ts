@@ -140,7 +140,7 @@ export async function getHomeFeed(ctx: WorkspaceContext, options: { earlier?: bo
       }
       case "suggestion": {
         const s = suggestionById.get(entry.id)!;
-        const title = s.actionPayload && typeof s.actionPayload.title === "string" ? s.actionPayload.title : null;
+        const title = s.actionPayload && "title" in s.actionPayload && typeof s.actionPayload.title === "string" ? s.actionPayload.title : null;
         return {
           type: "suggestion",
           key: `suggestion-${s.id}`,

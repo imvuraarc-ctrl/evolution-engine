@@ -84,7 +84,7 @@ const BOUNDARIES = `Operating boundaries (enforced by the system, not optional):
 export function agentSystemParts(agent: Agent, workspaceSnapshot: string, outputInstructions?: string): PromptPart[] {
   const role = ROLE_DEFINITIONS[agent.role];
   const required = [
-    `You are “${agent.name}”, a ${role.label.toLowerCase()} agent in Evolution Engine, a workspace that turns objectives into organized work.`,
+    `You are “${agent.name}”, a ${role.label.toLowerCase()} agent in Evo Engine, a workspace that turns objectives into organized work.`,
     agent.description ? `About you: ${agent.description}` : "",
     `Your instructions:\n${effectiveInstructions(agent) || role.summary}`,
     BOUNDARIES,

@@ -92,7 +92,7 @@ function engineReply(user) {
   if (text.includes(ENGINE_MARKERS.task)) {
     return JSON.stringify({
       cards: [{ body: "You mentioned the seedlings; a small task keeps it in view.", confidence: "sure", sources: source, action: { kind: "create_task", title: "Repot the seedlings", description: "From your post." } }],
-      insights: [{ statement: "Plans garden work in the evenings", source_kind: "post", confidence: "fairly" }],
+      insights: [{ statement: "Repots the seedlings this weekend", source_kind: "post", confidence: "fairly" }],
     });
   }
   return JSON.stringify({ cards: [{ body: "This could become a small objective when you are ready.", confidence: "tentative", sources: source }], insights: [] });
@@ -108,7 +108,7 @@ export function fakeReplyText(body) {
   const system = messages.find((m) => m.role === "system")?.content ?? "";
   const user = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
 
-  if (system.includes("You are the engine inside Evolution Engine")) return engineReply(user);
+  if (system.includes("You are the engine inside Evo Engine")) return engineReply(user);
   if (system.includes("structured plan proposal")) return JSON.stringify(PLAN);
   if (user.includes("Available specialist agents:")) return JSON.stringify(PROPOSAL);
   if (user.includes("Write a consolidated report")) return FAKE_TEXT.report;

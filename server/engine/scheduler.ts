@@ -32,7 +32,7 @@ const STALE_MS = 20 * 60_000;
  * with until the app restarts (a dev server's hot reload does not replace it), so Today can say "restart"
  * when the timer is older than the code. Raise it when the scheduler or the engine's run code changes.
  */
-export const SCHEDULER_CODE_VERSION = 2;
+export const SCHEDULER_CODE_VERSION = 3;
 
 type SchedulerState = {
   timer: ReturnType<typeof setInterval> | null;

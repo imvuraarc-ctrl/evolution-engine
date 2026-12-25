@@ -144,7 +144,75 @@ export type ParsedCard = {
   action: ProposedAction | null;
   /** Act on its own (clearly useful, cheap to undo) or only suggest (tentative). */
   mode: "act" | "suggest";
+  /** One step of how the person did the work, in the post's own words; null when the post describes none. */
+  method: string | null;
 };
+
+/** The owner's own text the reply is checked against: each post's body by id, and all data together. */
+export type EngineTexts = { posts: ReadonlyMap<string, string>; all: string };
+
+const STOP_WORDS = new Set(
+  "about after again also always been before being both could does doing done each even every from have having here into just like made make more most much only other over same should some such than that their them then there these they this those through very what when where which while will with would your yours you're they're it's".split(" "),
+);
+
+/** The content words of a text (four letters or more, not common words), lower-cased. */
+export function keyWords(text: string): string[] {
+  return (text.toLowerCase().match(/\p{L}[\p{L}\p{N}'’-]*|\p{N}+/gu) ?? []).filter((w) => (w.length >= 4 || /^\p{N}+$/u.test(w)) && !STOP_WORDS.has(w));
+}
+
+/** Words match on their first five letters, so "measured" finds "measure" and "spokes" finds "spoke". */
+const stem = (word: string) => word.slice(0, 5);
+
+/** The share (0–1) of a text's key words that also appear in the source; 0 when it has none. */
+export function shareOfWordsIn(text: string, source: string): number {
+  const words = keyWords(text);
+  if (words.length === 0) return 0;
+  const available = new Set(keyWords(source).map(stem));
+  return words.filter((w) => available.has(stem(w))).length / words.length;
+}
+
+/** A method is honest only when most of its key words come from the post itself (never invented). */
+export function methodIsFromPost(method: string, postText: string): boolean {
+  return shareOfWordsIn(method, postText) >= 0.6;
+}
+
+/**
+ * What an insight may never be (CLAUDE.md §4b, best interest): a personality trait, a feeling or mood, a need
+ * ("you seem to need help"), or anything medical or psychological. Only things the person stated are kept.
+ */
+const NOT_STATED = [
+  { label: "a guess about the person", pattern: /\b(seems?|appears?|probably|likely|must be|are aware|is aware|tend to)\b/i },
+  { label: "a need", pattern: /\b(needs?|needed) (help|support|guidance|to (learn|work on|improve))\b|\bstruggl/i },
+  {
+    label: "a personality trait",
+    pattern: /\b(meticulous|attention to detail|detail[- ]oriented|perfectionis|disciplined|motivated|lazy|thoughtful|introvert|extrovert|personality|prioriti[sz]e|values?|valued|confident|insecure|ambitious|careful person|hard[- ]working)\b/i,
+  },
+  {
+    label: "a feeling or mood",
+    pattern: /\b(feels?|feeling|felt|mood|anxious|anxiety|stress(ed)?|sad|happy|lonely|depress\w*|overwhelm\w*|frustrat\w*|worr(y|ied)|afraid|fears?|upset|angry|burn(ed|t)? out|emotion\w*)\b/i,
+  },
+  {
+    label: "a medical or psychological claim",
+    pattern: /\b(diagnos\w*|disorder|adhd|ocd|autis\w*|therap\w*|mental health|symptoms?|illness|sick|trauma\w*|psycholog\w*|medicat\w*|injur\w*|pain|sore|ach(e|es|ing|y)|cramp\w*|hurts?|hurting|stiff|tight|exhausted)\b/i,
+  },
+] as const;
+
+/** An email address, phone number or web address: never kept as something learned, never shown on a card. */
+const CONTACT_DETAILS = /[\w.+-]+@[\w-]+\.[\w.]+|\(\d{3}\)\s?\d{3}[-. ]\d{4}|\b(\d{3}[-. ])?\d{3}[-. ]\d{4}\b|\+\d{1,3}[\d -]{7,}\d|\bhttps?:\/\/|\bwww\./i;
+
+export function containsContactDetails(text: string): boolean {
+  return CONTACT_DETAILS.test(text);
+}
+
+/** Why an insight is not something the person stated, or null when it may be kept. */
+export function insightProblem(statement: string, sourceText?: string): string | null {
+  if (containsContactDetails(statement)) return "contact details";
+  const hit = NOT_STATED.find((rule) => rule.pattern.test(statement));
+  if (hit) return hit.label;
+  // With the data at hand, most of its words must come from what the person wrote.
+  if (sourceText !== undefined && shareOfWordsIn(statement, sourceText) < 0.5) return "not something their data says";
+  return null;
+}
 
 export type ParsedInsight = { statement: string; sourceKind: SourceKind; confidence: Confidence };
 
@@ -215,7 +283,7 @@ function bodyForAction(action: ProposedAction): string {
  * keep the model to it (structured outputs), so the model fills in fields instead of copying a format;
  * parseEngineReply still checks everything, as the backup layer.
  */
-export function engineReplySchema(maxCards: number): Record<string, unknown> {
+export function engineReplySchema(maxCards: number, sourceIds?: readonly string[]): Record<string, unknown> {
   const confidence = { type: "string", enum: [...CONFIDENCES] };
   const card = {
     type: "object",
@@ -228,7 +296,8 @@ export function engineReplySchema(maxCards: number): Record<string, unknown> {
         maxItems: 6,
         items: {
           type: "object",
-          properties: { kind: { type: "string", enum: [...SOURCE_KINDS] }, id: { type: "string", minLength: 1 } },
+          // With the call's real ids, a card cannot cite one that does not exist.
+          properties: { kind: { type: "string", enum: [...SOURCE_KINDS] }, id: sourceIds ? { type: "string", enum: [...sourceIds] } : { type: "string", minLength: 1 } },
           required: ["kind", "id"],
           additionalProperties: false,
         },
@@ -244,6 +313,7 @@ export function engineReplySchema(maxCards: number): Record<string, unknown> {
         required: ["kind", "title", "description"],
         additionalProperties: false,
       },
+      method: { type: "string", maxLength: 200 },
     },
     required: ["body", "confidence", "sources"],
     additionalProperties: false,
@@ -256,13 +326,13 @@ export function engineReplySchema(maxCards: number): Record<string, unknown> {
   };
   return {
     type: "object",
-    properties: { cards: { type: "array", maxItems: maxCards, items: card }, insights: { type: "array", maxItems: 3, items: insight } },
+    properties: { cards: { type: "array", maxItems: sourceIds && sourceIds.length === 0 ? 0 : maxCards, items: card }, insights: { type: "array", maxItems: 3, items: insight } },
     required: ["cards", "insights"],
     additionalProperties: false,
   };
 }
 
-export function parseEngineReply(reply: string, known: KnownSources, maxCards: number): ParsedReply {
+export function parseEngineReply(reply: string, known: KnownSources, maxCards: number, texts?: EngineTexts): ParsedReply {
   const data = extractJson(reply);
   if (!data || typeof data !== "object") return { ok: false, reason: "The reply was not the expected JSON." };
   const raw = data as { cards?: unknown; insights?: unknown };
@@ -284,6 +354,10 @@ export function parseEngineReply(reply: string, known: KnownSources, maxCards: n
     const forbidden = ownWords ? containsForbiddenPhrase(ownWords) : null;
     if (forbidden) {
       dropped.push(`a card with pressuring words (“${forbidden}”)`);
+      continue;
+    }
+    if (ownWords && containsContactDetails(ownWords)) {
+      dropped.push("a card repeating contact details");
       continue;
     }
     const sources = (Array.isArray(card.sources) ? card.sources : [])
@@ -323,7 +397,18 @@ export function parseEngineReply(reply: string, known: KnownSources, maxCards: n
       dropped.push("a card with no text of its own");
       continue;
     }
-    cards.push({ body, confidence, sources, action, mode: action && confidence !== "tentative" ? "act" : "suggest" });
+    // The method may only come from the post. An invented one makes the whole reply invalid (one retry,
+    // then "no usable reply"); without the post's text it cannot be checked, so it is not kept.
+    const rawMethod = text(card.method, 200);
+    let method: string | null = null;
+    if (rawMethod && !isPlaceholderText(rawMethod)) {
+      if (texts) {
+        const postText = sources.filter((s) => s.kind === "post").map((s) => texts.posts.get(s.id) ?? "").join("\n");
+        if (!methodIsFromPost(rawMethod, postText)) return { ok: false, reason: "The reply gave a method the post does not describe." };
+        method = rawMethod;
+      }
+    }
+    cards.push({ body, confidence, sources, action, mode: action && confidence !== "tentative" ? "act" : "suggest", method });
   }
 
   const insights: ParsedInsight[] = [];
@@ -332,6 +417,11 @@ export function parseEngineReply(reply: string, known: KnownSources, maxCards: n
     const i = item as Record<string, unknown>;
     const statement = text(i.statement, 200);
     if (!statement || isPlaceholderText(statement) || containsForbiddenPhrase(statement)) continue;
+    const problem = insightProblem(statement, texts?.all);
+    if (problem) {
+      dropped.push(`an insight that was ${problem}`);
+      continue;
+    }
     insights.push({
       statement,
       sourceKind: SOURCE_KINDS.includes(i.source_kind as SourceKind) ? (i.source_kind as SourceKind) : "post",

@@ -14,6 +14,10 @@ import {
   mayReact,
   isPlaceholderText,
   stripPlaceholders,
+  engineReplySchema,
+  insightProblem,
+  methodIsFromPost,
+  containsContactDetails,
   parseEngineReply,
   rankFeed,
   type EngineSettings,
@@ -224,6 +228,99 @@ describe("reading the engine's reply", () => {
 
   it("refuses a reply that is not JSON", () => {
     assert.equal(parseEngineReply("Sure! I think you should rest.", known, 2).ok, false);
+  });
+});
+
+describe("useful and honest replies (2026-12-13)", () => {
+  const known: KnownSources = { post: new Set(["post-1"]), objective: new Set(["obj-1"]), task: new Set(), project: new Set(), run: new Set(), insight: new Set() };
+  const shed = "Finished the shed shelves. I measured the back wall first, cut the uprights to 180 cm, and screwed the brackets into the studs every 40 cm.";
+  const texts = { posts: new Map([["post-1", shed]]), all: `${shed}\nPaint the shed` };
+  const card = (extra: Record<string, unknown>) =>
+    JSON.stringify({ cards: [{ body: "The bracket spacing you chose will hold.", confidence: "fairly", sources: [{ kind: "post", id: "post-1" }], ...extra }], insights: [] });
+
+  it("a method from the post is kept, in its own words", () => {
+    assert.equal(methodIsFromPost("cut the uprights to 180 cm", shed), true);
+    const parsed = parseEngineReply(card({ method: "Screwed the brackets into the studs every 40 cm" }), known, 2, texts);
+    assert.equal(parsed.ok && parsed.cards[0]?.method, "Screwed the brackets into the studs every 40 cm");
+  });
+
+  it("an invented method makes the reply invalid (so the one retry and 'no usable reply' apply)", () => {
+    assert.equal(methodIsFromPost("Used a laser level and wall anchors rated for 50 kg", shed), false);
+    const parsed = parseEngineReply(card({ method: "Used a laser level and wall anchors rated for 50 kg" }), known, 2, texts);
+    assert.deepEqual(parsed, { ok: false, reason: "The reply gave a method the post does not describe." });
+    // A method on a card that cites no post cannot come from a post either.
+    const noPost = JSON.stringify({ cards: [{ body: "Your objective is close.", confidence: "fairly", sources: [{ kind: "objective", id: "obj-1" }], method: "cut the uprights to 180 cm" }], insights: [] });
+    assert.equal(parseEngineReply(noPost, known, 2, texts).ok, false);
+  });
+
+  it("no method, an empty method, or no post text to check against: the card has no method", () => {
+    for (const extra of [{}, { method: "" }]) {
+      const parsed = parseEngineReply(card(extra), known, 2, texts);
+      assert.equal(parsed.ok && parsed.cards[0]?.method, null);
+    }
+    const unchecked = parseEngineReply(card({ method: "cut the uprights to 180 cm" }), known, 2);
+    assert.equal(unchecked.ok && unchecked.cards[0]?.method, null);
+  });
+
+  it("insights: only what the person stated; traits, feelings, needs and medical claims are rejected", () => {
+    const study = "Biology midterm on Monday, practice test on Wednesday. I keep mixing up which Krebs cycle steps release CO2. I feel stressed.";
+    const mustReject = [
+      "You seem to need help managing your tasks.",
+      "You are struggling with the Krebs cycle steps.",
+      "Your meticulous approach shows attention to detail.",
+      "You value a rough vocal take.",
+      "You prioritize meaningful activities over message reactions.",
+      "They are aware of upcoming exams.",
+      "Feels stressed about the biology midterm.",
+      "Might have ADHD, given the mixing up.",
+      "Has pain in the left calf.",
+      "Is an anxious person before tests.",
+      "Biology midterm questions at https://example.com/quiz",
+      "Loves baking sourdough bread on weekends.",
+      "Left calf was tight at the end of the run.",
+      "The organiser is reachable at jordan.sample@example.com or 555-0142.",
+    ];
+    for (const statement of mustReject) assert.notEqual(insightProblem(statement, study), null, statement);
+    for (const statement of ["Practice test on Wednesday", "Biology midterm on Monday", "Mixes up which Krebs cycle steps release CO2"]) {
+      assert.equal(insightProblem(statement, study), null, statement);
+    }
+    const reply = JSON.stringify({
+      cards: [],
+      insights: [
+        { statement: "Your meticulous approach shows attention to detail.", source_kind: "post", confidence: "sure" },
+        { statement: "Measured the back wall first", source_kind: "post", confidence: "sure" },
+      ],
+    });
+    const parsed = parseEngineReply(reply, known, 2, texts);
+    assert.deepEqual(parsed.ok && parsed.insights.map((i) => i.statement), ["Measured the back wall first"]);
+    assert.ok(parsed.ok && parsed.dropped.includes("an insight that was a personality trait"));
+  });
+
+  it("an insight copied word for word from the post is still rejected for contact details or a body state", () => {
+    const contact = "The organiser is reachable at jordan.sample@example.com or 555-0142.";
+    assert.equal(insightProblem(contact, contact), "contact details");
+    const calf = "Left calf was tight at the end of the run.";
+    assert.equal(insightProblem(calf, calf), "a medical or psychological claim");
+  });
+
+  it("contact details are recognised; dates, times and measurements are not", () => {
+    for (const text of ["jordan.sample@example.com", "call 555-0142", "(555) 014-2000", "+1 555 014 2000", "www.example.com", "https://example.com"]) assert.equal(containsContactDetails(text), true, text);
+    for (const text of ["Midterm on 2026-12-13", "5 km in 31:40", "uprights to 180 cm, every 40 cm", "25 kg bags for $65", "April 12"]) assert.equal(containsContactDetails(text), false, text);
+  });
+
+  it("a card that repeats contact details is never shown", () => {
+    const reply = JSON.stringify({ cards: [{ body: "You can reach the organiser at jordan.sample@example.com.", confidence: "sure", sources: [{ kind: "post", id: "post-1" }] }], insights: [] });
+    const parsed = parseEngineReply(reply, known, 2, texts);
+    assert.deepEqual(parsed.ok && [parsed.cards.length, parsed.dropped], [0, ["a card repeating contact details"]]);
+  });
+
+  it("the schema allows only the call's real ids, has an optional method, and asks for no card without data", () => {
+    const schema = engineReplySchema(2, ["post-1", "obj-1"]) as { properties: { cards: { maxItems: number; items: { required: string[]; properties: Record<string, { enum?: string[]; items?: { properties: { id: { enum: string[] } } } }> } } } };
+    const cardSchema = schema.properties.cards.items;
+    assert.deepEqual(cardSchema.properties.sources.items?.properties.id.enum, ["post-1", "obj-1"]);
+    assert.ok("method" in cardSchema.properties);
+    assert.equal(cardSchema.required.includes("method"), false, "method is optional");
+    assert.equal((engineReplySchema(2, []) as typeof schema).properties.cards.maxItems, 0);
   });
 });
 

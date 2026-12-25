@@ -155,7 +155,8 @@ export type Suggestion = {
   runId: string | null;
   body: string;
   actionKind: "task" | "objective" | "plan" | "none";
-  actionPayload: { title: string; description: string; projectId: string | null } | null;
+  /** The action to take on "Do it", and/or the card's method ("posts you can use", not shown yet). */
+  actionPayload: { title: string; description: string; projectId: string | null; method?: string } | { method: string } | null;
   confidence: Confidence;
   status: SuggestionStatus;
   snoozedUntil: string | null;
@@ -330,7 +331,8 @@ export function deleteAllInsights(db: DatabaseSync, workspaceId: string): void {
 /** What the engine created, kept so Redo can create it again. */
 export type CreatedItem = { kind: "create_task" | "create_objective"; title: string; description: string; projectId: string | null };
 
-export type UndoPlan = { type: "delete_task"; taskId: string; item: CreatedItem } | { type: "delete_objective"; objectiveId: string; item: CreatedItem } | null;
+/** How to undo an engine action. `method`: the card's method, kept with the action (not shown yet). */
+export type UndoPlan = ({ type: "delete_task"; taskId: string; item: CreatedItem } | { type: "delete_objective"; objectiveId: string; item: CreatedItem }) & { method?: string } | null;
 
 export type EngineAction = {
   id: string;

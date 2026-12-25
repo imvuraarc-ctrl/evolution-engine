@@ -58,7 +58,7 @@ before(() => {
     const body = JSON.parse(String(init.body)) as { messages: { role: string; content: string }[] } & Record<string, unknown>;
     const system = body.messages.find((m) => m.role === "system")?.content ?? "";
     const user = body.messages.filter((m) => m.role === "user").map((m) => m.content).join("\n");
-    const isEngine = system.includes("You are the engine inside Evolution Engine");
+    const isEngine = system.includes("You are the engine inside Evo Engine");
     if (isEngine) {
       prompts.push(user);
       engineBodies.push(body);
@@ -372,13 +372,80 @@ describe("the engine's reply structure (structured outputs)", () => {
   });
 });
 
+describe("useful and honest replies (2026-12-13)", () => {
+  const shed = "Finished the shed shelves. I measured the back wall first and screwed the brackets into the studs every 40 cm.";
+
+  it("sends the run's real ids as the only allowed source ids", async () => {
+    const { id, owner } = workspace();
+    const postId = post(owner, shed);
+    await engine.runEngine(id, { trigger: "reaction", slot: `reaction:${postId}`, focusPostId: postId });
+    const format = engineBodies[0]?.response_format as { json_schema: { schema: Schema } };
+    assert.deepEqual(format.json_schema.schema.properties.cards.items.properties.sources.items.properties.id.enum, [postId]);
+  });
+
+  it("stores the method with the card, not shown: in the suggestion's payload, or with the action it took", async () => {
+    const { id, owner } = workspace();
+    const postId = post(owner, shed);
+    engineReply = JSON.stringify({
+      cards: [
+        { body: "The 40 cm bracket spacing is worth noting for the next shelf.", confidence: "tentative", sources: [{ kind: "post", id: postId }], method: "measured the back wall first" },
+        { body: "Paint protects the new boards.", confidence: "sure", sources: [{ kind: "post", id: postId }], action: { kind: "create_task", title: "Paint the shelf ends", description: "Seal the cut ends." }, method: "screwed the brackets into the studs every 40 cm" },
+      ],
+      insights: [],
+    });
+    const outcome = await engine.runEngine(id, { trigger: "manual", slot: "m1", focusPostId: null });
+    assert.equal(outcome.status, "ran");
+    const [suggestion] = engineRepo.listVisibleSuggestions(getDb(), id, "0000", new Date().toISOString());
+    assert.deepEqual(suggestion.actionPayload, { method: "measured the back wall first" });
+    assert.equal(suggestion.actionKind, "none");
+    const [action] = engineRepo.listActionsSince(getDb(), id, "0000");
+    assert.equal(action.undo?.method, "screwed the brackets into the studs every 40 cm");
+    // A card with only a method has nothing to carry out.
+    assert.deepEqual(engine.doSuggestion(owner, suggestion.id), { ok: true, message: "Noted as done." });
+    assert.equal(tasksRepo.listTasks(getDb(), id).length, 1, "only the action's task");
+  });
+
+  it("an invented method is retried once, then said plainly as 'no usable reply'", async () => {
+    const { id, owner } = workspace();
+    const postId = post(owner, shed);
+    engineReply = JSON.stringify({ cards: [{ body: "Nice shelves.", confidence: "fairly", sources: [{ kind: "post", id: postId }], method: "used a laser level and heavy wall anchors" }], insights: [] });
+    const outcome = await engine.runEngine(id, { trigger: "reaction", slot: `reaction:${postId}`, focusPostId: postId });
+    assert.equal(outcome.status, "failed");
+    assert.equal(engineBodies.length, 2, "one retry");
+    assert.equal(lastLookText(engineRepo.lastLook(getDb(), id)!), "Looked at your post: no usable reply from the model, even after one retry, so nothing was shown.");
+    assert.equal(count("SELECT COUNT(*) AS n FROM suggestions WHERE workspace_id = ?", id), 0);
+  });
+
+  it("a personality-style insight is never saved; a stated one is", async () => {
+    const { id, owner } = workspace();
+    post(owner, shed);
+    engineReply = JSON.stringify({
+      cards: [],
+      insights: [
+        { statement: "You seem to need help with planning.", source_kind: "post", confidence: "fairly" },
+        { statement: "Your meticulous approach shows attention to detail.", source_kind: "post", confidence: "sure" },
+        { statement: "Measured the back wall first", source_kind: "post", confidence: "sure" },
+      ],
+    });
+    await engine.runEngine(id, { trigger: "manual", slot: "m2", focusPostId: null });
+    assert.deepEqual(engineRepo.listInsights(getDb(), id).map((i) => i.statement), ["Measured the back wall first"]);
+    assert.equal(lastLookText(engineRepo.lastLook(getDb(), id)!), "Looked when you asked: nothing worth a card this time.");
+  });
+
+  it("every model prompt uses the public name", async () => {
+    const { engineSystemPrompt } = await import("@/lib/domain/engine-prompt");
+    assert.match(engineSystemPrompt(2), /^You are the engine inside Evo Engine,/);
+    assert.doesNotMatch(engineSystemPrompt(2), /Evolution/);
+  });
+});
+
 describe("engine runs", () => {
   it("react to a new post once: an action with Undo, then Redo", async () => {
     const { id, owner } = workspace();
     const postId = post(owner, "I keep forgetting to water the tomatoes");
     engineReply = JSON.stringify({
       cards: [{ body: "A watering reminder would help.", confidence: "sure", sources: [{ kind: "post", id: postId }], action: { kind: "create_task", title: "Water the tomatoes", description: "Each evening." } }],
-      insights: [{ statement: "Gardens in the evening", source_kind: "post", confidence: "tentative" }],
+      insights: [{ statement: "Forgets to water the tomatoes", source_kind: "post", confidence: "tentative" }],
     });
     const due = engine.dueWork(id, new Date(Date.now() + 90_000));
     assert.deepEqual(due.reactionPostIds, [postId]);
@@ -429,7 +496,7 @@ describe("engine runs", () => {
     await engine.runEngine(id, { trigger: "manual", slot: "manual:n2", focusPostId: null });
     assert.equal(engineRepo.listActionsSince(getDb(), id, "0000").length, 1, "no second action");
     const [suggestion] = engineRepo.listVisibleSuggestions(getDb(), id, "0000", new Date().toISOString());
-    assert.equal(suggestion.actionPayload?.title, "Buy shed paint");
+    assert.equal(suggestion.actionPayload && "title" in suggestion.actionPayload ? suggestion.actionPayload.title : null, "Buy shed paint");
     // Do it creates the task on the owner's yes; Not helpful stores feedback for learning.
     assert.ok(engine.doSuggestion(owner, suggestion.id).ok);
     assert.ok(tasksRepo.listTasks(getDb(), id).some((t) => t.title === "Buy shed paint"));
