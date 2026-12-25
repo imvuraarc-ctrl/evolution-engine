@@ -74,7 +74,7 @@ function withMedia(db: DatabaseSync, rows: SQLRow[]): Post[] {
 export function listPostsSince(db: DatabaseSync, workspaceId: string, sinceIso: string, limit = 50): Post[] {
   return withMedia(
     db,
-    db.prepare(`${SELECT} WHERE p.workspace_id = ? AND p.deleted_at IS NULL AND p.created_at >= ? ORDER BY p.created_at DESC LIMIT ?`).all(workspaceId, sinceIso, limit),
+    db.prepare(`${SELECT} WHERE p.workspace_id = ? AND p.deleted_at IS NULL AND p.created_at >= ? ORDER BY p.created_at DESC, p.rowid DESC LIMIT ?`).all(workspaceId, sinceIso, limit),
   );
 }
 
@@ -82,7 +82,7 @@ export function listPostsSince(db: DatabaseSync, workspaceId: string, sinceIso: 
 export function listPostsBefore(db: DatabaseSync, workspaceId: string, beforeIso: string, limit: number): Post[] {
   return withMedia(
     db,
-    db.prepare(`${SELECT} WHERE p.workspace_id = ? AND p.deleted_at IS NULL AND p.created_at < ? ORDER BY p.created_at DESC LIMIT ?`).all(workspaceId, beforeIso, limit),
+    db.prepare(`${SELECT} WHERE p.workspace_id = ? AND p.deleted_at IS NULL AND p.created_at < ? ORDER BY p.created_at DESC, p.rowid DESC LIMIT ?`).all(workspaceId, beforeIso, limit),
   );
 }
 
