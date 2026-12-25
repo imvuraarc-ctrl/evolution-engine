@@ -886,8 +886,8 @@ const PROPOSAL_GROUPS: { status: string; tag: string; open: boolean; items: Prop
     tag: "Approved for rollout",
     open: false,
     items: [
-      { title: "One gold button on the Overview", why: "“New project” stays gold; “Open Evolution Lab” becomes a secondary button." },
-      { title: "New Evolution Lab icon", why: "A ring with a centre point replaces the stock sparkle." },
+      { title: "One gold button on the Overview", why: "“New project” stays gold; “Open Evo Lab” becomes a secondary button." },
+      { title: "New Evo Lab icon", why: "A ring with a centre point replaces the stock sparkle." },
       { title: "Requests used this minute", why: "The rate-limit gauge, live on Settings. The server already counts it." },
     ],
   },

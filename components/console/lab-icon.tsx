@@ -1,4 +1,4 @@
-/** The Evolution Lab's icon: a ring with a centre point and four ticks (no "AI sparkle"). */
+/** The Evo Lab's icon: a ring with a centre point and four ticks (no "AI sparkle"). */
 export function LabIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden className={className}>

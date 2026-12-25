@@ -87,7 +87,7 @@ test("start-up ritual: a failed check is said plainly and the app carries on", a
             label: "Local model",
             ok: false,
             result: "Offline",
-            help: "The local model did not answer. Start Ollama, then open the Evolution Lab again. Everything else works.",
+            help: "The local model did not answer. Start Ollama, then open the Evo Lab again. Everything else works.",
           },
         ],
       },

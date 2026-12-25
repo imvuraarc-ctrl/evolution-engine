@@ -55,7 +55,7 @@ for (const size of SIZES) {
     await expect(shown.getByRole("button", { name: "More" })).toHaveCount(wide ? 0 : 1);
     await expect(shown.locator('[aria-current="page"]')).toContainText("Home");
     if (wide) {
-      for (const label of ["Home", "Evolution Lab", "Agents", "Projects", "Objectives", "Activity", "Settings"]) {
+      for (const label of ["Home", "Evo Lab", "Agents", "Projects", "Objectives", "Activity", "Settings"]) {
         await expect(shown.getByRole("link", { name: label, exact: true })).toBeVisible();
       }
     } else {

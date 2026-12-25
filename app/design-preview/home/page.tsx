@@ -122,7 +122,7 @@ export default function HomePreviewPage() {
           id="other-pages"
           eyebrow="The rest of the app"
           title="Other destinations keep their pages"
-          intro="Evolution Lab, Agents, Projects, Objectives and Activity keep the content they have now (converted in Stage 2). Only the frame around them changes: the left rail goes, the top bar carries the navigation, and the Companion sits at its right."
+          intro="Evo Lab, Agents, Projects, Objectives and Activity keep the content they have now (converted in Stage 2). Only the frame around them changes: the left rail goes, the top bar carries the navigation, and the Companion sits at its right."
         >
           <p className="text-dna-sm text-dna-titanium">In this preview those links come here instead of leaving the page.</p>
         </Display>

@@ -97,12 +97,16 @@ test("every main page loads without browser errors and shows its empty state", a
   await expect(page).toHaveTitle(/Evo Engine$/);
   await expect(page.getByRole("banner").getByRole("link", { name: "Evo Engine — Home" })).toBeVisible();
   const nav = page.getByRole("banner").getByRole("navigation", { name: "Workspace" });
-  for (const label of ["Home", "Evolution Lab", "Agents", "Projects", "Objectives", "Activity", "Settings"]) {
+  for (const label of ["Home", "Evo Lab", "Agents", "Projects", "Objectives", "Activity", "Settings"]) {
     await expect(nav.getByRole("link", { name: label, exact: true })).toBeVisible();
   }
   await expect(nav.getByRole("link").first()).toHaveText("Home");
   await nav.getByRole("link", { name: "Projects" }).click();
   await expect(page).toHaveURL(/\/projects$/);
+  // The Lab keeps its address; only its name changed.
+  await nav.getByRole("link", { name: "Evo Lab", exact: true }).click();
+  await expect(page).toHaveURL(/\/evolution-lab$/);
+  await expect(page).toHaveTitle("Evo Lab · Evo Engine");
 
   expect(errors, "browser errors").toEqual([]);
 });

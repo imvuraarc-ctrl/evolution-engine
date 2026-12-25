@@ -213,13 +213,13 @@ describe("requests this minute (Settings)", () => {
 });
 
 describe("Lab replies in progress", () => {
-  it("show as Evolution Lab working only while the model request is open, and clear even when it fails", async () => {
+  it("show as Evo Lab working only while the model request is open, and clear even when it fails", async () => {
     const { trackReply } = await import("@/server/services/work-in-progress");
     const ctx = workspace();
     let release!: () => void;
     const held = trackReply(ctx.workspaceId, () => new Promise<string>((resolve) => (release = () => resolve("done"))));
     const during = await getCompanionStatus(ctx);
-    assert.equal(during.running?.agent, "Evolution Lab");
+    assert.equal(during.running?.agent, "Evo Lab");
     release();
     await held;
     assert.equal((await getCompanionStatus(ctx)).running, null);

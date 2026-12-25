@@ -77,7 +77,7 @@ export function ProviderSetup({ configuration }: { configuration: AIConfiguratio
             Connect an AI provider to start
           </h2>
           <p className="mt-1 text-sm leading-relaxed text-ink-muted">
-            The Evolution Lab needs an API key for a model provider. Nothing here is simulated: until a
+            The Evo Lab needs an API key for a model provider. Nothing here is simulated: until a
             provider is configured, no replies are generated.
           </p>
           {configuration.issue ? (

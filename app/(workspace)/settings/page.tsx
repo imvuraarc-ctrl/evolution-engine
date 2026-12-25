@@ -115,7 +115,7 @@ export default function SettingsPage() {
                 <h2 className="text-base font-semibold tracking-tight">Data & storage</h2>
                 <p className="mt-1 max-w-2xl text-sm text-ink-muted">
                   Posts and their files, projects, objectives, activity and conversations are saved on the machine
-                  running Evo Engine (files in a media folder beside the database). Evolution Lab requests go
+                  running Evo Engine (files in a media folder beside the database). Evo Lab requests go
                   to the AI provider you configure, with a snapshot of your workspace as context. The engine sends
                   nothing to a cloud AI without your yes for each request, and never sends thoughts or diary entries.
                   Cloud storage and sign-in arrive in Phase {PHASE.accounts}.

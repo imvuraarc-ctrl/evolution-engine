@@ -31,7 +31,7 @@ export async function WorkspaceGlance() {
 
   const destinations: Destination[] = [
     {
-      label: "Evolution Lab",
+      label: "Evo Lab",
       href: "/evolution-lab",
       icon: "lab",
       fact: active?.model ? `Ask or plan with ${active.model}` : "No AI provider set up yet",
@@ -155,7 +155,7 @@ export async function WorkspaceGlance() {
               <BudgetGauge used={policy.usage.tokens} limit={policy.usage.limit} />
               <Link href="/evolution-lab" className="dna-btn dna-btn-secondary w-fit">
                 <LabIcon className="size-4" />
-                Open Evolution Lab
+                Open Evo Lab
               </Link>
             </>
           ) : (
@@ -165,7 +165,7 @@ export async function WorkspaceGlance() {
                 Needs setup
               </p>
               <p className="text-dna-sm text-dna-titanium">
-                No AI provider is configured yet, so nothing here calls a model. Add one on the server to start using the Evolution Lab.
+                No AI provider is configured yet, so nothing here calls a model. Add one on the server to start using the Evo Lab.
               </p>
               <Link href="/evolution-lab" className="dna-btn dna-btn-secondary w-fit">
                 See setup steps

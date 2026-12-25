@@ -239,7 +239,7 @@ const WORKING_COMPANION: CompanionState = { ...IDLE_COMPANION, running: { agent:
 
 /** Destinations for the Home band: the real pages, each with one real fact. */
 const HOME: { label: string; icon: (typeof workspaceNav)[number]["icon"]; fact: string; attention?: boolean }[] = [
-  { label: "Evolution Lab", icon: "lab", fact: "Ask or plan with qwen2.5:3b" },
+  { label: "Evo Lab", icon: "lab", fact: "Ask or plan with qwen2.5:3b" },
   { label: "Agents", icon: "agents", fact: "4 agents · 3 active" },
   { label: "Projects", icon: "projects", fact: "3 active · 4 in total" },
   { label: "Objectives", icon: "target", fact: "7 open · 1 overdue", attention: true },
@@ -355,7 +355,7 @@ export function OverviewComposition({ variant = "console" }: { variant?: ShellVa
           <BudgetGauge used={21_141} limit={300_000} />
           <span className="dna-btn dna-btn-secondary w-fit">
             <LabIcon className="size-4" />
-            Open Evolution Lab
+            Open Evo Lab
           </span>
         </Card>
       </div>

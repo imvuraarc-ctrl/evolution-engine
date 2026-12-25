@@ -18,7 +18,7 @@ type Dest = { id: string; label: string; short: string; icon: IconName | "lab"; 
 
 const DESTINATIONS: Dest[] = [
   { id: "home", label: "Home", short: "Home", icon: "overview", href: "#feed" },
-  { id: "lab", label: "Evolution Lab", short: "Lab", icon: "lab", href: "#other-pages" },
+  { id: "lab", label: "Evo Lab", short: "Lab", icon: "lab", href: "#other-pages" },
   { id: "agents", label: "Agents", short: "Agents", icon: "agents", href: "#other-pages" },
   { id: "projects", label: "Projects", short: "Projects", icon: "projects", href: "#other-pages" },
   { id: "objectives", label: "Objectives", short: "Objectives", icon: "target", href: "#other-pages" },

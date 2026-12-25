@@ -89,7 +89,7 @@ function preflight(ctx: WorkspaceContext, mode: ComposerMode): { provider: AIPro
     return {
       ok: false,
       reason: "not_configured",
-      message: "No AI provider is configured. Add an API key on the server to use the Evolution Lab.",
+      message: "No AI provider is configured. Add an API key on the server to use the Evo Lab.",
     };
   }
 
@@ -393,7 +393,7 @@ export function applyPlan(
         entityType: "objective",
         entityId: objective.id,
         action: "created",
-        summary: `Created objective “${objective.title}” from an Evolution Lab plan`,
+        summary: `Created objective “${objective.title}” from an Evo Lab plan`,
         createdAt: now,
       });
     }

@@ -29,7 +29,7 @@ const WITH_FAILURE: Check[] = [
     label: "Local model",
     result: "Offline",
     ok: false,
-    help: "The local model did not answer. Start Ollama, then open the Evolution Lab again. Everything else works.",
+    help: "The local model did not answer. Start Ollama, then open the Evo Lab again. Everything else works.",
   },
 ];
 

@@ -58,7 +58,7 @@ export async function getCompanionStatus(ctx: WorkspaceContext): Promise<Compani
     running: running
       ? { agent: running.agentName ?? PURPOSE_LABEL[running.purpose] ?? "Agent", startedAt: running.startedAt }
       : replying
-        ? { agent: "Evolution Lab", startedAt: replying }
+        ? { agent: "Evo Lab", startedAt: replying }
         : null,
     context: context ? { input: context.input, window: context.window } : null,
     budget: { used: usage.tokens, limit: usage.limit },
@@ -110,7 +110,7 @@ export async function runStartupChecks(fetchImpl: typeof fetch = fetch): Promise
           label: "AI provider",
           ok: false,
           result: "Not set up",
-          help: "No AI provider is configured, so the Evolution Lab and agents cannot run. Everything else works.",
+          help: "No AI provider is configured, so the Evo Lab and agents cannot run. Everything else works.",
         },
   );
 
@@ -127,7 +127,7 @@ export async function runStartupChecks(fetchImpl: typeof fetch = fetch): Promise
               label: "Local model",
               ok: false,
               result: "Offline",
-              help: "The local model did not answer. Start Ollama, then open the Evolution Lab again. Everything else works.",
+              help: "The local model did not answer. Start Ollama, then open the Evo Lab again. Everything else works.",
             },
       );
     }
