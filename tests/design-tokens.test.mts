@@ -99,7 +99,7 @@ describe("Design DNA rollout boundaries", () => {
     // Each converted group marks its content obsidian once, in its layout.
     const converted = [
       path.join("app", "(workspace)", "agents", "layout.tsx"), // group 1: Agents, Tasks, Coordination
-      path.join("app", "(workspace)", "evolution-lab", "layout.tsx"), // group 2: Evolution Lab
+      path.join("app", "(workspace)", "evolution-lab", "layout.tsx"), // group 2: Evo Lab
       // group 3: Projects, Objectives, Activity, Settings
       ...["projects", "objectives", "activity", "settings"].map((section) => path.join("app", "(workspace)", section, "layout.tsx")),
     ];
@@ -186,26 +186,38 @@ describe("Console 2050 boundaries", () => {
     assert.deepEqual(hits, []);
   });
 
-  it("the public name is Evo Engine: the old name never shows in what people see (comments aside)", () => {
-    const scanned = [...everyFile(path.join(root, "app")), ...everyFile(path.join(root, "components")), path.join(root, "lib", "domain", "permissions.ts")];
+  it("the public names are Evo Engine and Evo Lab: the old names never show in what people see or the model reads (comments aside)", () => {
+    const scanned = ["app", "components", "lib", "server"].flatMap((dir) => everyFile(path.join(root, dir)));
     const hits = scanned
       .filter((file) => /\.(tsx?|css)$/.test(file))
       .flatMap((file) =>
         readFileSync(file, "utf8")
           .split(/\r?\n/)
-          .filter((line) => /evolution engine|>Evolution<\/span>/i.test(line) && !/^\s*(\*|\/\/|\/\*)/.test(line))
+          .filter((line) => /evolution (engine|lab)|>Evolution<\/span>/i.test(line) && !/^\s*(\*|\/\/|\/\*)/.test(line))
           .map((line) => `${path.relative(root, file)}: ${line.trim()}`),
       );
     assert.deepEqual(hits, []);
   });
 
-  it("the social layer's cultural inspirations and the trade-route name stay in docs/social only", () => {
-    const named = /spacehey|friend ?project|friend ?rewind|\bameba\b|silk ?road/i;
+  it("cultural inspirations and the trade-route name may be named in docs/ only, never in the product or a model prompt", () => {
+    const named = /spacehey|friend ?project|friend ?rewind|\bameba\b|silk ?road|dreamcast|\bsega\b|visual ?memory unit|\bvmu\b/i;
+    const point = /\bPOINT\b/; // the inspiration's name in capitals; the ordinary word "point" is fine
     const scanned = ["app", "components", "lib", "server", "e2e", "public"]
       .map((dir) => path.join(root, dir))
       .filter((dir) => { try { return statSync(dir).isDirectory(); } catch { return false; } })
       .flatMap((dir) => everyFile(dir));
-    const hits = scanned.filter((file) => named.test(path.basename(file)) || (/\.(tsx?|mts|mjs|css|json|svg|md)$/.test(file) && named.test(readFileSync(file, "utf8"))));
+    // The model prompts live in the product folders, so they are scanned too.
+    for (const prompt of [["lib", "domain", "engine-prompt.ts"], ["server", "intelligence", "prompts.ts"], ["server", "agents", "runtime.ts"]]) {
+      assert.ok(scanned.includes(path.join(root, ...prompt)), prompt.join("/"));
+    }
+    const hits = scanned.filter((file) => {
+      if (named.test(path.basename(file))) return true;
+      if (!/\.(tsx?|mts|mjs|css|json|svg|md)$/.test(file)) return false;
+      const text = readFileSync(file, "utf8");
+      if (point.test(text)) return true;
+      // This test names them itself; the console names are also checked by the test above.
+      return file !== path.join(root, "tests", "design-tokens.test.mts") && named.test(text);
+    });
     assert.deepEqual(hits, []);
   });
 });

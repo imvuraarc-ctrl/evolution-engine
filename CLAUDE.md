@@ -63,9 +63,9 @@ creative direction: `docs/design/2040-design-brief.md`; preview: `/design-previe
 violet theme is gone. The top navigation and Home of §4b are built (Phase 4, approved 2026-12-12); never
 restyle ahead of an approved stage, and each stage stops for an owner checkpoint.
 
-- **IP boundary:** the console inspiration may be named in `docs/design` only. No console brand names,
-  logos, swirls, brand orange, start-up sounds, typefaces or hardware shapes anywhere in the product
-  (a unit test checks the names).
+- **IP boundary:** the console inspiration may be named anywhere in `docs/`, never in the product (see the
+  inspiration rule in §4a). No console brand names, logos, swirls, brand orange, start-up sounds, typefaces or
+  hardware shapes anywhere in the product (a unit test checks the names).
 - **Ceramic body + obsidian displays:** the frame (navigation rail, top bar, Companion Module) is warm
   ivory ceramic; content always sits on obsidian displays. Use the ceramic tokens on the body, including
   the deep signal colours.
@@ -128,8 +128,11 @@ a true aerial flyover you can glide across and descend into, with the list view 
   people's approval for every step.
 - **Non-negotiables:** privacy is the product (every sharing step opt-in, visible and reversible; engines never
   share private data, keys, prompts or unpublished work); safety and moderation from day one; the design DNA
-  above applies to every social screen. No public like or follower counts. Cultural inspirations and the
-  trade-route name stay in `docs/social` only (a unit test checks).
+  above applies to every social screen. No public like or follower counts.
+- **Inspiration rule (owner, 2026-12-13):** cultural inspirations (SpaceHey, FriendProject, FriendRewind, POINT,
+  Ameba, the console inspiration) and the historical trade-route name may be named anywhere in `docs/` (including
+  `docs/marketing`), and never in the product: not in `app/`, `components/`, `lib/`, `server/` or `public/`, nor
+  in any text people see, model prompts included (a unit test checks).
 
 ## 4b. THE FEED AND THE ENGINE'S VOICE (approved 2026-12-12; built in Phase 4)
 
