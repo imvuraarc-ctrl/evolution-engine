@@ -555,6 +555,22 @@ describe("engine runs", () => {
     assert.deepEqual(engine.dueWork(id, new Date(Date.now() + 90_000)).reactionPostIds, [after]);
   });
 
+  it("a reply that repeats the same task creates it once; a different one still counts", async () => {
+    const { id, owner } = workspace();
+    const postId = post(owner, "Tomatoes wilt on hot afternoons.");
+    const card = (title: string) => ({ body: "A task for the tomatoes.", confidence: "sure", sources: [{ kind: "post", id: postId }], action: { kind: "create_task", title, description: "Each evening." } });
+    engineReply = JSON.stringify({ cards: [card("Water the tomatoes"), card("Water the tomatoes")], insights: [] });
+    await engine.runEngine(id, { trigger: "check_in", slot: "check_in:same", focusPostId: null });
+    assert.equal(count("SELECT COUNT(*) AS n FROM agent_tasks WHERE workspace_id = ?", id), 1, "the repeat is ignored");
+
+    const other = workspace();
+    const otherPost = post(other.owner, "Tomatoes wilt on hot afternoons.");
+    const two = ["Water the tomatoes", "Shade the tomatoes"].map((title) => ({ ...card(title), sources: [{ kind: "post", id: otherPost }] }));
+    engineReply = JSON.stringify({ cards: two, insights: [] });
+    await engine.runEngine(other.id, { trigger: "check_in", slot: "check_in:two", focusPostId: null });
+    assert.equal(count("SELECT COUNT(*) AS n FROM agent_tasks WHERE workspace_id = ?", other.id), 2, "different tasks both exist");
+  });
+
   it("reacts only as far as the engine's share has room this minute; the rest waits, nothing is refused", () => {
     const { id, owner } = workspace();
     const first = post(owner, "One");
