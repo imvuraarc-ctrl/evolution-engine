@@ -66,7 +66,11 @@ export function allScreens(): Screen[] {
   return screens.filter((s): s is Screen => s !== null);
 }
 
-/** A real "running" agent run (what the Companion and the glow read). Returns the cleanup. */
+/**
+ * A real "running" agent run (what the Companion and the glow read). Returns the cleanup. Its start time is
+ * kept recent, so a slow sweep never outlives the app's stale-run cutoff (which rightly marks a run that
+ * runs too long as interrupted).
+ */
 export function startRun(): () => void {
   const db = openDb();
   const id = randomUUID();
@@ -74,7 +78,15 @@ export function startRun(): () => void {
     `INSERT INTO agent_runs (id, workspace_id, agent_id, purpose, status, triggered_by, started_at)
      VALUES (?, 'personal', NULL, 'task', 'running', 'local-user', ?)`,
   ).run(id, new Date().toISOString());
+  const fresh = setInterval(() => {
+    try {
+      db.prepare("UPDATE agent_runs SET started_at = ? WHERE id = ? AND status = 'running'").run(new Date().toISOString(), id);
+    } catch {
+      // The app was writing at that moment ("database is locked"); the next tick tries again.
+    }
+  }, 20_000);
   return () => {
+    clearInterval(fresh);
     db.prepare("DELETE FROM agent_runs WHERE id = ?").run(id);
     db.close();
   };
