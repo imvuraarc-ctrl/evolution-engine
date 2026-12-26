@@ -2,9 +2,12 @@
   "name": "evo-city",
   "version": "0.1.0",
   "private": true,
-  "engines": { "node": ">=22.13" },
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
     "dev": "next dev --hostname localhost --port 3200",
+    "try": "node --disable-warning=ExperimentalWarning scripts/try.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -24,6 +27,7 @@
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
     "@types/pg": "8.23.1"
   }
 }

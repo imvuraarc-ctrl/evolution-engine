@@ -6,7 +6,12 @@ Plan: [docs/social/phase-5-plan.md](../docs/social/phase-5-plan.md). **Not onlin
 It is a separate app from the engine. It shares only the design (colours, fonts, the mark) and the joining rules in
 `lib/domain/joining.ts`. It never reads the engine's database or settings, and the engine never gets the City's.
 
-## Running it
+## Trying it on your own computer
+
+From the main folder: `npm install`, then `npm run city:try`. Nothing else to install: the database is PGlite, kept in
+`city/.data/try`, and sign-in codes are printed in the window instead of being emailed. Delete that folder to start again.
+
+## Running it with PostgreSQL
 
 You need PostgreSQL (tested on 16). Copy `.env.example` to `.env.local`, fill it in, load it into the shell, then from
 this folder:
