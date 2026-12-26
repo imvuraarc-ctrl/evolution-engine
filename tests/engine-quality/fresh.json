@@ -1,5 +1,5 @@
 {
-  "about": "Ten invented posts written on 2026-12-26 before the rewritten instructions met any model, and never used for tuning (npm run eval:engine -- --set fresh). No real people or personal data.",
+  "about": "Ten invented posts written on 2026-12-26 before the rewritten instructions met any model. Their results were read on the same day and shaped the sentence labels, so they no longer count as unseen (npm run eval:engine -- --set fresh). No real people or personal data.",
   "posts": [
     {
       "id": "fresh-sourdough",

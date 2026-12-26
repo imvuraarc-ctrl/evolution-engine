@@ -13,6 +13,7 @@ import {
   PAUSED_INDEFINITELY,
   reactionSlot,
   REACTION_DELAY_MS,
+  sentencesOf,
   UNDO_WINDOW_MS,
   FREQUENCIES,
   type EngineSettings,
@@ -239,7 +240,7 @@ export async function runEngine(workspaceId: string, options: RunOptions): Promi
       messages: [{ role: "user" as const, content: `${engineDataSection(snapshot, dataBudget)}\n\nReply with the JSON only.` }],
       maxOutputTokens: 700,
       // Structured outputs: the local runtime keeps the reply to the engine's structure (cloud adapters ignore it).
-      responseFormat: { name: "engine_reply", schema: engineReplySchema(maxCards, sourceIds, snapshot.focus !== null) },
+      responseFormat: { name: "engine_reply", schema: engineReplySchema(maxCards, sourceIds, snapshot.focus ? sentencesOf(snapshot.focus.body).length : 0) },
     };
     let result = await provider.generate(request);
     let parsed = parseEngineReply(result.text, known, maxCards, texts);

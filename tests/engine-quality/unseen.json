@@ -1,0 +1,65 @@
+{
+  "about": "Ten invented posts written on 2026-12-26 after the engine learned to read a post sentence by sentence, before any model met them (npm run eval:engine -- --set unseen). Never use them for tuning. No real people or personal data.",
+  "posts": [
+    {
+      "id": "unseen-bookcase",
+      "label": "Finished work, nothing left to do",
+      "kind": "thought",
+      "body": "Put the bookcase back together after the move. I laid the back panel flat first, slid the shelves in from the top and only tightened the screws once everything was square. It doesn't wobble at all now."
+    },
+    {
+      "id": "unseen-photo-class",
+      "label": "Finished work with a problem left",
+      "kind": "thought",
+      "body": "Taught my first photo class to eight people. I started with ten minutes on light, then sent everyone outside in pairs with one task each. The pairs worked well. We ran out of time to look at the pictures together."
+    },
+    {
+      "id": "unseen-dyeing",
+      "label": "A creative work, with how it was done",
+      "kind": "thought",
+      "body": "Dyed two shirts with onion skins. I simmered the skins for an hour, strained them, and left the cotton in overnight. The colour came out a deep orange."
+    },
+    {
+      "id": "unseen-typing-struggle",
+      "label": "A struggle",
+      "kind": "thought",
+      "body": "I still look at the keyboard when I type numbers. I've done the online drills every morning for three weeks and the letters are fine, but the top row never sticks."
+    },
+    {
+      "id": "unseen-tax-letters",
+      "label": "A plan with several steps",
+      "kind": "thought",
+      "body": "I want to sort the tax letters this weekend. First I need to put them in order by year, then find the two that are missing, and then email the accountant a list."
+    },
+    {
+      "id": "unseen-language-log",
+      "label": "A practice log, nothing left to do",
+      "kind": "thought",
+      "body": "Read the first chapter of a novel in Italian without a dictionary. I underlined words I didn't know and only looked them up at the end of each page. It took forty minutes for nine pages."
+    },
+    {
+      "id": "unseen-cafe-diary",
+      "label": "A diary entry, no need for a reply",
+      "kind": "thought",
+      "body": "Sat in the cafe while it snowed. The coffee was too hot for ages. A dog slept under the next table."
+    },
+    {
+      "id": "unseen-tired",
+      "label": "A vague post, no need for a reply",
+      "kind": "thought",
+      "body": "Tired today. Tomorrow maybe."
+    },
+    {
+      "id": "unseen-film-opinion",
+      "label": "An opinion, no need for a reply",
+      "kind": "thought",
+      "body": "That film was twenty minutes too long. The ending was the best part though. I liked the music."
+    },
+    {
+      "id": "unseen-allotment-question",
+      "label": "A question left open",
+      "kind": "thought",
+      "body": "Our allotment group can't agree on a watering day. Half can only do mornings and the other half only evenings. We have one key for the shed and nobody knows who should hold it."
+    }
+  ]
+}

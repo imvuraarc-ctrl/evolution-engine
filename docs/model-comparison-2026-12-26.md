@@ -29,3 +29,30 @@ actionable, and 2 each for clean and respectful. Silence therefore still earns p
 base, because staying quiet is easier to fix than being wrong. The prompt was tuned to keep the older model quiet. Next
 experiment: ask for the method in its own small request, relax the quiet rule for finished work, never guess gender, and
 test on new posts, because these 20 have now been read.
+
+## Second test, same day: rewritten instructions on `qwen3.5:4b`
+
+Read by Claude, not scored blind. 29 posts the engine may read, three sets.
+
+- **Better:** it now answers most work posts, and named next steps become good tasks (the choir's bass line, the van, the
+  four paintings, the book list).
+- **Worse:** it also gave tasks nobody needs: maintain a finished cable setup, "finish installing" finished shelves, plan
+  for late arrivals after a diary entry, research an opinion about Sunday closing, and finish the dishes before a call.
+- **Still wrong:** it left the "how you did it" list empty for most posts that explain it, stayed silent on four work posts
+  (pottery, two training logs, a business idea), once gave a cause the person never gave, and once copied a line of our
+  instructions into a suggestion.
+- `qwen2.5:3b` with the same instructions mostly repeated the post back, though its method lists were fuller.
+
+**Conclusion:** better wording alone does not fix this. A small model takes the shortcut it is offered (an empty list, one
+task for everything).
+
+**Change made (tested with a stand-in, not yet with the real model):** the app cuts the post into sentences and the model
+must label every one: *did*, *open* or *other*. Then code, not the model, decides:
+
+- the method is the person's own "did" sentences, word for word, so it can't be invented;
+- a task is allowed only when something is "open";
+- a post that is all "other" gets no reply;
+- without a complete reading, the engine only suggests.
+
+The next test uses ten new posts (`unseen.json`) as well as the earlier ones: `npm run compare:models`. The app keeps
+`qwen2.5:3b` until that result is read.

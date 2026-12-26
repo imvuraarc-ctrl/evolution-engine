@@ -383,22 +383,22 @@ describe("useful and honest replies (2026-12-13)", () => {
     assert.deepEqual(format.json_schema.schema.properties.cards.items.properties.sources.items.properties.id.enum, [postId]);
   });
 
-  it("asks for the steps first when there is a new post, and never at a check-in", async () => {
+  it("asks for a reading of the sentences first when there is a new post, and never at a check-in", async () => {
     const { id, owner } = workspace();
     const postId = post(owner, shed);
     await engine.runEngine(id, { trigger: "reaction", slot: `reaction:${postId}`, focusPostId: postId });
-    await engine.runEngine(id, { trigger: "manual", slot: "steps", focusPostId: null });
+    await engine.runEngine(id, { trigger: "manual", slot: "check", focusPostId: null });
     const schemas = engineBodies.map((b) => (b.response_format as { json_schema: { schema: Schema } }).json_schema.schema);
-    assert.deepEqual(schemas.map((s) => s.required), [["steps", "cards", "insights"], ["cards", "insights"]]);
-    assert.equal(Object.keys(schemas[0].properties)[0], "steps", "written before the cards");
-    assert.equal("steps" in schemas[1].properties, false);
+    assert.deepEqual(schemas.map((s) => s.required), [["sentences", "cards", "insights"], ["cards", "insights"]]);
+    assert.equal(Object.keys(schemas[0].properties)[0], "sentences", "written before the cards");
+    assert.equal("sentences" in schemas[1].properties, false);
   });
 
   it("stores the method with the card, not shown: in the suggestion's payload, or with the action it took", async () => {
     const { id, owner } = workspace();
     const postId = post(owner, shed);
     engineReply = JSON.stringify({
-      steps: ["measured the back wall first", "screwed the brackets into the studs every 40 cm"],
+      sentences: { s1: "open", s2: "did" },
       cards: [
         { body: "The 40 cm bracket spacing is worth noting for the next shelf.", confidence: "tentative", sources: [{ kind: "post", id: postId }] },
         { body: "Paint protects the new boards.", confidence: "sure", sources: [{ kind: "post", id: postId }], action: { kind: "create_task", title: "Paint the shelf ends", description: "Seal the cut ends." } },
@@ -408,7 +408,7 @@ describe("useful and honest replies (2026-12-13)", () => {
     const outcome = await engine.runEngine(id, { trigger: "reaction", slot: `reaction:${postId}`, focusPostId: postId });
     assert.equal(outcome.status, "ran");
     const [suggestion] = engineRepo.listVisibleSuggestions(getDb(), id, "0000", new Date().toISOString());
-    const method = "measured the back wall first; screwed the brackets into the studs every 40 cm";
+    const method = "I measured the back wall first and screwed the brackets into the studs every 40 cm.";
     assert.deepEqual(suggestion.actionPayload, { method });
     assert.equal(suggestion.actionKind, "none");
     const [action] = engineRepo.listActionsSince(getDb(), id, "0000");
@@ -418,10 +418,10 @@ describe("useful and honest replies (2026-12-13)", () => {
     assert.equal(tasksRepo.listTasks(getDb(), id).length, 1, "only the action's task");
   });
 
-  it("an invented step is left out, and the card is still shown without it", async () => {
+  it("an unreadable reading of the post is left out, and the card is still shown without a method", async () => {
     const { id, owner } = workspace();
     const postId = post(owner, shed);
-    engineReply = JSON.stringify({ steps: ["used a laser level and heavy wall anchors"], cards: [{ body: "Fixing into the studs is what will keep these shelves up.", confidence: "tentative", sources: [{ kind: "post", id: postId }] }], insights: [] });
+    engineReply = JSON.stringify({ sentences: { s1: "used a laser level" }, cards: [{ body: "Fixing into the studs is what will keep these shelves up.", confidence: "tentative", sources: [{ kind: "post", id: postId }] }], insights: [] });
     const outcome = await engine.runEngine(id, { trigger: "reaction", slot: `reaction:${postId}`, focusPostId: postId });
     assert.equal(outcome.status === "ran" ? outcome.cards : -1, 1);
     assert.equal(engineBodies.length, 1, "no retry needed");
@@ -457,6 +457,7 @@ describe("engine runs", () => {
     const { id, owner } = workspace();
     const postId = post(owner, "I keep forgetting to water the tomatoes");
     engineReply = JSON.stringify({
+      sentences: { s1: "open" },
       cards: [{ body: "A watering reminder would help.", confidence: "sure", sources: [{ kind: "post", id: postId }], action: { kind: "create_task", title: "Water the tomatoes", description: "Each evening." } }],
       insights: [{ statement: "Forgets to water the tomatoes", source_kind: "post", confidence: "tentative" }],
     });

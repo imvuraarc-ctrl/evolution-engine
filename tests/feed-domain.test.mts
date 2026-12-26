@@ -17,8 +17,9 @@ import {
   engineReplySchema,
   insightProblem,
   guessesGender,
-  honestSteps,
-  MAX_STEPS,
+  MAX_SENTENCES,
+  readLabels,
+  sentencesOf,
   containsContactDetails,
   parseEngineReply,
   rankFeed,
@@ -240,31 +241,53 @@ describe("useful and honest replies (2026-12-13)", () => {
   const card = (extra: Record<string, unknown>) =>
     JSON.stringify({ cards: [{ body: "The bracket spacing you chose will hold.", confidence: "fairly", sources: [{ kind: "post", id: "post-1" }], ...extra }], insights: [] });
 
-  const withSteps = (steps: unknown, extra: Record<string, unknown> = {}) => JSON.stringify({ steps, ...JSON.parse(card(extra)) });
+  const labelled = (sentences: unknown, extra: Record<string, unknown> = {}) => JSON.stringify({ sentences, ...JSON.parse(card(extra)) });
   const focused = { ...texts, focusPostId: "post-1" };
+  const task = { action: { kind: "create_task", title: "Paint the shelves", description: "Two coats." } };
 
-  it("steps from the new post are kept in order, and its card carries them", () => {
-    const parsed = parseEngineReply(withSteps(["Measured the back wall first.", "Cut the uprights to 180 cm", "Screwed the brackets into the studs every 40 cm"]), known, 2, focused);
+  it("cuts a post into sentences without breaking measurements, dates or addresses", () => {
+    assert.deepEqual(sentencesOf("Ran 5.2 km in 31:40. Felt good! Was it the shoes? 12 km on Sunday."), ["Ran 5.2 km in 31:40.", "Felt good!", "Was it the shoes?", "12 km on Sunday."]);
+    assert.deepEqual(sentencesOf("Named files by date, e.g. 2026-11-03_paper.pdf\n\n- one folder a month\n---"), ["Named files by date, e.g. 2026-11-03_paper.pdf", "- one folder a month"]);
+    assert.deepEqual(sentencesOf("“It holds.” Next, the paint."), ["“It holds.”", "Next, the paint."]);
+    assert.equal(sentencesOf("One more. ".repeat(40)).length, MAX_SENTENCES);
+    assert.deepEqual(sentencesOf("  12! "), []);
+  });
+
+  it("the method is the person's own sentences, never the model's words", () => {
+    const parsed = parseEngineReply(labelled({ s1: "other", s2: "did" }), known, 2, focused);
     assert.ok(parsed.ok);
-    assert.deepEqual(parsed.steps, ["Measured the back wall first", "Cut the uprights to 180 cm", "Screwed the brackets into the studs every 40 cm"]);
-    assert.equal(parsed.cards[0]?.method, parsed.steps.join("; "));
+    assert.equal(parsed.cards[0]?.method, "I measured the back wall first, cut the uprights to 180 cm, and screwed the brackets into the studs every 40 cm.");
   });
 
-  it("invented, planned, repeated and contact-detail steps are left out; the reply survives", () => {
-    const post = `${shed} Next time I want to cut the uprights longer. Call 555-0142.`;
-    const steps = ["Used a laser level and wall anchors rated for 50 kg", "Next time cut the uprights longer", "Call 555-0142", "Cut the uprights to 180 cm", "cut uprights to 180 cm", "...", 7];
-    assert.deepEqual(honestSteps(steps, post), ["Cut the uprights to 180 cm"]);
-    assert.equal(honestSteps(Array.from({ length: 9 }, (_, i) => `Cut uprights ${180 + i} measured brackets`), "Cut uprights measured brackets 180 181 182 183 184 185 186 187 188").length <= MAX_STEPS, true);
+  it("a plan is open whatever the model calls it, and contact details never become a method", () => {
+    const sentences = ["I cut the uprights.", "Next time I want to cut them longer.", "I called 555-0142.", "It holds."];
+    assert.deepEqual(readLabels({ s1: "did", s2: "did", s3: "did", s4: "other" }, sentences), { did: ["I cut the uprights."], open: ["Next time I want to cut them longer."] });
   });
 
-  it("no steps, or no new post to check them against: the card has no method", () => {
-    for (const [reply, t] of [[card({}), focused], [withSteps([]), focused], [withSteps(["Cut the uprights to 180 cm"]), texts], [withSteps(["Cut the uprights to 180 cm"]), undefined]] as const) {
-      const parsed = parseEngineReply(reply, known, 2, t);
-      assert.deepEqual(parsed.ok && [parsed.steps, parsed.cards[0]?.method], [[], null]);
+  it("a task needs something open: without it the card stays and the task goes", () => {
+    const run = (labels: unknown) => { const p = parseEngineReply(labelled(labels, task), known, 2, focused); return p.ok ? p.cards.map((c) => [c.action?.title ?? null, c.mode]) : null; };
+    assert.deepEqual(run({ s1: "other", s2: "did" }), [[null, "suggest"]]);
+    assert.deepEqual(run({ s1: "open", s2: "did" }), [["Paint the shelves", "act"]]);
+  });
+
+  it("a post with nothing done and nothing open gets no reply, whatever the model wrote", () => {
+    const parsed = parseEngineReply(labelled({ s1: "other", s2: "other" }, task), known, 2, focused);
+    assert.deepEqual(parsed.ok && parsed.cards, []);
+  });
+
+  it("an incomplete or made-up reading is thrown away: no method, and it only suggests", () => {
+    for (const labels of [undefined, {}, { s1: "did" }, { s1: "did", s2: "great" }, ["did", "open"], "did"]) {
+      const parsed = parseEngineReply(labelled(labels, task), known, 2, focused);
+      assert.deepEqual(parsed.ok && [parsed.reading, parsed.cards[0]?.method, parsed.cards[0]?.mode], [null, null, "suggest"], JSON.stringify(labels));
     }
-    const other = JSON.stringify({ steps: ["Cut the uprights to 180 cm"], cards: [{ body: "Your objective is close.", confidence: "fairly", sources: [{ kind: "objective", id: "obj-1" }] }], insights: [] });
-    const parsed = parseEngineReply(other, known, 2, focused);
-    assert.equal(parsed.ok && parsed.cards[0]?.method, null, "a card about something else");
+  });
+
+  it("a card about something else, or a check-in with no new post, has no method", () => {
+    const other = JSON.stringify({ sentences: { s1: "other", s2: "did" }, cards: [{ body: "Your objective is close.", confidence: "fairly", sources: [{ kind: "objective", id: "obj-1" }] }], insights: [] });
+    const about = parseEngineReply(other, known, 2, focused);
+    assert.equal(about.ok && about.cards[0]?.method, null);
+    const checkIn = parseEngineReply(labelled({ s1: "did", s2: "did" }, task), known, 2, texts);
+    assert.deepEqual(checkIn.ok && [checkIn.reading, checkIn.cards[0]?.method, checkIn.cards[0]?.mode], [null, null, "act"]);
   });
 
   it("never guesses the person's gender; pronouns about someone in the post are fine", () => {
@@ -337,12 +360,13 @@ describe("useful and honest replies (2026-12-13)", () => {
     assert.deepEqual(parsed.ok && [parsed.cards.length, parsed.dropped], [0, ["a card repeating contact details"]]);
   });
 
-  it("the schema allows only the call's real ids, asks for steps only when told to, and asks for no card without data", () => {
+  it("the schema allows only the call's real ids, asks for a label on every sentence of a new post, and asks for no card without data", () => {
     const schema = engineReplySchema(2, ["post-1", "obj-1"]) as { properties: { cards: { maxItems: number; items: { required: string[]; properties: Record<string, { enum?: string[]; items?: { properties: { id: { enum: string[] } } } }> } } } };
     const cardSchema = schema.properties.cards.items;
     assert.deepEqual(cardSchema.properties.sources.items?.properties.id.enum, ["post-1", "obj-1"]);
-    assert.equal("steps" in schema.properties, false);
-    assert.ok("steps" in (engineReplySchema(2, ["post-1"], true) as typeof schema).properties);
+    assert.equal("sentences" in schema.properties, false);
+    const reading = (engineReplySchema(2, ["post-1"], 3) as unknown as { properties: { sentences: { required: string[] } } }).properties.sentences;
+    assert.deepEqual(reading.required, ["s1", "s2", "s3"]);
     assert.equal((engineReplySchema(2, []) as typeof schema).properties.cards.maxItems, 0);
   });
 });

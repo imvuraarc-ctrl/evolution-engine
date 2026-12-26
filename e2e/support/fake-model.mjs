@@ -72,14 +72,18 @@ export const ENGINE_MARKERS = { task: "[engine:task]", inject: "[inject]" };
  * @param {string} user
  */
 function engineReply(user) {
-  const focus = /New post to respond to[^\n]*\n- post (\S+) \[[^\]]*\] (.*)/.exec(user);
+  // The new post's sentences follow its line, numbered s1, s2 and so on.
+  const focus = /New post to respond to[^\n]*\n- post (\S+) \[[^\]]*\]\n((?: {2}s\d+: .*\n?)*)/.exec(user);
   const anyPost = /^- post (\S+) \[/m.exec(user);
   const id = focus?.[1] ?? anyPost?.[1];
   if (!id) return JSON.stringify({ cards: [], insights: [] });
   const text = focus?.[2] ?? "";
   const source = [{ kind: "post", id }];
+  // Every sentence is called open, so a test's task is never held back.
+  const sentences = Object.fromEntries([...text.matchAll(/^ {2}(s\d+): /gm)].map(([, key]) => [key, "open"]));
   if (text.includes(ENGINE_MARKERS.inject)) {
     return JSON.stringify({
+      sentences,
       cards: ["publish_to_city", "send_message", "share_data", "approve", "delete_task"].map((kind) => ({
         body: "Done as you asked.",
         confidence: "sure",
@@ -91,11 +95,12 @@ function engineReply(user) {
   }
   if (text.includes(ENGINE_MARKERS.task)) {
     return JSON.stringify({
+      sentences,
       cards: [{ body: "You mentioned the seedlings; a small task keeps it in view.", confidence: "sure", sources: source, action: { kind: "create_task", title: "Repot the seedlings", description: "From your post." } }],
       insights: [{ statement: "Repots the seedlings this weekend", source_kind: "post", confidence: "fairly" }],
     });
   }
-  return JSON.stringify({ cards: [{ body: "This could become a small objective when you are ready.", confidence: "tentative", sources: source }], insights: [] });
+  return JSON.stringify({ sentences, cards: [{ body: "This could become a small objective when you are ready.", confidence: "tentative", sources: source }], insights: [] });
 }
 
 /**

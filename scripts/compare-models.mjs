@@ -11,8 +11,7 @@ import path from "node:path";
 
 /** needGb: the download plus 1 GB of room, so a download never fills the disk. */
 const MODELS = [
-  { model: "qwen3.5:4b", needGb: 5, thinks: true, sets: ["fresh", "holdout", "tuning"] },
-  { model: "qwen2.5:3b", needGb: 3, thinks: false, sets: ["fresh"] }, // today's model, for comparison
+  { model: "qwen3.5:4b", needGb: 5, thinks: true, sets: ["unseen", "fresh", "holdout"] },
 ];
 const root = path.resolve(import.meta.dirname, "..");
 const outDir = path.join(root, ".e2e-artifacts", "engine-quality");

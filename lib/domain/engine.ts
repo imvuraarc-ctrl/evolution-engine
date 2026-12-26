@@ -144,7 +144,7 @@ export type ParsedCard = {
   action: ProposedAction | null;
   /** Act on its own (clearly useful, cheap to undo) or only suggest (tentative). */
   mode: "act" | "suggest";
-  /** How the person did the work, step by step in the post's own words; null when the post describes none. */
+  /** How the person did the work, in their own sentences; null when the post doesn't say. */
   method: string | null;
 };
 
@@ -176,21 +176,46 @@ export function methodIsFromPost(method: string, postText: string): boolean {
   return shareOfWordsIn(method, postText) >= 0.6;
 }
 
-export const MAX_STEPS = 6;
+/**
+ * How the engine reads a new post: it is cut into sentences, and the model says of each one whether it tells
+ * what the person DID, something still OPEN (to do, planned, not working, unanswered), or OTHER (a result, a
+ * remark, how the day went). It can't skip a sentence, and everything shown later is the person's own words.
+ */
+export const SENTENCE_LABELS = ["did", "open", "other"] as const;
+export type SentenceLabel = (typeof SENTENCE_LABELS)[number];
+/** Later sentences are still in the data; they are only not labelled. */
+export const MAX_SENTENCES = 12;
 
-/** What the person has not done yet: a plan or a wish is never a step of how they did it. */
+const ABBREVIATION = /\b(e\.g|i\.e|approx|vs|mr|mrs|ms|dr|st)\.$/i;
+
+export function sentencesOf(post: string): string[] {
+  const pieces = post.split(/\n+|(?<=[.!?…]["'”’)]?)\s+(?=["'“‘(]?[\p{Lu}\p{N}])/u);
+  // "Named by date, e.g. 2026-11-03" is one sentence.
+  return pieces
+    .reduce<string[]>((all, piece) => (all.length > 0 && ABBREVIATION.test(all[all.length - 1]) ? [...all.slice(0, -1), `${all[all.length - 1]} ${piece}`] : [...all, piece]), [])
+    .map((s) => s.replace(/\s+/g, " ").trim())
+    .filter((s) => /\p{L}{2}/u.test(s))
+    .slice(0, MAX_SENTENCES);
+}
+
+/** What the person has not done yet: a plan or a wish is never part of how they did it. */
 const NOT_DONE_YET = /\b(i|we|you)([’']ll| will| want to| need to| plan to| should| still have to| am going to|[’']m going to)\b|\b(next time|next week|tomorrow|want to|need to|plan to|going to)\b/i;
 
-/** The steps of a reply that the post really describes, in order and once each. Invented or planned ones are left out. */
-export function honestSteps(raw: unknown, postText: string): string[] {
-  const steps: string[] = [];
-  for (const item of Array.isArray(raw) ? raw : []) {
-    const step = text(item, 160)?.replace(/[.;,\s]+$/, "") ?? null;
-    if (!step || isPlaceholderText(step) || NOT_DONE_YET.test(step) || containsContactDetails(step) || !methodIsFromPost(step, postText)) continue;
-    if (!steps.some((s) => sameThing(s, step))) steps.push(step);
-    if (steps.length === MAX_STEPS) break;
-  }
-  return steps;
+export type PostReading = {
+  /** The person's own sentences on how they did it; empty when the post doesn't say. */
+  did: string[];
+  /** The person's own sentences on what is still open. */
+  open: string[];
+};
+
+/** The model's labels, checked: every sentence needs a real label, or the whole reading is thrown away (null). */
+export function readLabels(raw: unknown, sentences: readonly string[]): PostReading | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw) || sentences.length === 0) return null;
+  const labels = sentences.map((_, i) => (raw as Record<string, unknown>)[`s${i + 1}`]);
+  if (!labels.every((l) => SENTENCE_LABELS.includes(l as SentenceLabel))) return null;
+  // A plan is open, whatever the model called it.
+  const settled = sentences.map((s, i) => (labels[i] === "did" && NOT_DONE_YET.test(s) ? "open" : labels[i]));
+  return { did: sentences.filter((s, i) => settled[i] === "did" && !containsContactDetails(s)), open: sentences.filter((_, i) => settled[i] === "open") };
 }
 
 /** Two short texts that say the same thing in nearly the same words. */
@@ -248,7 +273,7 @@ export function insightProblem(statement: string, sourceText?: string): string |
 
 export type ParsedInsight = { statement: string; sourceKind: SourceKind; confidence: Confidence };
 
-export type ParsedReply = { ok: true; steps: string[]; cards: ParsedCard[]; insights: ParsedInsight[]; dropped: string[] } | { ok: false; reason: string };
+export type ParsedReply = { ok: true; reading: PostReading | null; cards: ParsedCard[]; insights: ParsedInsight[]; dropped: string[] } | { ok: false; reason: string };
 
 /** Words that pressure instead of help (CLAUDE.md §4b). A card containing one is dropped. */
 export const FORBIDDEN_PHRASES = [
@@ -315,7 +340,7 @@ function bodyForAction(action: ProposedAction): string {
  * keep the model to it (structured outputs), so the model fills in fields instead of copying a format;
  * parseEngineReply still checks everything, as the backup layer.
  */
-export function engineReplySchema(maxCards: number, sourceIds?: readonly string[], withSteps = false): Record<string, unknown> {
+export function engineReplySchema(maxCards: number, sourceIds?: readonly string[], sentences = 0): Record<string, unknown> {
   const confidence = { type: "string", enum: [...CONFIDENCES] };
   const card = {
     type: "object",
@@ -357,13 +382,22 @@ export function engineReplySchema(maxCards: number, sourceIds?: readonly string[
   };
   return {
     type: "object",
-    // The steps come first, so the model has read the post closely before it writes a card.
+    // The sentences come first, one field each, so the model has read the whole post before it writes a card.
     properties: {
-      ...(withSteps ? { steps: { type: "array", maxItems: MAX_STEPS, items: { type: "string", minLength: 3, maxLength: 160 } } } : {}),
+      ...(sentences > 0
+        ? {
+            sentences: {
+              type: "object",
+              properties: Object.fromEntries(Array.from({ length: sentences }, (_, i) => [`s${i + 1}`, { type: "string", enum: [...SENTENCE_LABELS] }])),
+              required: Array.from({ length: sentences }, (_, i) => `s${i + 1}`),
+              additionalProperties: false,
+            },
+          }
+        : {}),
       cards: { type: "array", maxItems: sourceIds && sourceIds.length === 0 ? 0 : maxCards, items: card },
       insights: { type: "array", maxItems: 3, items: insight },
     },
-    required: [...(withSteps ? ["steps"] : []), "cards", "insights"],
+    required: [...(sentences > 0 ? ["sentences"] : []), "cards", "insights"],
     additionalProperties: false,
   };
 }
@@ -371,16 +405,18 @@ export function engineReplySchema(maxCards: number, sourceIds?: readonly string[
 export function parseEngineReply(reply: string, known: KnownSources, maxCards: number, texts?: EngineTexts): ParsedReply {
   const data = extractJson(reply);
   if (!data || typeof data !== "object") return { ok: false, reason: "The reply was not the expected JSON." };
-  const raw = data as { steps?: unknown; cards?: unknown; insights?: unknown };
+  const raw = data as { sentences?: unknown; cards?: unknown; insights?: unknown };
   if (!Array.isArray(raw.cards) || (raw.insights !== undefined && !Array.isArray(raw.insights))) {
     return { ok: false, reason: "The reply did not have the engine's reply structure." };
   }
   const dropped: string[] = [];
   const cards: ParsedCard[] = [];
-  // The steps may only come from the new post; without its text they cannot be checked, so none are kept.
   const focusId = texts?.focusPostId ?? null;
-  const steps = focusId ? honestSteps(raw.steps, texts?.posts.get(focusId) ?? "") : [];
-  if (Array.isArray(raw.steps) && raw.steps.length > steps.length) dropped.push("steps the post does not describe");
+  const focusText = focusId ? texts?.posts.get(focusId) : undefined;
+  const reading = focusText ? readLabels(raw.sentences, sentencesOf(focusText)) : null;
+  if (focusText && !reading) dropped.push("a reading of the post that was incomplete");
+  // Nothing done and nothing open: a remark, a mood or a quiet day. The engine says nothing.
+  const nothingToSay = reading !== null && reading.did.length === 0 && reading.open.length === 0;
 
   for (const item of Array.isArray(raw.cards) ? raw.cards : []) {
     if (cards.length >= maxCards) {
@@ -388,6 +424,10 @@ export function parseEngineReply(reply: string, known: KnownSources, maxCards: n
       break;
     }
     if (!item || typeof item !== "object") continue;
+    if (nothingToSay) {
+      dropped.push("a card on a post that needs no reply");
+      continue;
+    }
     const card = item as Record<string, unknown>;
     const written = text(card.body, 400)?.replaceAll("!", ".") ?? null;
     const ownWords = written !== null && !isPlaceholderText(written) ? written : null;
@@ -434,6 +474,11 @@ export function parseEngineReply(reply: string, known: KnownSources, maxCards: n
         dropped.push("an action without a title or project");
       }
     }
+    // A task answers something the person left open. When the post leaves nothing open, there is no task.
+    if (action && reading && reading.open.length === 0) {
+      dropped.push("a task for a post that leaves nothing open");
+      action = null;
+    }
     // A placeholder instead of the card's text: an action with a real title still speaks for itself,
     // in the engine's own fixed words; without one there is nothing to show.
     const body = ownWords ?? (action ? bodyForAction(action) : null);
@@ -445,9 +490,12 @@ export function parseEngineReply(reply: string, known: KnownSources, maxCards: n
       dropped.push("a second task for the same thing");
       continue;
     }
-    // A card about the new post carries how that work was done.
-    const method = steps.length > 0 && sources.some((s) => s.kind === "post" && s.id === focusId) ? steps.join("; ") : null;
-    cards.push({ body, confidence, sources, action, mode: action && confidence !== "tentative" ? "act" : "suggest", method });
+    // A card about the new post carries how that work was done, in the person's own sentences.
+    const aboutPost = sources.some((s) => s.kind === "post" && s.id === focusId);
+    const method = aboutPost && reading && reading.did.length > 0 ? reading.did.join(" ") : null;
+    // Without a sound reading of the post, the engine suggests instead of acting.
+    const sure = confidence !== "tentative" && (!focusText || reading !== null);
+    cards.push({ body, confidence, sources, action, mode: action && sure ? "act" : "suggest", method });
   }
 
   const insights: ParsedInsight[] = [];
@@ -467,7 +515,7 @@ export function parseEngineReply(reply: string, known: KnownSources, maxCards: n
       confidence: CONFIDENCES.includes(i.confidence as Confidence) ? (i.confidence as Confidence) : "tentative",
     });
   }
-  return { ok: true, steps, cards, insights, dropped };
+  return { ok: true, reading, cards, insights, dropped };
 }
 
 // ---------------------------------------------------------------------------
