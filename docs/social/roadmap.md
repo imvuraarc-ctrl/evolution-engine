@@ -36,6 +36,12 @@ The owner approved [roadmap-proposal-2026-12-13.md](roadmap-proposal-2026-12-13.
 
 The tables below are the earlier approved order (2026-12-11), kept for the record.
 
+## Owner decision (2026-12-26): no replies
+
+Posts have no replies or comments, in Rooms or in the City. What people can do with someone's post is use it ("Take this
+route", Phase 6) or report it. Notes on the door stay: a note belongs to a Room, not to a post, and has no answers under
+it. Private message threads between two people who both said yes to an introduction (Phase 9) are unchanged.
+
 ## Owner decisions (2026-12-11)
 
 1. **Architecture: hybrid.** Each engine stays private on its own machine; only explicitly published content goes
