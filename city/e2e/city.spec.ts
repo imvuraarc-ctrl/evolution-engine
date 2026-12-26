@@ -232,6 +232,35 @@ test("a passkey replaces the email", async ({ browser }) => {
   expect(problems).toEqual([]);
 });
 
+test("an engine links with a code, can do nothing else, and is cut off at once", async ({ browser }) => {
+  const page = await visitor(browser, "engineer");
+  await page.goto("/sharing");
+  await page.getByRole("button", { name: "Get a code" }).click();
+  const code = (await page.locator("output").textContent())!;
+  expect(code).toMatch(/^[2-9A-Z]{4}-[2-9A-Z]{4}$/);
+  // The engine is not a browser: no cookies.
+  const engine = await (await browser.newContext()).newPage();
+  const ask = (path: string, token?: string, data: object = {}) => engine.request.post(`/api/engine/${path}`, { data, headers: token ? { authorization: `Bearer ${token}` } : {} });
+  expect((await ask("link", undefined, { code: "2222-2222", name: "x" })).status()).toBe(403);
+  const linked = await ask("link", undefined, { code, name: "Home computer" });
+  expect(linked.status()).toBe(200);
+  expect(linked.headers()["cache-control"]).toBe("no-store");
+  const { token, handle } = await linked.json();
+  expect(handle).toBe("engineer");
+  expect((await ask("link", undefined, { code, name: "again" })).status()).toBe(403);
+  expect((await ask("status", token)).status()).toBe(200);
+  expect((await ask("status")).status()).toBe(401);
+  // The token opens nothing a person sees.
+  expect((await engine.request.get("/sharing/download", { headers: { authorization: `Bearer ${token}` } })).status()).toBe(401);
+  await page.reload();
+  await expect(page.getByText("Home computer")).toBeVisible();
+  await shot(page, "12-linked-engine");
+  await page.getByRole("button", { name: "Unlink: Home computer" }).click();
+  await page.getByRole("button", { name: "Unlink: Home computer" }).click();
+  await expect(page.getByText("Home computer")).toHaveCount(0);
+  expect((await ask("status", token)).status()).toBe(401);
+});
+
 test("taking back, downloading and leaving", async ({ browser }) => {
   const page = await visitor(browser, "leaver");
   await page.getByLabel("Write a post").fill("Here for a while.");

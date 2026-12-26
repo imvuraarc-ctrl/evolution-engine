@@ -168,6 +168,15 @@ export const ACTIONS = {
     enabled: true,
     usesAI: false,
   },
+  "city.link": {
+    tier: "protected",
+    label: "Link this engine to your City account",
+    description: "Sends a one-time code and the name you give this engine to the City, after your yes. Nothing else is sent, and a linked engine still can't publish.",
+    agentAllowed: false,
+    engineAllowed: false,
+    enabled: true,
+    usesAI: false,
+  },
   "external.execute": {
     tier: "protected",
     label: "Act in external apps or accounts",

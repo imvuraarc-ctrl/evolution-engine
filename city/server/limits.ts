@@ -14,6 +14,8 @@ export const LIMITS = {
   tryCodePerAddress: { max: 30, seconds: HOUR },
   passkeyPerAddress: { max: 60, seconds: HOUR },
   emailsToday: { max: 95, seconds: DAY },
+  enginePerAddress: { max: 60, seconds: HOUR },
+  linkCode: { max: 10, seconds: HOUR },
   post: { max: 20, seconds: HOUR },
   note: { max: 20, seconds: HOUR },
   report: { max: 20, seconds: DAY },

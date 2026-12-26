@@ -37,6 +37,7 @@ export async function exportAccount(db: Db, userId: string): Promise<Record<stri
     notesYouLeft: await all("SELECT r.handle AS room, n.body, n.created_at AS written FROM note n JOIN room r ON r.user_id = n.room_id WHERE n.author_id = $1 ORDER BY n.created_at"),
     notesOnYourDoor: await all("SELECT a.handle AS writer, n.body, n.created_at AS written, n.hidden_at IS NOT NULL AS hidden FROM note n JOIN room a ON a.user_id = n.author_id WHERE n.room_id = $1 AND n.removed_at IS NULL ORDER BY n.created_at"),
     passkeys: await all('SELECT "createdAt" AS added FROM passkey WHERE "userId" = $1 ORDER BY "createdAt"'),
+    linkedEngines: await all("SELECT name, created_at AS linked, last_seen_at AS \"last seen\" FROM linked_engine WHERE user_id = $1 ORDER BY created_at"),
     peopleYouBlocked: (await all("SELECT r.handle FROM block b JOIN room r ON r.user_id = b.blocked_id WHERE b.blocker_id = $1 ORDER BY r.handle")).map((r) => r.handle),
     reportsYouMade: await all("SELECT category, details, state, created_at AS made FROM report WHERE reporter_id = $1 ORDER BY created_at"),
   };
@@ -76,6 +77,7 @@ export async function cleanUp(db: Db): Promise<Record<string, number>> {
     sessions: 'DELETE FROM session WHERE "expiresAt" <= now()',
     codes: 'DELETE FROM verification WHERE "expiresAt" <= now()',
     joining: "DELETE FROM join_ticket WHERE expires_at <= now()",
+    linkCodes: "DELETE FROM link_code WHERE expires_at <= now()",
     limits: "DELETE FROM rate_limit WHERE resets_at <= now()",
     handles: "DELETE FROM resting_handle WHERE until <= now()",
     invitations: "DELETE FROM invitation WHERE used_at IS NULL AND expires_at <= now() - interval '30 days'",

@@ -49,11 +49,11 @@ Settings
 > **glide across and descend into** (city → district → street → front door), with the accessible **list view
 > always one switch away**. The performance limits and reduced-motion rules below still apply.
 
-> **Flyover preview built 2026-12-26, awaiting the owner's review:** `/design-preview/city` (sample people). The City's
+> **Flyover design approved by the owner, 2026-12-26:** `/design-preview/city` (sample people). The City's
 > plan is the Meridian laid on the ground, with six districts on its ring road. A building is one Room, a gold window is one
 > post, and a building's height means nothing, so no one looks more important than anyone else. City, district, street,
 > front door and Room each have an address. It draws only when something moves. The older side-on sketch stays at
-> `/design-preview/social` for comparison. The real build follows approval and the Phase 6 launch gates.
+> `/design-preview/social` for comparison. The real City in Phase 6 is built to match it.
 
 **Feeling:** flying over a living city at dusk, not scrolling a list or talking to a machine.
 

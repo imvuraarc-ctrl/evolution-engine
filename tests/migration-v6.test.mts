@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { after, before, describe, it } from "node:test";
-import { LATEST_SCHEMA_VERSION, migrate } from "@/server/db/migrations";
+import { migrate } from "@/server/db/migrations";
 
 let dir = "";
 before(() => {
@@ -46,10 +46,9 @@ function snapshot(db: DatabaseSync, names: string[]) {
 }
 
 describe("migration v6", () => {
-  it("is the latest version and creates every table of the design", () => {
-    assert.equal(LATEST_SCHEMA_VERSION, 6);
+  it("creates every table of the design", () => {
     const db = open("fresh.sqlite");
-    migrate(db);
+    migrate(db, 6);
     assert.equal(version(db), 6);
     const have = tables(db);
     for (const t of NEW_TABLES) assert.ok(have.has(t), `missing table ${t}`);
@@ -79,7 +78,7 @@ describe("migration v6", () => {
     const old = [...tables(db)].filter((t) => !t.startsWith("sqlite_"));
     const before = snapshot(db, old);
 
-    migrate(db);
+    migrate(db, 6);
     assert.equal(version(db), 6);
     const afterRows = snapshot(db, old);
     for (const t of old) {
@@ -93,14 +92,14 @@ describe("migration v6", () => {
     assert.equal(run.actor, "owner");
     assert.equal(run.policy_id, null);
     // Running it again changes nothing.
-    migrate(db);
+    migrate(db, 6);
     assert.equal(version(db), 6);
     db.close();
   });
 
   it("enforces the new rules: private posts only, one run per slot", () => {
     const db = open("rules.sqlite");
-    migrate(db);
+    migrate(db, 6);
     const now = new Date().toISOString();
     db.prepare("INSERT INTO posts (id, workspace_id, kind, body, created_at, updated_at) VALUES ('x1','personal','thought','hi',?,?)").run(now, now);
     const post = db.prepare("SELECT visibility, analysable, care_flag FROM posts WHERE id = 'x1'").get();

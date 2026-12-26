@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import { clearStory, deleteAccount, deleteNote, deletePost, removePasskey, unblock } from "@city/app/room-actions";
+import { clearStory, deleteAccount, deleteNote, deletePost, removePasskey, unblock, unlinkEngine } from "@city/app/room-actions";
 import { signOut } from "@city/app/account-actions";
 import { ActionForm, ItemButton } from "@city/components/action-form";
 import { Frame } from "@city/components/frame";
 import { Field, Lead, PageTitle, secondary, SectionTitle, When, Words } from "@city/components/parts";
 import { AddPasskey } from "@city/components/passkeys";
+import { LinkCode } from "@city/components/link-code";
 import { pool } from "@city/server/db";
+import { listEngines } from "@city/server/engines";
 import { findRoom, listPosts } from "@city/server/rooms";
 import { listBlocked } from "@city/server/safety";
 import { listMyNotes, listPasskeys } from "@city/server/sharing";
@@ -21,7 +23,7 @@ export default async function SharingPage() {
   const db = pool();
   const room = await findRoom(db, me.id, me.handle);
   if (!room) throw new Error("A member has no Room.");
-  const [posts, notes, blocked, passkeys] = await Promise.all([listPosts(db, room, null), listMyNotes(db, me.id), listBlocked(db, me.id), listPasskeys(db, me.id)]);
+  const [posts, notes, blocked, passkeys, engines] = await Promise.all([listPosts(db, room, null), listMyNotes(db, me.id), listBlocked(db, me.id), listPasskeys(db, me.id), listEngines(db, me.id)]);
   return (
     <Frame viewer={await viewer()}>
       <PageTitle>What you share</PageTitle>
@@ -67,6 +69,15 @@ export default async function SharingPage() {
           <AddPasskey />
           <form action={signOut}><button type="submit" className={secondary}>Sign out</button></form>
         </div>
+      </section>
+
+      <section className="mt-10">
+        <SectionTitle>Your engine</SectionTitle>
+        <p className="mt-2 text-dna-sm text-dna-titanium">Optional. If Evo Engine runs on your own computer, link it to this account: open its Settings, find “Your City account” and type a code from here. It asks for your yes there too. Your engine’s posts, thoughts and tasks stay on your computer, and it can’t publish anything here.</p>
+        {engines.length ? (
+          <ul className="mt-2">{engines.map((e) => <li key={e.id} className="flex items-center justify-between gap-3 py-1"><span className="min-w-0 text-dna-sm break-words text-dna-ivory">{e.name}<span className="block text-dna-xs text-dna-titanium">Linked <When date={e.linkedAt} />, last seen <When date={e.lastSeenAt} /></span></span><ItemButton action={unlinkEngine} values={{ id: e.id }} label="Unlink" about={e.name} sure="Unlink it now?" /></li>)}</ul>
+        ) : null}
+        <div className="mt-4"><LinkCode /></div>
       </section>
 
       <section className="mt-10 border-t border-dna-line-strong/40 pt-8">

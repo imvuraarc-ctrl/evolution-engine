@@ -115,6 +115,7 @@ describe("permission levels", () => {
       "ai.cloud",
       "ai.plan",
       "ai.reply",
+      "city.link",
       "coordination.approve",
       "data.delete",
       "engine.analyse",

@@ -438,6 +438,24 @@ const migrations: { version: number; name: string; sql: string }[] = [
       ALTER TABLE agent_runs ADD COLUMN policy_id TEXT;
     `,
   },
+  {
+    // Linking this engine to the owner's City account (docs/social/phase-5-plan.md, step 5). One new table;
+    // nothing that exists changes. The token proves which engine this is: it is never shown, logged or sent
+    // to a model, and either side can cancel it.
+    version: 7,
+    name: "city_link",
+    sql: `
+      CREATE TABLE city_link (
+        workspace_id     TEXT PRIMARY KEY REFERENCES workspaces(id) ON DELETE CASCADE,
+        address          TEXT NOT NULL,
+        handle           TEXT NOT NULL,
+        engine_name      TEXT NOT NULL,
+        token            TEXT NOT NULL,
+        linked_at        TEXT NOT NULL,
+        last_checked_at  TEXT NOT NULL
+      );
+    `,
+  },
 ];
 
 export const LATEST_SCHEMA_VERSION = migrations[migrations.length - 1].version;

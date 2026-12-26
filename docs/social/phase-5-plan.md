@@ -1,8 +1,8 @@
 # Phase 5 plan: accounts, browser sign-up and a first Room
 
-Status: **approved by the owner on 2026-12-26** for steps 1 to 4, with the new dependencies. Steps 1 to 4 are **built and
-tested** in [`city/`](../../city/README.md); nothing is online and nothing has been bought. Step 5 (migration v7) and step 6
-(hosting) each need their own yes. **Fact** = sourced or true of the code today. Not legal advice.
+Status: **approved by the owner on 2026-12-26** for steps 1 to 5, with the new dependencies and migration v7. Steps 1 to 5
+are **built and tested** in [`city/`](../../city/README.md) and the engine's Settings; nothing is online and nothing has been
+bought. Step 6 (hosting) needs its own yes. **Fact** = sourced or true of the code today. Not legal advice.
 
 **Decided 2026-12-26:** the date of birth is checked, then dropped; text only for the test; a free web address for now, his
 own later (see §8). Preview with sample data: `/design-preview/join`.
@@ -14,6 +14,12 @@ own later (see §8). Preview with sample data: `/design-preview/join`.
 - A refused age or place ends the invitation, so nobody can try again with another birthday.
 - A list of Rooms was added, so testers can find each other: by name, never by popularity.
 - A deleted account's handle rests for 90 days, so nobody can pose as that person.
+- `npm run city:try` runs the City on the owner's own computer with PGlite (approved 2026-12-26, development only).
+- **Linking (step 5):** the engine sends only the one-time code and the name the owner gives it, after a protected yes. The
+  link's token identifies the engine and can do nothing else. The City cuts it off at once; the engine notices at its next
+  "Check the link", because it never contacts the City by itself.
+- **Backups:** the engine now makes a checked copy in `.data/backups` before any change to its database's structure, and
+  refuses to change anything if the copy fails.
 
 ## 1. What Phase 5 delivers
 
@@ -153,11 +159,13 @@ Each step ends with its tests passing and a short report. Steps 1 to 5 run on th
 
 1. **The web address.** Passkeys only work on the address they were made on. A free address is fine for trying it out, but
    the real one should be settled **before testers join (step 7)**, or everyone adds their passkey again.
-2. **Hosting (step 6) and migration v7 (step 5)** each need their own yes.
+2. **Hosting (step 6)** needs its own yes.
 3. **At step 6, check on the real host:** how many proxies stand in front (`CITY_PROXY_HOPS`), or the limits per visitor
    would count the wrong address; and that the nightly clean-up runs.
 4. **For the lawyer, added:** a suspended person can't download or delete their account by themselves yet. Until there is an
    appeal route (Phase 6), the owner does it by hand on request.
+5. **Imvura is not a registered company yet** (owner, 2026-12-26). The terms and the privacy notice need a legal owner before
+   testers join (step 7). Ask the lawyer whether to register first or use the owner's own legal name.
 
 ## Sources (read 2026-12-26)
 

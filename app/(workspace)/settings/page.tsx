@@ -9,7 +9,11 @@ import { getAIConfiguration, getPolicySummary } from "@/server/services/intellig
 import { Card, CardHeader } from "@/components/ui/card";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { PageHeader } from "@/components/ui/page-header";
+import { LinkedControls, LinkForm } from "@/components/settings/city-link";
 import { StatusBadge, type FeatureStatus } from "@/components/ui/status-badge";
+import { formatDate } from "@/lib/format";
+import { cityAddress, getCityLink } from "@/server/services/city-link";
+import { getWorkspaceContext } from "@/server/workspace-context";
 import { PHASE } from "@/lib/navigation";
 
 export const metadata: Metadata = {
@@ -24,13 +28,6 @@ const sections: {
   status: FeatureStatus;
   statusLabel: string;
 }[] = [
-  {
-    title: "Profile & account",
-    description: "Your name, sign-in methods and security keys.",
-    icon: "user",
-    status: "planned",
-    statusLabel: `Phase ${PHASE.accounts}`,
-  },
   {
     title: "Workspace",
     description: "Workspace name, members and roles. Today there is one personal workspace.",
@@ -91,9 +88,15 @@ export default function SettingsPage() {
       </div>
 
 
+      <Card aria-labelledby="city-title">
+        <Suspense fallback={<Skeleton className="h-40 w-full rounded-xl" />}>
+          <CityAccountCard />
+        </Suspense>
+      </Card>
+
       <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
-        {sections.map((section) => (
-          <Card key={section.title} aria-label={section.title}>
+        {sections.map((section, index) => (
+          <Card key={section.title} aria-label={section.title} className={index === sections.length - 1 && sections.length % 2 === 1 ? "md:col-span-2" : undefined}>
             <div className="flex items-start justify-between gap-4">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
                 <Icon name={section.icon} />
@@ -118,7 +121,7 @@ export default function SettingsPage() {
                   running Evo Engine (files in a media folder beside the database). Evo Lab requests go
                   to the AI provider you configure, with a snapshot of your workspace as context. The engine sends
                   nothing to a cloud AI without your yes for each request, and never sends thoughts or diary entries.
-                  Cloud storage and sign-in arrive in Phase {PHASE.accounts}.
+                  Linking a City account sends only a code and this engine’s name.
                 </p>
               </div>
             </div>
@@ -150,6 +153,43 @@ export default function SettingsPage() {
           </div>
         </Card>
       </div>
+    </>
+  );
+}
+
+async function CityAccountCard() {
+  const link = await getCityLink(await getWorkspaceContext());
+  const address = cityAddress();
+  const trial = address?.startsWith("http://") ?? false;
+  return (
+    <>
+      <CardHeader
+        id="city-title"
+        title="Your City account"
+        description="Optional. Shows the City that this engine is yours. Everything in the engine works without it."
+        action={<StatusBadge status={link ? "available" : "preview"} label={link ? "Linked" : "Not linked"} />}
+      />
+      {link ? (
+        <>
+          <p className="text-sm">
+            <span className="font-medium">@{link.handle}</span>
+            <span className="text-ink-muted"> · this engine is called “{link.engineName}”</span>
+          </p>
+          <p className="mt-1 text-xs text-ink-subtle">
+            Linked {formatDate(link.linkedAt)}, last checked {formatDate(link.lastCheckedAt)}. It can’t publish anything.
+          </p>
+          <LinkedControls />
+        </>
+      ) : address ? (
+        <>
+          <p className="max-w-2xl text-sm text-ink-muted">
+            {trial ? "The City isn’t online yet. This links to the trial City running on this computer." : `The City is at ${new URL(address).host}.`}
+          </p>
+          <LinkForm where={trial ? "the trial City on this computer" : new URL(address).host} />
+        </>
+      ) : (
+        <p className="text-sm text-warning">The City’s address must start with https://. Check EVO_CITY_URL.</p>
+      )}
     </>
   );
 }

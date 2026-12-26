@@ -6,6 +6,7 @@ import { config } from "@city/server/config";
 import { pool, type Db } from "@city/server/db";
 import { cancelInvitation, createInvitation, invitationLink } from "@city/server/joining";
 import { allow, type LIMITS } from "@city/server/limits";
+import { createLinkCode, unlinkEngine as unlinkEngineById } from "@city/server/engines";
 import * as rooms from "@city/server/rooms";
 import type { Member, Outcome } from "@city/server/rooms";
 import * as safety from "@city/server/safety";
@@ -69,6 +70,19 @@ export async function unblock(_: ActionState, form: FormData) {
 }
 export async function removePasskey(_: ActionState, form: FormData) {
   return act(null, (db, me) => sharing.removePasskey(db, me.id, field(form, "id")));
+}
+
+export type LinkState = { ok: boolean; message: string; code?: string } | null;
+export async function getLinkCode(): Promise<LinkState> {
+  let code: string | undefined;
+  const result = await act("linkCode", async (db, me) => {
+    code = await createLinkCode(db, me.id);
+    return { ok: true, message: "It works once, for 10 minutes." };
+  });
+  return { ...result, code };
+}
+export async function unlinkEngine(_: ActionState, form: FormData) {
+  return act(null, (db, me) => unlinkEngineById(db, me.id, field(form, "id")));
 }
 
 export async function deleteAccount(_: ActionState, form: FormData): Promise<ActionState> {
