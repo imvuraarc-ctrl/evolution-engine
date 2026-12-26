@@ -5,11 +5,15 @@
 // that fails is noted and the next one still runs. It changes no settings: the app keeps its own model.
 // Results: .e2e-artifacts/engine-quality/, with a summary in compare-latest.json. Grading is done by reading.
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, statfsSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const MODELS = ["qwen3.5:4b", "granite4.2:3b"];
+/** needGb: the download plus 1 GB of room, so a download never fills the disk. */
+const MODELS = [
+  { model: "qwen3.5:4b", needGb: 5 },
+  { model: "granite4.2:3b", needGb: 3.2 },
+];
 const root = path.resolve(import.meta.dirname, "..");
 const outDir = path.join(root, ".e2e-artifacts", "engine-quality");
 const base = process.env.LOCAL_AI_BASE_URL || "http://127.0.0.1:11434/v1";
@@ -40,12 +44,21 @@ async function probe(model) {
   return Math.round((Date.now() - started) / 1000);
 }
 
-for (const model of MODELS) {
+/** Free space where Ollama keeps its models. */
+function freeDiskGb() {
+  const disk = statfsSync(process.env.OLLAMA_MODELS || os.homedir());
+  return gb(disk.bavail * disk.bsize);
+}
+
+for (const { model, needGb } of MODELS) {
   const entry = { model, status: "failed", problem: null, freeGbBefore: null, freeGbLoaded: null, probeSeconds: null, files: [], minutes: null };
   summary.models.push(entry);
   const started = Date.now();
   try {
     console.log(`\n=== ${model}: downloading if needed ===`);
+    const installed = spawnSync("ollama", ["show", model], { stdio: "ignore" }).status === 0;
+    const free = freeDiskGb();
+    if (!installed && free < needGb) throw new Error(`the disk has ${free} GB free and this needs ${needGb} GB`);
     const pulled = spawnSync("ollama", ["pull", model], { stdio: "inherit" });
     if (pulled.error || pulled.status !== 0) throw new Error("the download did not finish");
     entry.freeGbBefore = gb(os.freemem());
