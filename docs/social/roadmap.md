@@ -3,6 +3,9 @@
 Status: **approved by the owner on 2026-12-11** (decisions below). The app's roadmap (`lib/navigation.ts`,
 `roadmapPhases`) and the README now show this order.
 
+The plan for Phase 5 is written and **waiting for the owner's approval**: [phase-5-plan.md](phase-5-plan.md), with a
+preview at `/design-preview/join`.
+
 ## Approved 2026-12-13: browser sign-up, text-only routes, the carpet
 
 The owner approved [roadmap-proposal-2026-12-13.md](roadmap-proposal-2026-12-13.md) in full:
