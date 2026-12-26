@@ -23,7 +23,7 @@ actionable, and 2 each for clean and respectful. Silence therefore still earns p
 - **qwen3.5:4b** made no wrong task, but gave no useful reply to seven posts that deserved one, including all three finished
   projects. It also wrote "She freezes when speaking" about a person whose gender was never stated, made one duplicate
   task, and put a plan in the method field.
-- **granite4.2:3b** is quickest, but skipped eight posts and told someone to send a newsletter they had already sent.
+- **granite4.2:3b** is quickest, but gave no reply to six posts that deserved one, and told someone to send a newsletter they had already sent.
 
 **Conclusion (Recommendation):** the totals show no winner, so don't switch on these numbers alone. `qwen3.5:4b` is the best
 base, because staying quiet is easier to fix than being wrong. The prompt was tuned to keep the older model quiet. Next
