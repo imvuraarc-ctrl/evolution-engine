@@ -198,7 +198,7 @@ export function CityPreview() {
 
 const DIAL_ANGLE: Record<Tuning, number> = { off: -225, wide: -135, close: -45, exact: 45 };
 
-function FrequencyDial({ tuning, onTune, name }: { tuning: Tuning; onTune: (t: Tuning) => void; name: string }) {
+export function FrequencyDial({ tuning, onTune, name }: { tuning: Tuning; onTune: (t: Tuning) => void; name: string }) {
   const C = 60;
   const R = 44;
   const ticks = Array.from({ length: 28 }, (_, i) => -225 + i * 10);
