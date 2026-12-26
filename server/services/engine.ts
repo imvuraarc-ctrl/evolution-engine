@@ -224,21 +224,22 @@ export async function runEngine(workspaceId: string, options: RunOptions): Promi
   // What the reply is checked against: methods come only from the cited post, insights only from the data.
   const postTexts = new Map([snapshot.focus, ...snapshot.posts].filter((p) => p !== null).map((p) => [p.id, p.body]));
   const texts: EngineTexts = {
+    focusPostId: snapshot.focus?.id ?? null,
     posts: postTexts,
     all: [...postTexts.values(), ...snapshot.objectives.map((o) => o.title), ...snapshot.tasks.map((t) => t.title), ...snapshot.projects.map((p) => p.name)].join("\n"),
   };
   const sourceIds = [...new Set(Object.values(known).flatMap((ids) => [...ids]))];
   if (options.focusPostId && !snapshot.focus) return skip("That post isn't for the engine to read.");
-  const dataBudget = Math.max(2_000, Math.min(18_000, Math.floor((provider.contextWindow - 1_700) * 3.5)));
+  const dataBudget = Math.max(2_000, Math.min(18_000, Math.floor((provider.contextWindow - 2_000) * 3.5)));
 
   try {
     const system = engineSystemPrompt(maxCards);
     const request = {
       system,
       messages: [{ role: "user" as const, content: `${engineDataSection(snapshot, dataBudget)}\n\nReply with the JSON only.` }],
-      maxOutputTokens: 600,
+      maxOutputTokens: 700,
       // Structured outputs: the local runtime keeps the reply to the engine's structure (cloud adapters ignore it).
-      responseFormat: { name: "engine_reply", schema: engineReplySchema(maxCards, sourceIds) },
+      responseFormat: { name: "engine_reply", schema: engineReplySchema(maxCards, sourceIds, snapshot.focus !== null) },
     };
     let result = await provider.generate(request);
     let parsed = parseEngineReply(result.text, known, maxCards, texts);

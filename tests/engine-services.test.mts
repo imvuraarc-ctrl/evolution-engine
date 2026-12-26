@@ -383,37 +383,50 @@ describe("useful and honest replies (2026-12-13)", () => {
     assert.deepEqual(format.json_schema.schema.properties.cards.items.properties.sources.items.properties.id.enum, [postId]);
   });
 
+  it("asks for the steps first when there is a new post, and never at a check-in", async () => {
+    const { id, owner } = workspace();
+    const postId = post(owner, shed);
+    await engine.runEngine(id, { trigger: "reaction", slot: `reaction:${postId}`, focusPostId: postId });
+    await engine.runEngine(id, { trigger: "manual", slot: "steps", focusPostId: null });
+    const schemas = engineBodies.map((b) => (b.response_format as { json_schema: { schema: Schema } }).json_schema.schema);
+    assert.deepEqual(schemas.map((s) => s.required), [["steps", "cards", "insights"], ["cards", "insights"]]);
+    assert.equal(Object.keys(schemas[0].properties)[0], "steps", "written before the cards");
+    assert.equal("steps" in schemas[1].properties, false);
+  });
+
   it("stores the method with the card, not shown: in the suggestion's payload, or with the action it took", async () => {
     const { id, owner } = workspace();
     const postId = post(owner, shed);
     engineReply = JSON.stringify({
+      steps: ["measured the back wall first", "screwed the brackets into the studs every 40 cm"],
       cards: [
-        { body: "The 40 cm bracket spacing is worth noting for the next shelf.", confidence: "tentative", sources: [{ kind: "post", id: postId }], method: "measured the back wall first" },
-        { body: "Paint protects the new boards.", confidence: "sure", sources: [{ kind: "post", id: postId }], action: { kind: "create_task", title: "Paint the shelf ends", description: "Seal the cut ends." }, method: "screwed the brackets into the studs every 40 cm" },
+        { body: "The 40 cm bracket spacing is worth noting for the next shelf.", confidence: "tentative", sources: [{ kind: "post", id: postId }] },
+        { body: "Paint protects the new boards.", confidence: "sure", sources: [{ kind: "post", id: postId }], action: { kind: "create_task", title: "Paint the shelf ends", description: "Seal the cut ends." } },
       ],
       insights: [],
     });
-    const outcome = await engine.runEngine(id, { trigger: "manual", slot: "m1", focusPostId: null });
+    const outcome = await engine.runEngine(id, { trigger: "reaction", slot: `reaction:${postId}`, focusPostId: postId });
     assert.equal(outcome.status, "ran");
     const [suggestion] = engineRepo.listVisibleSuggestions(getDb(), id, "0000", new Date().toISOString());
-    assert.deepEqual(suggestion.actionPayload, { method: "measured the back wall first" });
+    const method = "measured the back wall first; screwed the brackets into the studs every 40 cm";
+    assert.deepEqual(suggestion.actionPayload, { method });
     assert.equal(suggestion.actionKind, "none");
     const [action] = engineRepo.listActionsSince(getDb(), id, "0000");
-    assert.equal(action.undo?.method, "screwed the brackets into the studs every 40 cm");
+    assert.equal(action.undo?.method, method);
     // A card with only a method has nothing to carry out.
     assert.deepEqual(engine.doSuggestion(owner, suggestion.id), { ok: true, message: "Noted as done." });
     assert.equal(tasksRepo.listTasks(getDb(), id).length, 1, "only the action's task");
   });
 
-  it("an invented method is retried once, then said plainly as 'no usable reply'", async () => {
+  it("an invented step is left out, and the card is still shown without it", async () => {
     const { id, owner } = workspace();
     const postId = post(owner, shed);
-    engineReply = JSON.stringify({ cards: [{ body: "Nice shelves.", confidence: "fairly", sources: [{ kind: "post", id: postId }], method: "used a laser level and heavy wall anchors" }], insights: [] });
+    engineReply = JSON.stringify({ steps: ["used a laser level and heavy wall anchors"], cards: [{ body: "Fixing into the studs is what will keep these shelves up.", confidence: "tentative", sources: [{ kind: "post", id: postId }] }], insights: [] });
     const outcome = await engine.runEngine(id, { trigger: "reaction", slot: `reaction:${postId}`, focusPostId: postId });
-    assert.equal(outcome.status, "failed");
-    assert.equal(engineBodies.length, 2, "one retry");
-    assert.equal(lastLookText(engineRepo.lastLook(getDb(), id)!), "Looked at your post: no usable reply from the model, even after one retry, so nothing was shown.");
-    assert.equal(count("SELECT COUNT(*) AS n FROM suggestions WHERE workspace_id = ?", id), 0);
+    assert.equal(outcome.status === "ran" ? outcome.cards : -1, 1);
+    assert.equal(engineBodies.length, 1, "no retry needed");
+    const [suggestion] = engineRepo.listVisibleSuggestions(getDb(), id, "0000", new Date().toISOString());
+    assert.equal(suggestion.actionPayload, null);
   });
 
   it("a personality-style insight is never saved; a stated one is", async () => {

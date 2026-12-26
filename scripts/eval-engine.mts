@@ -1,6 +1,7 @@
 // Measures the engine's reactions with the real local model.
 //   npm run eval:engine                  the 12 tuning posts (tests/engine-quality/posts.json)
 //   npm run eval:engine -- --set holdout the 8 holdout posts (tests/engine-quality/holdout.json), never used for tuning
+//   npm run eval:engine -- --set fresh   the 10 posts of 2026-12-26 (tests/engine-quality/fresh.json), never used for tuning
 //
 // - Works on a TEMPORARY copy of the test database (.data/local-ai-test.sqlite), never the main one,
 //   and deletes the copy at the end.
@@ -28,8 +29,9 @@ type EvalPost = {
 };
 
 const setName = process.argv.includes("--set") ? process.argv[process.argv.indexOf("--set") + 1] : "tuning";
-if (setName !== "tuning" && setName !== "holdout") throw new Error("--set must be tuning or holdout.");
-const setFile = setName === "holdout" ? "holdout.json" : "posts.json";
+const SET_FILES: Record<string, string> = { tuning: "posts.json", holdout: "holdout.json", fresh: "fresh.json" };
+const setFile = SET_FILES[setName];
+if (!setFile) throw new Error("--set must be tuning, holdout or fresh.");
 
 const root = path.resolve(import.meta.dirname, "..");
 const source = path.join(root, ".data", "local-ai-test.sqlite");

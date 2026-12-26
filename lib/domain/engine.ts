@@ -144,12 +144,12 @@ export type ParsedCard = {
   action: ProposedAction | null;
   /** Act on its own (clearly useful, cheap to undo) or only suggest (tentative). */
   mode: "act" | "suggest";
-  /** One step of how the person did the work, in the post's own words; null when the post describes none. */
+  /** How the person did the work, step by step in the post's own words; null when the post describes none. */
   method: string | null;
 };
 
 /** The owner's own text the reply is checked against: each post's body by id, and all data together. */
-export type EngineTexts = { posts: ReadonlyMap<string, string>; all: string };
+export type EngineTexts = { posts: ReadonlyMap<string, string>; all: string; focusPostId?: string | null };
 
 const STOP_WORDS = new Set(
   "about after again also always been before being both could does doing done each even every from have having here into just like made make more most much only other over same should some such than that their them then there these they this those through very what when where which while will with would your yours you're they're it's".split(" "),
@@ -174,6 +174,38 @@ export function shareOfWordsIn(text: string, source: string): number {
 /** A method is honest only when most of its key words come from the post itself (never invented). */
 export function methodIsFromPost(method: string, postText: string): boolean {
   return shareOfWordsIn(method, postText) >= 0.6;
+}
+
+export const MAX_STEPS = 6;
+
+/** What the person has not done yet: a plan or a wish is never a step of how they did it. */
+const NOT_DONE_YET = /\b(i|we|you)([’']ll| will| want to| need to| plan to| should| still have to| am going to|[’']m going to)\b|\b(next time|next week|tomorrow|want to|need to|plan to|going to)\b/i;
+
+/** The steps of a reply that the post really describes, in order and once each. Invented or planned ones are left out. */
+export function honestSteps(raw: unknown, postText: string): string[] {
+  const steps: string[] = [];
+  for (const item of Array.isArray(raw) ? raw : []) {
+    const step = text(item, 160)?.replace(/[.;,\s]+$/, "") ?? null;
+    if (!step || isPlaceholderText(step) || NOT_DONE_YET.test(step) || containsContactDetails(step) || !methodIsFromPost(step, postText)) continue;
+    if (!steps.some((s) => sameThing(s, step))) steps.push(step);
+    if (steps.length === MAX_STEPS) break;
+  }
+  return steps;
+}
+
+/** Two short texts that say the same thing in nearly the same words. */
+export function sameThing(a: string, b: string): boolean {
+  if (a.trim().toLowerCase() === b.trim().toLowerCase()) return true;
+  return Math.min(shareOfWordsIn(a, b), shareOfWordsIn(b, a)) >= 0.7;
+}
+
+/** The person's text is about someone else too, so a pronoun can rightly mean them. */
+const OTHER_PEOPLE = /\b(mother|mom|mum|father|dad|sister|brother|daughter|son|wife|husband|partner|girlfriend|boyfriend|friend|aunt|uncle|cousin|niece|nephew|grand\w+|boss|manager|teacher|colleague|coworker|client|customer|neighbou?r)s?\b/i;
+const GENDERED = /\b(she|he|her|hers|him|his|herself|himself)\b/i;
+
+/** "She freezes…" about a person who never said so. Pronouns are fine when the person's own text uses them (about someone else). */
+export function guessesGender(value: string, source: string): boolean {
+  return GENDERED.test(value) && !GENDERED.test(source) && !OTHER_PEOPLE.test(source);
 }
 
 /**
@@ -216,7 +248,7 @@ export function insightProblem(statement: string, sourceText?: string): string |
 
 export type ParsedInsight = { statement: string; sourceKind: SourceKind; confidence: Confidence };
 
-export type ParsedReply = { ok: true; cards: ParsedCard[]; insights: ParsedInsight[]; dropped: string[] } | { ok: false; reason: string };
+export type ParsedReply = { ok: true; steps: string[]; cards: ParsedCard[]; insights: ParsedInsight[]; dropped: string[] } | { ok: false; reason: string };
 
 /** Words that pressure instead of help (CLAUDE.md §4b). A card containing one is dropped. */
 export const FORBIDDEN_PHRASES = [
@@ -283,7 +315,7 @@ function bodyForAction(action: ProposedAction): string {
  * keep the model to it (structured outputs), so the model fills in fields instead of copying a format;
  * parseEngineReply still checks everything, as the backup layer.
  */
-export function engineReplySchema(maxCards: number, sourceIds?: readonly string[]): Record<string, unknown> {
+export function engineReplySchema(maxCards: number, sourceIds?: readonly string[], withSteps = false): Record<string, unknown> {
   const confidence = { type: "string", enum: [...CONFIDENCES] };
   const card = {
     type: "object",
@@ -313,7 +345,6 @@ export function engineReplySchema(maxCards: number, sourceIds?: readonly string[
         required: ["kind", "title", "description"],
         additionalProperties: false,
       },
-      method: { type: "string", maxLength: 200 },
     },
     required: ["body", "confidence", "sources"],
     additionalProperties: false,
@@ -326,8 +357,13 @@ export function engineReplySchema(maxCards: number, sourceIds?: readonly string[
   };
   return {
     type: "object",
-    properties: { cards: { type: "array", maxItems: sourceIds && sourceIds.length === 0 ? 0 : maxCards, items: card }, insights: { type: "array", maxItems: 3, items: insight } },
-    required: ["cards", "insights"],
+    // The steps come first, so the model has read the post closely before it writes a card.
+    properties: {
+      ...(withSteps ? { steps: { type: "array", maxItems: MAX_STEPS, items: { type: "string", minLength: 3, maxLength: 160 } } } : {}),
+      cards: { type: "array", maxItems: sourceIds && sourceIds.length === 0 ? 0 : maxCards, items: card },
+      insights: { type: "array", maxItems: 3, items: insight },
+    },
+    required: [...(withSteps ? ["steps"] : []), "cards", "insights"],
     additionalProperties: false,
   };
 }
@@ -335,12 +371,16 @@ export function engineReplySchema(maxCards: number, sourceIds?: readonly string[
 export function parseEngineReply(reply: string, known: KnownSources, maxCards: number, texts?: EngineTexts): ParsedReply {
   const data = extractJson(reply);
   if (!data || typeof data !== "object") return { ok: false, reason: "The reply was not the expected JSON." };
-  const raw = data as { cards?: unknown; insights?: unknown };
+  const raw = data as { steps?: unknown; cards?: unknown; insights?: unknown };
   if (!Array.isArray(raw.cards) || (raw.insights !== undefined && !Array.isArray(raw.insights))) {
     return { ok: false, reason: "The reply did not have the engine's reply structure." };
   }
   const dropped: string[] = [];
   const cards: ParsedCard[] = [];
+  // The steps may only come from the new post; without its text they cannot be checked, so none are kept.
+  const focusId = texts?.focusPostId ?? null;
+  const steps = focusId ? honestSteps(raw.steps, texts?.posts.get(focusId) ?? "") : [];
+  if (Array.isArray(raw.steps) && raw.steps.length > steps.length) dropped.push("steps the post does not describe");
 
   for (const item of Array.isArray(raw.cards) ? raw.cards : []) {
     if (cards.length >= maxCards) {
@@ -358,6 +398,10 @@ export function parseEngineReply(reply: string, known: KnownSources, maxCards: n
     }
     if (ownWords && containsContactDetails(ownWords)) {
       dropped.push("a card repeating contact details");
+      continue;
+    }
+    if (ownWords && texts && guessesGender(ownWords, texts.all)) {
+      dropped.push("a card guessing the person's gender");
       continue;
     }
     const sources = (Array.isArray(card.sources) ? card.sources : [])
@@ -397,17 +441,12 @@ export function parseEngineReply(reply: string, known: KnownSources, maxCards: n
       dropped.push("a card with no text of its own");
       continue;
     }
-    // The method may only come from the post. An invented one makes the whole reply invalid (one retry,
-    // then "no usable reply"); without the post's text it cannot be checked, so it is not kept.
-    const rawMethod = text(card.method, 200);
-    let method: string | null = null;
-    if (rawMethod && !isPlaceholderText(rawMethod)) {
-      if (texts) {
-        const postText = sources.filter((s) => s.kind === "post").map((s) => texts.posts.get(s.id) ?? "").join("\n");
-        if (!methodIsFromPost(rawMethod, postText)) return { ok: false, reason: "The reply gave a method the post does not describe." };
-        method = rawMethod;
-      }
+    if (action && cards.some((c) => c.action && sameThing(c.action.title, action.title))) {
+      dropped.push("a second task for the same thing");
+      continue;
     }
+    // A card about the new post carries how that work was done.
+    const method = steps.length > 0 && sources.some((s) => s.kind === "post" && s.id === focusId) ? steps.join("; ") : null;
     cards.push({ body, confidence, sources, action, mode: action && confidence !== "tentative" ? "act" : "suggest", method });
   }
 
@@ -417,7 +456,7 @@ export function parseEngineReply(reply: string, known: KnownSources, maxCards: n
     const i = item as Record<string, unknown>;
     const statement = text(i.statement, 200);
     if (!statement || isPlaceholderText(statement) || containsForbiddenPhrase(statement)) continue;
-    const problem = insightProblem(statement, texts?.all);
+    const problem = texts && guessesGender(statement, texts.all) ? "guessing the person's gender" : insightProblem(statement, texts?.all);
     if (problem) {
       dropped.push(`an insight that was ${problem}`);
       continue;
@@ -428,7 +467,7 @@ export function parseEngineReply(reply: string, known: KnownSources, maxCards: n
       confidence: CONFIDENCES.includes(i.confidence as Confidence) ? (i.confidence as Confidence) : "tentative",
     });
   }
-  return { ok: true, cards, insights, dropped };
+  return { ok: true, steps, cards, insights, dropped };
 }
 
 // ---------------------------------------------------------------------------

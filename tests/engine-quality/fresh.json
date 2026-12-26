@@ -1,0 +1,65 @@
+{
+  "about": "Ten invented posts written on 2026-12-26 before the rewritten instructions met any model, and never used for tuning (npm run eval:engine -- --set fresh). No real people or personal data.",
+  "posts": [
+    {
+      "id": "fresh-sourdough",
+      "label": "A finished project, with how it was done",
+      "kind": "thought",
+      "body": "First loaf that rose properly. I fed the starter twice the day before, let the dough sit in the oven with only the light on for five hours, and baked it in the lidded pot at 230 C for 25 minutes, then 15 without the lid. The crumb is still a bit gummy in the middle."
+    },
+    {
+      "id": "fresh-desk-cables",
+      "label": "A finished project, nothing left to do",
+      "kind": "thought",
+      "body": "Desk cables are finally sorted. I unplugged everything, labelled both ends of each cable with masking tape, screwed a power strip under the desk and bundled the slack with velcro. Looks clean and I can reach every plug."
+    },
+    {
+      "id": "fresh-choir",
+      "label": "A creative work, with how it was done",
+      "kind": "thought",
+      "body": "Arranged the folk song for our choir in three parts. I wrote the melody for the altos first, added a drone in the bass, and kept the top line to four notes so the new singers can learn it quickly. Rehearsal is on Tuesday and the bass line is still not written out for the last verse."
+    },
+    {
+      "id": "fresh-guitar-struggle",
+      "label": "A struggle",
+      "kind": "thought",
+      "body": "Barre chords are not working for me. I've practised F major for ten minutes a day for two weeks and the B string still buzzes every time. Everything else in the song is fine."
+    },
+    {
+      "id": "fresh-phone-struggle",
+      "label": "A struggle",
+      "kind": "thought",
+      "body": "I keep putting off phoning the insurance company about the wrong bill. I have the letter and the policy number in front of me and I still end up doing the dishes instead."
+    },
+    {
+      "id": "fresh-move-plan",
+      "label": "A plan",
+      "kind": "thought",
+      "body": "Moving flats on the 20th. I need to book a van, collect boxes from the shop on Thursday, and give the landlord the meter readings on the last day. The van is the thing I haven't started."
+    },
+    {
+      "id": "fresh-swim-log",
+      "label": "A training log, with how it was done",
+      "kind": "thought",
+      "body": "Swam 1 km without stopping for the first time. I breathed every third stroke instead of every second and slowed the kick right down for the first 400 m. Took 27 minutes."
+    },
+    {
+      "id": "fresh-diary-train",
+      "label": "A diary entry, no need for a reply",
+      "kind": "diary",
+      "body": "Missed the early train and read on the platform for half an hour. The light through the roof was nice. Got home late, ate toast."
+    },
+    {
+      "id": "fresh-vague",
+      "label": "A vague post, no need for a reply",
+      "kind": "thought",
+      "body": "Meh. One of those days."
+    },
+    {
+      "id": "fresh-opinion",
+      "label": "An opinion, no method",
+      "kind": "thought",
+      "body": "I think small shops should close on Sundays. The street is calmer and the owners get a day off. Not sure how it would work for the bakery though."
+    }
+  ]
+}

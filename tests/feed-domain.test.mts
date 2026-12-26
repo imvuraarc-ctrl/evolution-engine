@@ -16,7 +16,9 @@ import {
   stripPlaceholders,
   engineReplySchema,
   insightProblem,
-  methodIsFromPost,
+  guessesGender,
+  honestSteps,
+  MAX_STEPS,
   containsContactDetails,
   parseEngineReply,
   rankFeed,
@@ -238,28 +240,49 @@ describe("useful and honest replies (2026-12-13)", () => {
   const card = (extra: Record<string, unknown>) =>
     JSON.stringify({ cards: [{ body: "The bracket spacing you chose will hold.", confidence: "fairly", sources: [{ kind: "post", id: "post-1" }], ...extra }], insights: [] });
 
-  it("a method from the post is kept, in its own words", () => {
-    assert.equal(methodIsFromPost("cut the uprights to 180 cm", shed), true);
-    const parsed = parseEngineReply(card({ method: "Screwed the brackets into the studs every 40 cm" }), known, 2, texts);
-    assert.equal(parsed.ok && parsed.cards[0]?.method, "Screwed the brackets into the studs every 40 cm");
+  const withSteps = (steps: unknown, extra: Record<string, unknown> = {}) => JSON.stringify({ steps, ...JSON.parse(card(extra)) });
+  const focused = { ...texts, focusPostId: "post-1" };
+
+  it("steps from the new post are kept in order, and its card carries them", () => {
+    const parsed = parseEngineReply(withSteps(["Measured the back wall first.", "Cut the uprights to 180 cm", "Screwed the brackets into the studs every 40 cm"]), known, 2, focused);
+    assert.ok(parsed.ok);
+    assert.deepEqual(parsed.steps, ["Measured the back wall first", "Cut the uprights to 180 cm", "Screwed the brackets into the studs every 40 cm"]);
+    assert.equal(parsed.cards[0]?.method, parsed.steps.join("; "));
   });
 
-  it("an invented method makes the reply invalid (so the one retry and 'no usable reply' apply)", () => {
-    assert.equal(methodIsFromPost("Used a laser level and wall anchors rated for 50 kg", shed), false);
-    const parsed = parseEngineReply(card({ method: "Used a laser level and wall anchors rated for 50 kg" }), known, 2, texts);
-    assert.deepEqual(parsed, { ok: false, reason: "The reply gave a method the post does not describe." });
-    // A method on a card that cites no post cannot come from a post either.
-    const noPost = JSON.stringify({ cards: [{ body: "Your objective is close.", confidence: "fairly", sources: [{ kind: "objective", id: "obj-1" }], method: "cut the uprights to 180 cm" }], insights: [] });
-    assert.equal(parseEngineReply(noPost, known, 2, texts).ok, false);
+  it("invented, planned, repeated and contact-detail steps are left out; the reply survives", () => {
+    const post = `${shed} Next time I want to cut the uprights longer. Call 555-0142.`;
+    const steps = ["Used a laser level and wall anchors rated for 50 kg", "Next time cut the uprights longer", "Call 555-0142", "Cut the uprights to 180 cm", "cut uprights to 180 cm", "...", 7];
+    assert.deepEqual(honestSteps(steps, post), ["Cut the uprights to 180 cm"]);
+    assert.equal(honestSteps(Array.from({ length: 9 }, (_, i) => `Cut uprights ${180 + i} measured brackets`), "Cut uprights measured brackets 180 181 182 183 184 185 186 187 188").length <= MAX_STEPS, true);
   });
 
-  it("no method, an empty method, or no post text to check against: the card has no method", () => {
-    for (const extra of [{}, { method: "" }]) {
-      const parsed = parseEngineReply(card(extra), known, 2, texts);
-      assert.equal(parsed.ok && parsed.cards[0]?.method, null);
+  it("no steps, or no new post to check them against: the card has no method", () => {
+    for (const [reply, t] of [[card({}), focused], [withSteps([]), focused], [withSteps(["Cut the uprights to 180 cm"]), texts], [withSteps(["Cut the uprights to 180 cm"]), undefined]] as const) {
+      const parsed = parseEngineReply(reply, known, 2, t);
+      assert.deepEqual(parsed.ok && [parsed.steps, parsed.cards[0]?.method], [[], null]);
     }
-    const unchecked = parseEngineReply(card({ method: "cut the uprights to 180 cm" }), known, 2);
-    assert.equal(unchecked.ok && unchecked.cards[0]?.method, null);
+    const other = JSON.stringify({ steps: ["Cut the uprights to 180 cm"], cards: [{ body: "Your objective is close.", confidence: "fairly", sources: [{ kind: "objective", id: "obj-1" }] }], insights: [] });
+    const parsed = parseEngineReply(other, known, 2, focused);
+    assert.equal(parsed.ok && parsed.cards[0]?.method, null, "a card about something else");
+  });
+
+  it("never guesses the person's gender; pronouns about someone in the post are fine", () => {
+    const lessons = "I keep starting Spanish lessons and freeze when I speak out loud.";
+    assert.equal(guessesGender("She freezes when speaking out loud", lessons), true);
+    assert.equal(guessesGender("You freeze when speaking; the shed is theirs", lessons), false);
+    assert.equal(guessesGender("Call her again on Sunday", "Called my sister for an hour."), false);
+    const reply = JSON.stringify({ cards: [{ body: "He could paint the shed next.", confidence: "sure", sources: [{ kind: "post", id: "post-1" }] }], insights: [{ statement: "She measured the back wall first", source_kind: "post", confidence: "sure" }] });
+    const parsed = parseEngineReply(reply, known, 2, texts);
+    assert.deepEqual(parsed.ok && [parsed.cards.length, parsed.insights.length], [0, 0]);
+  });
+
+  it("two tasks for the same thing become one; different tasks both stay", () => {
+    const two = (a: string, b: string) => JSON.stringify({ cards: [a, b].map((title) => ({ body: "The four paintings come next.", confidence: "sure", sources: [{ kind: "post", id: "post-1" }], action: { kind: "create_task", title, description: "" } })), insights: [] });
+    const count = (a: string, b: string) => { const p = parseEngineReply(two(a, b), known, 2, texts); return p.ok ? p.cards.length : -1; };
+    assert.equal(count("Take photos of the four paintings this Saturday in daylight by the window", "Photograph the four paintings on Saturday in daylight by the window"), 1);
+    assert.equal(count("Water the tomatoes", "Shade the tomatoes"), 2);
+    assert.equal(count("Call two flour suppliers", "Draft the weekend menu"), 2);
   });
 
   it("insights: only what the person stated; traits, feelings, needs and medical claims are rejected", () => {
@@ -314,12 +337,12 @@ describe("useful and honest replies (2026-12-13)", () => {
     assert.deepEqual(parsed.ok && [parsed.cards.length, parsed.dropped], [0, ["a card repeating contact details"]]);
   });
 
-  it("the schema allows only the call's real ids, has an optional method, and asks for no card without data", () => {
+  it("the schema allows only the call's real ids, asks for steps only when told to, and asks for no card without data", () => {
     const schema = engineReplySchema(2, ["post-1", "obj-1"]) as { properties: { cards: { maxItems: number; items: { required: string[]; properties: Record<string, { enum?: string[]; items?: { properties: { id: { enum: string[] } } } }> } } } };
     const cardSchema = schema.properties.cards.items;
     assert.deepEqual(cardSchema.properties.sources.items?.properties.id.enum, ["post-1", "obj-1"]);
-    assert.ok("method" in cardSchema.properties);
-    assert.equal(cardSchema.required.includes("method"), false, "method is optional");
+    assert.equal("steps" in schema.properties, false);
+    assert.ok("steps" in (engineReplySchema(2, ["post-1"], true) as typeof schema).properties);
     assert.equal((engineReplySchema(2, []) as typeof schema).properties.cards.maxItems, 0);
   });
 });

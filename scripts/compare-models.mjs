@@ -1,7 +1,7 @@
 // Tries stronger local models on the engine's quality posts (npm run compare:models).
 //
 // For each model: downloads it with Ollama if needed, checks that it gives a real JSON answer, then runs
-// both quality sets through scripts/eval-engine.mts (a temporary database, never the main one). A model
+// its quality sets through scripts/eval-engine.mts (a temporary database, never the main one). A model
 // that fails is noted and the next one still runs. It changes no settings: the app keeps its own model.
 // Results: .e2e-artifacts/engine-quality/, with a summary in compare-latest.json. Grading is done by reading.
 import { spawnSync } from "node:child_process";
@@ -11,8 +11,8 @@ import path from "node:path";
 
 /** needGb: the download plus 1 GB of room, so a download never fills the disk. */
 const MODELS = [
-  { model: "qwen3.5:4b", needGb: 5 },
-  { model: "granite4.2:3b", needGb: 3.2 },
+  { model: "qwen3.5:4b", needGb: 5, thinks: true, sets: ["fresh", "holdout", "tuning"] },
+  { model: "qwen2.5:3b", needGb: 3, thinks: false, sets: ["fresh"] }, // today's model, for comparison
 ];
 const root = path.resolve(import.meta.dirname, "..");
 const outDir = path.join(root, ".e2e-artifacts", "engine-quality");
@@ -24,7 +24,7 @@ const summary = { startedAt: new Date().toISOString(), totalGb: gb(os.totalmem()
 const save = () => writeFileSync(path.join(outDir, "compare-latest.json"), JSON.stringify(summary, null, 2));
 
 /** One small request in the engine's own style: a schema, a short limit and no thinking. */
-async function probe(model) {
+async function probe(model, thinks) {
   const started = Date.now();
   const response = await fetch(`${base}/chat/completions`, {
     method: "POST",
@@ -33,7 +33,7 @@ async function probe(model) {
     body: JSON.stringify({
       model,
       max_tokens: 100,
-      reasoning_effort: "none",
+      ...(thinks ? { reasoning_effort: "none" } : {}),
       messages: [{ role: "user", content: "Which color is a ripe banana? Reply with JSON." }],
       response_format: { type: "json_schema", json_schema: { name: "probe", strict: true, schema: { type: "object", properties: { color: { type: "string" } }, required: ["color"], additionalProperties: false } } },
     }),
@@ -50,7 +50,7 @@ function freeDiskGb() {
   return gb(disk.bavail * disk.bsize);
 }
 
-for (const { model, needGb } of MODELS) {
+for (const { model, needGb, thinks, sets } of MODELS) {
   const entry = { model, status: "failed", problem: null, freeGbBefore: null, freeGbLoaded: null, probeSeconds: null, files: [], minutes: null };
   summary.models.push(entry);
   const started = Date.now();
@@ -62,15 +62,15 @@ for (const { model, needGb } of MODELS) {
     const pulled = spawnSync("ollama", ["pull", model], { stdio: "inherit" });
     if (pulled.error || pulled.status !== 0) throw new Error("the download did not finish");
     entry.freeGbBefore = gb(os.freemem());
-    entry.probeSeconds = await probe(model);
+    entry.probeSeconds = await probe(model, thinks);
     entry.freeGbLoaded = gb(os.freemem());
-    for (const set of ["tuning", "holdout"]) {
+    for (const set of sets) {
       console.log(`\n=== ${model}: ${set} posts ===`);
       const before = new Set(readdirSync(outDir));
       const run = spawnSync(process.execPath, ["--import", "./tests/support/register.mjs", "scripts/eval-engine.mts", "--set", set], {
         cwd: root,
         stdio: "inherit",
-        env: { ...process.env, LOCAL_AI_BASE_URL: base, LOCAL_AI_MODEL: model, LOCAL_AI_THINKING: "off", LOCAL_AI_CONTEXT_TOKENS: "8192", LOCAL_AI_TIMEOUT_MS: "600000" },
+        env: { ...process.env, LOCAL_AI_BASE_URL: base, LOCAL_AI_MODEL: model, LOCAL_AI_THINKING: thinks ? "off" : "", LOCAL_AI_CONTEXT_TOKENS: "8192", LOCAL_AI_TIMEOUT_MS: "600000" },
       });
       const made = readdirSync(outDir).filter((f) => !before.has(f) && JSON.parse(readFileSync(path.join(outDir, f), "utf8")).model === model);
       entry.files.push(...made);
