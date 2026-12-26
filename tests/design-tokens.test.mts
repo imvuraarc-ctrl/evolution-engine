@@ -174,7 +174,7 @@ describe("Console 2050 boundaries", () => {
 
   it("no console brand name appears in code, assets, file names or tests", () => {
     const brand = /dreamcast|\bsega\b|visual ?memory unit|\bvmu\b/i;
-    const scanned = ["app", "components", "lib", "server", "e2e", "tests", "public"]
+    const scanned = ["app", "components", "lib", "server", "e2e", "tests", "public", "city/app", "city/components", "city/server", "city/e2e", "city/tests"]
       .map((dir) => path.join(root, dir))
       .filter((dir) => { try { return statSync(dir).isDirectory(); } catch { return false; } })
       .flatMap((dir) => everyFile(dir));
@@ -187,7 +187,7 @@ describe("Console 2050 boundaries", () => {
   });
 
   it("the public names are Evo Engine and Evo Lab: the old names never show in what people see or the model reads (comments aside)", () => {
-    const scanned = ["app", "components", "lib", "server"].flatMap((dir) => everyFile(path.join(root, dir)));
+    const scanned = ["app", "components", "lib", "server", "city/app", "city/components", "city/server"].flatMap((dir) => everyFile(path.join(root, dir)));
     const hits = scanned
       .filter((file) => /\.(tsx?|css)$/.test(file))
       .flatMap((file) =>
@@ -202,7 +202,7 @@ describe("Console 2050 boundaries", () => {
   it("cultural inspirations and the trade-route name may be named in docs/ only, never in the product or a model prompt", () => {
     const named = /spacehey|friend ?project|friend ?rewind|\bameba\b|silk ?road|dreamcast|\bsega\b|visual ?memory unit|\bvmu\b/i;
     const point = /\bPOINT\b/; // the inspiration's name in capitals; the ordinary word "point" is fine
-    const scanned = ["app", "components", "lib", "server", "e2e", "public"]
+    const scanned = ["app", "components", "lib", "server", "e2e", "public", "city/app", "city/components", "city/server", "city/e2e"]
       .map((dir) => path.join(root, dir))
       .filter((dir) => { try { return statSync(dir).isDirectory(); } catch { return false; } })
       .flatMap((dir) => everyFile(dir));

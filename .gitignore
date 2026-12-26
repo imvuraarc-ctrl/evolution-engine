@@ -53,3 +53,13 @@ next-env.d.ts
 
 # private Claude Code transcripts: never upload
 /docs/history/
+
+# the City app
+/city/node_modules/
+/city/.next/
+/city/.data/
+/city/.env*
+!/city/.env.example
+/city/next-env.d.ts
+/city/.e2e-artifacts/
+*.tsbuildinfo

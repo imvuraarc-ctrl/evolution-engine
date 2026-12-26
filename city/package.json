@@ -1,0 +1,29 @@
+{
+  "name": "evo-city",
+  "version": "0.1.0",
+  "private": true,
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "dev": "next dev --hostname localhost --port 3200",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit --strict",
+    "migrate": "node --import ./tests/support/register.mjs scripts/migrate.mts",
+    "invite": "node --import ./tests/support/register.mjs scripts/invite.mts",
+    "cleanup": "node --import ./tests/support/register.mjs scripts/cleanup.mts",
+    "test": "node tests/support/run.mjs",
+    "test:e2e": "node e2e/run.mjs"
+  },
+  "dependencies": {
+    "@better-auth/passkey": "1.7.32",
+    "better-auth": "1.7.32",
+    "next": "16.4.6",
+    "pg": "8.23.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@types/pg": "8.23.1"
+  }
+}

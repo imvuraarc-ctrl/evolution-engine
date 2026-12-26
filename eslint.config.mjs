@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The City is its own app with its own lint run (city/).
+    "city/**",
   ]),
 ]);
 

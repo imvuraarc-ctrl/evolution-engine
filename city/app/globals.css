@@ -1,0 +1,8 @@
+@import "../../app/globals.css";
+/* The City's own screens, plus the shared parts it borrows. */
+@source "../../components/console";
+
+/* The ceramic ground continues past the page's edges (the engine's own ground is dark). */
+html {
+  background: var(--color-dna-ceramic);
+}

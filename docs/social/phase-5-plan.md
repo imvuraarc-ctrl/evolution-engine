@@ -1,8 +1,19 @@
 # Phase 5 plan: accounts, browser sign-up and a first Room
 
-Status: **proposed, 2026-12-26. Nothing here is built, bought or signed up for.** Preview with sample data:
-`/design-preview/join`. **Fact** = sourced or true of the code today. **Recommendation** = the owner's call. Not legal
-advice.
+Status: **approved by the owner on 2026-12-26** for steps 1 to 4, with the new dependencies. Steps 1 to 4 are **built and
+tested** in [`city/`](../../city/README.md); nothing is online and nothing has been bought. Step 5 (migration v7) and step 6
+(hosting) each need their own yes. **Fact** = sourced or true of the code today. Not legal advice.
+
+**Decided 2026-12-26:** the date of birth is checked, then dropped; text only for the test; a free web address for now, his
+own later (see §8). Preview with sample data: `/design-preview/join`.
+
+**What changed while building:**
+
+- No email package was needed: one request to the email service does it, so only three packages were added.
+- The link in the email carries the code after a `#`, which browsers never send to a server or a log.
+- A refused age or place ends the invitation, so nobody can try again with another birthday.
+- A list of Rooms was added, so testers can find each other: by name, never by popularity.
+- A deleted account's handle rests for 90 days, so nobody can pose as that person.
 
 ## 1. What Phase 5 delivers
 
@@ -138,15 +149,15 @@ Each step ends with its tests passing and a short report. Steps 1 to 5 run on th
 | Losing the database | 3-day rollback, and one tested restore before testers join |
 | The test drags on | Step 7 has an end date and a decision |
 
-## 8. Decisions needed
+## 8. Still open
 
-1. **Approve this plan** and the four new dependencies (Better Auth, its passkey package, a PostgreSQL client, an email
-   sender). This starts steps 1 to 4 only.
-2. **Drop the date of birth** after checking it (recommended), or keep it as first planned.
-3. **Text only** for the test (recommended), or wait until photos are ready.
-4. **The web address:** which domain, if one is already owned.
-
-Buying hosting and migration v7 each need their own yes later.
+1. **The web address.** Passkeys only work on the address they were made on. A free address is fine for trying it out, but
+   the real one should be settled **before testers join (step 7)**, or everyone adds their passkey again.
+2. **Hosting (step 6) and migration v7 (step 5)** each need their own yes.
+3. **At step 6, check on the real host:** how many proxies stand in front (`CITY_PROXY_HOPS`), or the limits per visitor
+   would count the wrong address; and that the nightly clean-up runs.
+4. **For the lawyer, added:** a suspended person can't download or delete their account by themselves yet. Until there is an
+   appeal route (Phase 6), the owner does it by hand on request.
 
 ## Sources (read 2026-12-26)
 
