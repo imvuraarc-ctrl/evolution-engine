@@ -14,7 +14,7 @@ import { arcPath, Meridian, polar, ROLE_ANGLE } from "@/components/console/merid
  */
 
 const COLOR = {
-  ivory: "text-dna-ivory",
+  ivory: "text-dna-ink",
   titanium: "text-dna-titanium",
   dim: "text-dna-titanium-dim",
   sapphire: "text-dna-sapphire",
@@ -185,7 +185,7 @@ export function CoordinationMark({
     pending: "none",
     queued: "none",
     running: "var(--color-dna-sapphire)",
-    completed: "var(--color-dna-ivory)",
+    completed: "var(--color-dna-ink)",
     failed: "none",
     cancelled: "none",
   };
@@ -193,7 +193,7 @@ export function CoordinationMark({
     pending: "var(--color-dna-titanium)",
     queued: "var(--color-dna-titanium)",
     running: "var(--color-dna-sapphire)",
-    completed: "var(--color-dna-ivory)",
+    completed: "var(--color-dna-ink)",
     failed: "var(--color-dna-oxide)",
     cancelled: "var(--color-dna-titanium-dim)",
   };

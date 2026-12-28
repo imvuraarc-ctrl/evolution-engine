@@ -9,7 +9,7 @@ import {
   type ObjectiveStatus,
 } from "@/lib/domain/objectives";
 
-/** `live` = work in progress right now (sapphire on obsidian). */
+/** `live` = work in progress right now (sapphire). */
 export type TagTone = "neutral" | "accent" | "live" | "success" | "warning" | "danger";
 
 const tones: Record<TagTone, string> = {

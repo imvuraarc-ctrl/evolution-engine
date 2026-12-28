@@ -146,19 +146,19 @@ test("reduced transparency and forced colours give solid surfaces", async ({ pag
     });
   const solid = await surfaces();
   expect(solid.bar.background).toBe("rgb(230, 224, 212)");
-  expect(solid.display.background).toBe("rgb(13, 14, 17)");
+  expect(solid.display.background).toBe("rgb(248, 242, 230)");
   expect(solid.bar.blur).toMatch(/blur\(0px\)|^none$/);
 
   await cdp.send("Emulation.setEmulatedMedia", { features: [] });
   await page.reload();
   await page.waitForLoadState("networkidle");
-  expect((await surfaces()).display.background).toBe("rgba(13, 14, 17, 0.9)"); // Strong, once allowed
+  expect((await surfaces()).display.background).toBe("rgba(248, 242, 230, 0.9)"); // Strong, once allowed
 
   await page.emulateMedia({ forcedColors: "active" });
   await page.reload();
   await page.waitForLoadState("networkidle");
   await expect(glow(page)).toBeHidden();
-  expect((await surfaces()).display.background).not.toMatch(/rgba\(13, 14, 17, 0\.9\)/);
+  expect((await surfaces()).display.background).not.toMatch(/rgba\(248, 242, 230, 0\.9\)/);
 });
 
 test("reduced motion: the glow is a still tint, with no breathing and no fade", async ({ page }) => {

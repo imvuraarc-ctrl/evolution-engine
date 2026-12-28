@@ -67,7 +67,7 @@ const SCREENS: { id: string; title: string; about: string; kept: string; screen:
 export default function JoinPreviewPage() {
   return (
     <div className="dna-ceramic-body min-h-dvh bg-dna-ceramic pb-10">
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-dna-control focus:bg-dna-ivory focus:px-3 focus:py-2 focus:text-dna-base">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-dna-control focus:bg-dna-ink focus:px-3 focus:py-2 focus:text-dna-base">
         Skip to main content
       </a>
       <header className="dna-frame-bar sticky top-0 z-30">
@@ -83,7 +83,7 @@ export default function JoinPreviewPage() {
         </div>
       </header>
       <main id="main" className="mx-auto flex max-w-[80rem] flex-col gap-6 px-3 pt-4 md:px-6 md:pt-6">
-        <p className="w-fit rounded-dna-tag bg-dna-base px-2.5 py-1 text-dna-xs font-medium text-dna-ivory ring-1 ring-dna-line-strong ring-inset">
+        <p className="w-fit rounded-dna-tag bg-dna-base px-2.5 py-1 text-dna-xs font-medium text-dna-ink ring-1 ring-dna-line-strong ring-inset">
           Concept preview · sample data · nothing here is saved or sent
         </p>
         <header className="px-2 py-2 md:px-4">
@@ -99,9 +99,9 @@ export default function JoinPreviewPage() {
                 <p className="font-dna-mono text-dna-xs text-dna-titanium tabular-nums">
                   {index + 1} of {SCREENS.length}
                 </p>
-                <h2 id={`${id}-title`} className="mt-2 font-dna-serif text-dna-xl font-medium text-dna-ivory">{title}</h2>
+                <h2 id={`${id}-title`} className="mt-2 font-dna-serif text-dna-xl font-medium text-dna-ink">{title}</h2>
                 <p className="mt-3 text-dna-sm text-dna-titanium">{about}</p>
-                <h3 className="mt-5 border-t border-dna-line-faint pt-4 text-dna-sm font-semibold text-dna-ivory">What we keep</h3>
+                <h3 className="mt-5 border-t border-dna-line-faint pt-4 text-dna-sm font-semibold text-dna-ink">What we keep</h3>
                 <p className="mt-1 text-dna-sm text-dna-titanium">{kept}</p>
               </div>
               <div className="dna-surface-raised min-w-0 rounded-dna-card p-5 md:p-8">{screen}</div>

@@ -33,7 +33,7 @@ export default async function ModerationPage() {
             <ActionForm action={decide} submit="Decide" pending="Saving…" look="secondary" keep className="mt-4">
               <input type="hidden" name="id" value={r.id} />
               <div>
-                <label htmlFor={`action-${r.id}`} className="mb-1.5 block text-dna-sm font-medium text-dna-ivory">What to do</label>
+                <label htmlFor={`action-${r.id}`} className="mb-1.5 block text-dna-sm font-medium text-dna-ink">What to do</label>
                 <select id={`action-${r.id}`} name="action" defaultValue="" className={`${control} h-11`}>
                   <option value="" disabled>Choose one</option>
                   <option value="dismiss">Nothing wrong: dismiss</option>
@@ -54,7 +54,7 @@ export default async function ModerationPage() {
         <ul className="mt-6 divide-y divide-dna-line-strong/40">
           {invitations.map((i) => (
             <li key={i.id} className="flex min-h-14 items-center justify-between gap-3 py-2">
-              <span className="min-w-0"><span className="block text-dna-sm break-words text-dna-ivory">{i.label}</span><span className="block text-dna-xs text-dna-titanium">{STATE[i.state]} · <When date={i.createdAt} /></span></span>
+              <span className="min-w-0"><span className="block text-dna-sm break-words text-dna-ink">{i.label}</span><span className="block text-dna-xs text-dna-titanium">{STATE[i.state]} · <When date={i.createdAt} /></span></span>
               {i.state === "waiting" ? <ItemButton action={cancelInvite} values={{ id: i.id }} label="Cancel invitation" about={i.label} sure="Cancel it?" /> : null}
             </li>
           ))}

@@ -238,7 +238,8 @@ test("'Never analyse': the engine never reads that post, and the switch is on ev
   expect(count("SELECT COUNT(*) AS n FROM suggestion_sources WHERE source_kind = 'post' AND source_id = ?", id)).toBe(0);
   const card = page.locator(`#post-${id}`);
   await expect(card.getByText("Never analyse")).toBeVisible();
-  // And it can be switched back per post.
+  // And it can be switched back per post (the engine is paused, so it doesn't react in the moment it may read this one).
+  query("UPDATE engine_consent SET paused_until = '9999-12-31T00:00:00.000Z'");
   await page.reload();
   await card.getByRole("button", { name: "Let the engine read it" }).click();
   await expect.poll(() => count("SELECT analysable AS n FROM posts WHERE id = ?", id)).toBe(1);

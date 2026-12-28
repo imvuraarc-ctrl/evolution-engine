@@ -86,7 +86,7 @@ export function Composer({ projects }: { projects: { id: string; name: string }[
         });
       }}
     >
-      <label id={`${id}-label`} htmlFor={`${id}-text`} className="font-dna-serif text-dna-lg text-dna-ivory">
+      <label id={`${id}-label`} htmlFor={`${id}-text`} className="font-dna-serif text-dna-lg text-dna-ink">
         Share anything
       </label>
       <textarea
@@ -101,7 +101,7 @@ export function Composer({ projects }: { projects: { id: string; name: string }[
         rows={2}
         placeholder={fileSpec ? "Add a caption (optional)" : "A thought, a diary entry, photos, music, a video, something you finished…"}
         aria-describedby={`${id}-note`}
-        className="mt-3 w-full resize-y rounded-dna-control bg-dna-base/60 p-3 text-dna-sm text-dna-ivory ring-1 ring-dna-line-strong ring-inset placeholder:text-dna-titanium-dim focus:outline-none focus-visible:ring-2 focus-visible:ring-dna-ivory"
+        className="mt-3 w-full resize-y rounded-dna-control bg-dna-base/60 p-3 text-dna-sm text-dna-ink ring-1 ring-dna-line-strong ring-inset placeholder:text-dna-titanium-dim focus:outline-none focus-visible:ring-2 focus-visible:ring-dna-ink"
       />
 
       {fileSpec ? (
@@ -119,7 +119,7 @@ export function Composer({ projects }: { projects: { id: string; name: string }[
               setFileCount(event.target.files?.length ?? 0);
               setError(null);
             }}
-            className="mt-1.5 block w-full text-dna-xs text-dna-titanium file:mr-3 file:rounded-dna-control file:border-0 file:bg-dna-overlay file:px-3 file:py-2 file:text-dna-ivory file:ring-1 file:ring-dna-line-strong file:ring-inset"
+            className="mt-1.5 block w-full text-dna-xs text-dna-titanium file:mr-3 file:rounded-dna-control file:border-0 file:bg-dna-overlay file:px-3 file:py-2 file:text-dna-ink file:ring-1 file:ring-dna-line-strong file:ring-inset"
           />
         </div>
       ) : null}
@@ -133,7 +133,7 @@ export function Composer({ projects }: { projects: { id: string; name: string }[
             id={`${id}-project`}
             value={projectId}
             onChange={(event) => setProjectId(event.target.value)}
-            className="mt-1.5 block w-full rounded-dna-control bg-dna-base/60 px-3 py-2 text-dna-sm text-dna-ivory ring-1 ring-dna-line-strong ring-inset focus:outline-none focus-visible:ring-2 focus-visible:ring-dna-ivory"
+            className="mt-1.5 block w-full rounded-dna-control bg-dna-base/60 px-3 py-2 text-dna-sm text-dna-ink ring-1 ring-dna-line-strong ring-inset focus:outline-none focus-visible:ring-2 focus-visible:ring-dna-ink"
           >
             <option value="">{projects.length === 0 ? "No projects yet" : "Choose a project"}</option>
             {projects.map((p) => (
@@ -152,8 +152,8 @@ export function Composer({ projects }: { projects: { id: string; name: string }[
             <label
               key={k.id}
               className={cn(
-                "flex cursor-pointer items-center gap-1.5 rounded-dna-control px-2.5 py-1.5 text-dna-xs has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-dna-ivory",
-                choice === k.id ? "bg-dna-overlay text-dna-ivory ring-1 ring-dna-line-strong ring-inset" : "text-dna-titanium hover:text-dna-ivory",
+                "flex cursor-pointer items-center gap-1.5 rounded-dna-control px-2.5 py-1.5 text-dna-xs has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-dna-ink",
+                choice === k.id ? "bg-dna-overlay text-dna-ink ring-1 ring-dna-line-strong ring-inset" : "text-dna-titanium hover:text-dna-ink",
               )}
             >
               <input
@@ -175,8 +175,8 @@ export function Composer({ projects }: { projects: { id: string; name: string }[
           ))}
         </fieldset>
         <span className="ml-auto flex flex-wrap items-center gap-2">
-          <label className="flex cursor-pointer items-center gap-1.5 text-dna-xs text-dna-titanium has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-dna-ivory">
-            <input type="checkbox" checked={neverAnalyse} onChange={(event) => setNeverAnalyse(event.target.checked)} className="size-3.5 accent-[var(--color-dna-ivory)]" />
+          <label className="flex cursor-pointer items-center gap-1.5 text-dna-xs text-dna-titanium has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-dna-ink">
+            <input type="checkbox" checked={neverAnalyse} onChange={(event) => setNeverAnalyse(event.target.checked)} className="size-3.5 accent-[var(--color-dna-ink)]" />
             Never analyse
           </label>
           <PrivateChip />

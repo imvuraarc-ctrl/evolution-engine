@@ -20,8 +20,8 @@ const SIZES = [
   { name: "390x844", width: 390, height: 844 },
 ] as const;
 
-/** The preview's own obsidian ground: nothing shows through it. */
-const PREVIEW_BACKDROPS = { everywhere: ["#0d0e11"], underTopBar: [] };
+/** The preview's own champagne ground: nothing shows through it. */
+const PREVIEW_BACKDROPS = { everywhere: ["#f8f2e6"], underTopBar: [] };
 
 for (const size of SIZES) {
   test(`social preview at ${size.name}: loads with no errors, no overflow, no server calls`, async ({ page }) => {

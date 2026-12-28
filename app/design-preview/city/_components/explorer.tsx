@@ -113,7 +113,7 @@ export function CityExplorer() {
             {trail.map(({ label, to }, i) => (
               <li key={label} className="flex items-center gap-x-1">
                 {i ? <span aria-hidden="true" className="text-dna-titanium">›</span> : null}
-                <button type="button" onClick={() => go(to)} aria-current={i === trail.length - 1 && !inside ? "location" : undefined} className={cn("min-h-10 cursor-pointer rounded-dna-control px-2 underline-offset-4 hover:underline", i === trail.length - 1 ? "font-medium text-dna-ivory" : "text-dna-titanium")}>
+                <button type="button" onClick={() => go(to)} aria-current={i === trail.length - 1 && !inside ? "location" : undefined} className={cn("min-h-10 cursor-pointer rounded-dna-control px-2 underline-offset-4 hover:underline", i === trail.length - 1 ? "font-medium text-dna-ink" : "text-dna-titanium")}>
                   {label}
                 </button>
               </li>
@@ -122,7 +122,7 @@ export function CityExplorer() {
         </nav>
         <div role="radiogroup" aria-label="How to see the City" className="flex rounded-dna-control ring-1 ring-dna-line-strong ring-inset">
           {(["flyover", "list"] as const).map((v) => (
-            <label key={v} className={cn("flex min-h-10 cursor-pointer items-center rounded-dna-control px-4 text-dna-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2", v === view ? "bg-dna-overlay font-semibold text-dna-ivory ring-1 ring-dna-ivory/60 ring-inset" : "text-dna-titanium hover:text-dna-ivory")}>
+            <label key={v} className={cn("flex min-h-10 cursor-pointer items-center rounded-dna-control px-4 text-dna-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2", v === view ? "bg-dna-overlay font-semibold text-dna-ink ring-1 ring-dna-ink/60 ring-inset" : "text-dna-titanium hover:text-dna-ink")}>
               <input type="radio" name={`${dialName}-view`} checked={v === view} onChange={() => chooseView(v)} className="sr-only" />
               {v === "flyover" ? "Flyover" : "List"}
             </label>
@@ -148,22 +148,22 @@ export function CityExplorer() {
         )}
 
         <section aria-labelledby="here" className="dna-surface-raised min-w-0 rounded-dna-card p-5">
-          <h2 id="here" ref={heading} tabIndex={-1} className="font-dna-serif text-dna-xl font-medium break-words text-dna-ivory outline-none">{title}</h2>
+          <h2 id="here" ref={heading} tabIndex={-1} className="font-dna-serif text-dna-xl font-medium break-words text-dna-ink outline-none">{title}</h2>
           {room ? (
             <>
               <p className="text-dna-sm break-all text-dna-titanium">@{room.handle}</p>
-              <p className="mt-3 text-dna-sm text-dna-ivory">{room.about}</p>
+              <p className="mt-3 text-dna-sm text-dna-ink">{room.about}</p>
               {room.live ? <p className="mt-3 text-dna-xs text-dna-titanium">Blue window: their engine is at work right now, and they chose to show it (sample).</p> : null}
-              <h3 className="mt-5 text-dna-sm font-semibold text-dna-ivory">{inside ? "Posts" : "Lit windows"}</h3>
+              <h3 className="mt-5 text-dna-sm font-semibold text-dna-ink">{inside ? "Posts" : "Lit windows"}</h3>
               <ul className="mt-2 flex flex-col gap-3">
                 {room.posts.map((post) => (
                   <li key={post.title} className="rounded-dna-control border-r-[1.5px] border-r-dna-gold bg-dna-base p-3">
-                    <p className="text-dna-sm text-dna-ivory">{post.title}</p>
+                    <p className="text-dna-sm text-dna-ink">{post.title}</p>
                     {inside && post.route ? (
                       <>
                         <ol className="mt-2 flex list-decimal flex-col gap-1 pl-5 text-dna-sm text-dna-titanium">{post.route.map((s) => <li key={s}>{s}</li>)}</ol>
                         <button type="button" onClick={() => setRoute(post.title)} className="dna-btn dna-btn-primary mt-3">Take this route</button>
-                        <p role="status" className="mt-2 text-dna-sm text-dna-ivory">{route === post.title ? "In the real City, these steps would arrive in your engine as a draft for you to change. Nothing would run by itself." : ""}</p>
+                        <p role="status" className="mt-2 text-dna-sm text-dna-ink">{route === post.title ? "In the real City, these steps would arrive in your engine as a draft for you to change. Nothing would run by itself." : ""}</p>
                       </>
                     ) : null}
                   </li>
@@ -190,9 +190,9 @@ export function CityExplorer() {
 
       <div className="grid gap-5 lg:grid-cols-2">
         <section aria-labelledby="light" className="dna-surface-raised rounded-dna-card p-5">
-          <h2 id="light" className="text-dna-md font-semibold text-dna-ivory">Light a window</h2>
+          <h2 id="light" className="text-dna-md font-semibold text-dna-ink">Light a window</h2>
           <p className="mt-1 text-dna-sm text-dna-titanium">
-            Publishing a post lights a window in the district that fits it. Try it with a sample post, <span className="text-dna-ivory">“Issue 1 is out”</span>. Your engine would suggest Publishing; you decide.
+            Publishing a post lights a window in the district that fits it. Try it with a sample post, <span className="text-dna-ink">“Issue 1 is out”</span>. Your engine would suggest Publishing; you decide.
           </p>
           <form
             className="mt-4 flex flex-wrap items-end gap-3"
@@ -202,15 +202,15 @@ export function CityExplorer() {
             }}
           >
             <div>
-              <label htmlFor="district" className="mb-1.5 block text-dna-sm font-medium text-dna-ivory">District</label>
-              <select id="district" name="district" defaultValue="publishing" className="h-11 rounded-dna-control bg-dna-base px-3 text-dna-sm text-dna-ivory ring-1 ring-dna-line-strong ring-inset">
+              <label htmlFor="district" className="mb-1.5 block text-dna-sm font-medium text-dna-ink">District</label>
+              <select id="district" name="district" defaultValue="publishing" className="h-11 rounded-dna-control bg-dna-base px-3 text-dna-sm text-dna-ink ring-1 ring-dna-line-strong ring-inset">
                 {districts.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
               </select>
             </div>
             <button type="submit" className={secondary}>{yours ? "Move it here" : "Light it"}</button>
             {yours ? <button type="button" onClick={() => { setYours(null); go({ inside: false }); }} className="dna-btn dna-btn-quiet">Take it back</button> : null}
           </form>
-          <p role="status" className="mt-3 min-h-6 text-dna-sm text-dna-ivory">{yours ? `Your window is lit in ${districts.find((d) => d.id === yours)?.name}. Its door is outlined in gold.` : ""}</p>
+          <p role="status" className="mt-3 min-h-6 text-dna-sm text-dna-ink">{yours ? `Your window is lit in ${districts.find((d) => d.id === yours)?.name}. Its door is outlined in gold.` : ""}</p>
         </section>
         {list ? null : <FrequencyDial tuning={tuning} onTune={setTuning} name={dialName} />}
       </div>
@@ -227,7 +227,7 @@ function Places({ items, intro }: { items: { id: string; name: string; detail: s
           <li key={item.id}>
             <button type="button" onClick={item.go} data-place={item.id} data-lit={item.dim ? "no" : "yes"} className="group flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 py-2.5 text-left">
               <span className="min-w-0">
-                <span className={cn("block text-dna-sm underline-offset-4 group-hover:underline", item.dim ? "text-dna-titanium" : "font-medium text-dna-ivory")}>{item.name}</span>
+                <span className={cn("block text-dna-sm underline-offset-4 group-hover:underline", item.dim ? "text-dna-titanium" : "font-medium text-dna-ink")}>{item.name}</span>
                 <span className="block text-dna-xs text-dna-titanium">{item.detail}</span>
               </span>
               <Icon name="arrowRight" className="size-4 shrink-0 text-dna-titanium" />
@@ -250,7 +250,7 @@ function FlightButton({ label, onClick, turn }: { label: string; onClick: () => 
 function Legend() {
   const row = (swatch: string, text: ReactNode) => (
     <li className="flex items-center gap-2">
-      <span aria-hidden="true" className={cn("size-2.5 shrink-0 rounded-[2px]", swatch)} />
+      <span aria-hidden="true" className={cn("dna-night size-2.5 shrink-0 rounded-[2px]", swatch)} />
       {text}
     </li>
   );

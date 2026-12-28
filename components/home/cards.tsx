@@ -96,7 +96,7 @@ export function OwnerPost({ post }: { post: PostView }) {
   return (
     <article id={`post-${post.id}`} aria-label={`Your ${post.kindLabel.toLowerCase()} post, ${post.when}`} data-post-card className={cn("scroll-mt-24 rounded-dna-card bg-dna-raised p-4 md:p-5", humanEdge)}>
       <header className="flex flex-wrap items-center gap-x-2 gap-y-1 text-dna-xs">
-        <span className="font-semibold text-dna-ivory">You</span>
+        <span className="font-semibold text-dna-ink">You</span>
         <span className="text-dna-titanium">
           · {post.kindLabel}
           {post.projectName ? ` · ${post.projectName}` : ""} · {post.when}
@@ -111,7 +111,7 @@ export function OwnerPost({ post }: { post: PostView }) {
           <PrivateChip />
         </span>
       </header>
-      {post.body ? <p className="mt-2.5 text-dna-md leading-relaxed break-words whitespace-pre-wrap text-dna-ivory">{post.body}</p> : null}
+      {post.body ? <p className="mt-2.5 text-dna-md leading-relaxed break-words whitespace-pre-wrap text-dna-ink">{post.body}</p> : null}
       <Media post={post} />
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
         <WhyLine why={post.why} />
@@ -131,7 +131,7 @@ export function OwnerPost({ post }: { post: PostView }) {
           </button>
         </span>
       </div>
-      <dialog ref={confirm} aria-labelledby={titleId} className="dna-surface-overlay m-auto w-[min(26rem,calc(100vw-2rem))] rounded-dna-overlay p-6 text-dna-ivory backdrop:bg-black/55">
+      <dialog ref={confirm} aria-labelledby={titleId} className="dna-surface-overlay m-auto w-[min(26rem,calc(100vw-2rem))] rounded-dna-overlay p-6 text-dna-ink backdrop:bg-black/55">
         <h2 id={titleId} className="text-dna-md font-semibold">
           Delete this post?
         </h2>
@@ -194,7 +194,7 @@ export function SuggestionCard({ suggestion }: { suggestion: SuggestionView }) {
   return (
     <article aria-labelledby={headingId} data-engine-card="suggestion" className={cn("rounded-dna-card bg-dna-raised p-4 md:p-5", machineEdge)}>
       <EngineLabel when={suggestion.when} kind="suggestion" />
-      <p id={headingId} className="mt-2.5 text-dna-md leading-relaxed text-dna-ivory">
+      <p id={headingId} className="mt-2.5 text-dna-md leading-relaxed text-dna-ink">
         {suggestion.body}
       </p>
       <div className="mt-3">
@@ -248,12 +248,12 @@ export function ActionCard({ action }: { action: ActionView }) {
   return (
     <article aria-labelledby={headingId} data-engine-card="action" className={cn("rounded-dna-card bg-dna-raised p-4 md:p-5", machineEdge)}>
       <EngineLabel when={action.when} kind={action.tier === "policy" ? "by your rule" : "did this for you"} />
-      <p id={headingId} className={cn("mt-2.5 text-dna-md leading-relaxed text-dna-ivory", action.undone && "line-through decoration-dna-titanium")}>
+      <p id={headingId} className={cn("mt-2.5 text-dna-md leading-relaxed text-dna-ink", action.undone && "line-through decoration-dna-titanium")}>
         {action.summary}
       </p>
       {action.rule ? (
         <p className="mt-2 text-dna-xs text-dna-titanium">
-          Rule: <span className="text-dna-ivory">{action.rule}</span> ·{" "}
+          Rule: <span className="text-dna-ink">{action.rule}</span> ·{" "}
           <a href="/settings#engine" className="underline decoration-dna-line-strong underline-offset-[3px]">
             edit in Settings
           </a>
@@ -266,14 +266,14 @@ export function ActionCard({ action }: { action: ActionView }) {
       <Sources title="Drawn from" sources={action.sources} />
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {action.undone ? (
-          <p role="status" className="text-dna-sm text-dna-ivory">
+          <p role="status" className="text-dna-sm text-dna-ink">
             Undone. It stays in Activity as “undone”.{" "}
             <button type="button" disabled={pending} onClick={() => run(() => redoActionAction(action.id))} className="underline decoration-dna-line-strong underline-offset-[3px]">
               Redo
             </button>
           </p>
         ) : action.task?.done ? (
-          <p role="status" className="flex flex-wrap items-center gap-x-2 text-dna-sm text-dna-ivory">
+          <p role="status" className="flex flex-wrap items-center gap-x-2 text-dna-sm text-dna-ink">
             <Icon name="check" className="size-4" />
             You finished this.
             <button type="button" disabled={pending} onClick={() => run(() => reopenTaskAction(action.task!.id))} className="underline decoration-dna-line-strong underline-offset-[3px]">
@@ -321,13 +321,13 @@ export function ApprovalCard({ approval }: { approval: ApprovalView }) {
   return (
     <article aria-labelledby={headingId} data-engine-card="approval" className={cn("rounded-dna-card bg-dna-raised p-4 md:p-5", machineEdge)}>
       <EngineLabel when={approval.when} kind="needs your yes" />
-      <p id={headingId} className="mt-2.5 text-dna-md leading-relaxed text-dna-ivory">
+      <p id={headingId} className="mt-2.5 text-dna-md leading-relaxed text-dna-ink">
         {approval.reason}
       </p>
       <dl className="mt-3 flex flex-col gap-2 rounded-dna-control bg-dna-base/50 p-3 text-dna-sm ring-1 ring-dna-line-strong ring-inset">
         <div>
           <dt className="text-dna-xs font-semibold text-dna-titanium">It wants to</dt>
-          <dd className="text-dna-ivory">{approval.summary}</dd>
+          <dd className="text-dna-ink">{approval.summary}</dd>
         </div>
         {approval.leavesMachine ? (
           <div>
@@ -335,7 +335,7 @@ export function ApprovalCard({ approval }: { approval: ApprovalView }) {
               <Icon name="alert" className="size-3.5" />
               Leaves this machine
             </dt>
-            <dd className="text-dna-ivory">Only what is described above, once. Thoughts and diary entries never leave.</dd>
+            <dd className="text-dna-ink">Only what is described above, once. Thoughts and diary entries never leave.</dd>
           </div>
         ) : null}
       </dl>
@@ -350,7 +350,7 @@ export function ApprovalCard({ approval }: { approval: ApprovalView }) {
           </button>
         </div>
       ) : (
-        <p role="status" className="mt-4 text-dna-sm text-dna-ivory">
+        <p role="status" className="mt-4 text-dna-sm text-dna-ink">
           {approval.outcome ?? (approval.status === "approved" ? "Approved once." : "Declined. Nothing left this machine.")}
         </p>
       )}

@@ -3,10 +3,10 @@ import { ConversationNav, ConversationNavFallback } from "@/components/lab/conve
 import { getLabOverview } from "@/server/services/intelligence";
 import { getWorkspaceContext } from "@/server/workspace-context";
 
-/** Evo Lab: conversation history beside the active conversation, on an obsidian display (Stage 2, group 2). */
+/** Evo Lab: conversation history beside the active conversation, on a champagne white display (Stage 2, group 2). */
 export default function EvolutionLabLayout({ children }: LayoutProps<"/evolution-lab">) {
   return (
-    <div data-display="obsidian" className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+    <div data-display="champagne" className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
       {/* History follows the conversation on small screens, sits beside it on large ones. */}
       <aside className="order-last lg:sticky lg:top-24 lg:order-none lg:self-start">
         <Suspense fallback={<ConversationNavFallback />}>

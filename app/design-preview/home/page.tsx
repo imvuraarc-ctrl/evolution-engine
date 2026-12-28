@@ -17,7 +17,7 @@ function Display({ id, eyebrow, title, intro, children }: { id: string; eyebrow:
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="dna-display scroll-mt-24 p-5 md:p-8">
       <p className="dna-eyebrow">{eyebrow}</p>
-      <h2 id={`${id}-title`} className="mt-2 font-dna-serif text-dna-xl font-medium text-dna-ivory md:text-dna-2xl">
+      <h2 id={`${id}-title`} className="mt-2 font-dna-serif text-dna-xl font-medium text-dna-ink md:text-dna-2xl">
         {title}
       </h2>
       {intro ? <p className="mt-2 max-w-2xl text-dna-sm text-dna-titanium">{intro}</p> : null}
@@ -36,7 +36,7 @@ export default function HomePreviewPage() {
   return (
     <PreviewFrame>
       <main id="main" className="mx-auto flex max-w-[90rem] flex-col gap-6 px-3 pt-4 pb-10 md:px-6 md:pt-6">
-        <p className="w-fit rounded-dna-tag bg-dna-base px-2.5 py-1 text-dna-xs font-medium text-dna-ivory ring-1 ring-dna-line-strong ring-inset">
+        <p className="w-fit rounded-dna-tag bg-dna-base px-2.5 py-1 text-dna-xs font-medium text-dna-ink ring-1 ring-dna-line-strong ring-inset">
           Concept preview · sample data, not your real posts · nothing here is saved or sent
         </p>
 
@@ -45,7 +45,7 @@ export default function HomePreviewPage() {
             <div className="flex min-w-0 flex-col gap-5">
               <header>
                 <p className="dna-eyebrow">Home</p>
-                <h1 id="feed-title" className="mt-2 font-dna-serif text-dna-2xl font-medium text-dna-ivory md:text-dna-3xl">
+                <h1 id="feed-title" className="mt-2 font-dna-serif text-dna-2xl font-medium text-dna-ink md:text-dna-3xl">
                   Good morning
                 </h1>
                 <p className="mt-2 max-w-xl text-dna-sm text-dna-titanium">
@@ -55,7 +55,7 @@ export default function HomePreviewPage() {
               <aside aria-label="Today" className="grid grid-cols-2 gap-2 lg:hidden">
                 {TODAY.map(([label, value]) => (
                   <span key={label} className="rounded-dna-control bg-dna-raised px-3 py-2 ring-1 ring-dna-line-faint ring-inset last:col-span-2">
-                    <span className="block font-dna-mono text-dna-sm text-dna-ivory tabular-nums">{value}</span>
+                    <span className="block font-dna-mono text-dna-sm text-dna-ink tabular-nums">{value}</span>
                     <span className="block text-dna-xs text-dna-titanium">{label}</span>
                   </span>
                 ))}
@@ -65,26 +65,26 @@ export default function HomePreviewPage() {
             </div>
             <aside aria-labelledby="today-title" className="hidden lg:block">
               <div className="dna-surface-raised sticky top-24 rounded-dna-card p-5">
-                <h2 id="today-title" className="text-dna-md font-semibold text-dna-ivory">Today</h2>
+                <h2 id="today-title" className="text-dna-md font-semibold text-dna-ink">Today</h2>
                 <dl className="mt-3 flex flex-col gap-3">
                   {TODAY.map(([label, value]) => (
                     <div key={label}>
                       <dt className="text-dna-xs text-dna-titanium">{label}</dt>
-                      <dd className="font-dna-mono text-dna-md text-dna-ivory tabular-nums">{value}</dd>
+                      <dd className="font-dna-mono text-dna-md text-dna-ink tabular-nums">{value}</dd>
                     </div>
                   ))}
                 </dl>
                 <p className="mt-4 border-t border-dna-line-faint pt-3 text-dna-xs text-dna-titanium">
-                  Engine budget today <span className="font-dna-mono text-dna-ivory tabular-nums">9,400 / 60,000</span>
+                  Engine budget today <span className="font-dna-mono text-dna-ink tabular-nums">9,400 / 60,000</span>
                 </p>
                 <p className="mt-2 text-dna-xs text-dna-titanium">
-                  Next check-in <span className="font-dna-mono text-dna-ivory tabular-nums">13:00</span> · quiet hours from 21:00
+                  Next check-in <span className="font-dna-mono text-dna-ink tabular-nums">13:00</span> · quiet hours from 21:00
                 </p>
                 <button type="button" className="dna-btn dna-btn-quiet mt-3 px-2.5 py-1 text-dna-xs">
                   Check in now
                 </button>
                 <p className="mt-4 border-t border-dna-line-faint pt-3 text-dna-xs text-dna-titanium">
-                  Later, with the City: a <span className="text-dna-ivory">Feed · Fly over</span> switch here turns this list into the aerial view.
+                  Later, with the City: a <span className="text-dna-ink">Feed · Fly over</span> switch here turns this list into the aerial view.
                 </p>
               </div>
             </aside>

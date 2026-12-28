@@ -5,7 +5,7 @@
  * ------------------------------------------------------------------
  * Console 2050 (docs/design/design-language.md). The app's semantic names
  * (`bg-canvas`, `text-ink-muted`, `border-line`, `bg-action`…) resolve to
- * the obsidian palette below; the raw palette is the `--color-dna-*` set.
+ * the champagne palette below; the raw palette is the `--color-dna-*` set.
  * Every colour in the UI should come from these tokens, not hard-coded hex.
  *
  * Contrast: every text pair meets WCAG AA at every translucency level
@@ -13,59 +13,59 @@
  */
 @theme {
   /* The app's semantic colour names (Console 2050, Stage 2 complete: the old violet theme is gone).
-   * Content always sits on an obsidian display:
-   *   text: ivory / titanium / titanium-dim; lines: faint / strong;
-   *   accent (decoration) is ivory; the one primary action is gold;
-   *   completed is calm ivory; attention is amber; errors are oxide;
+   * Content always sits on a champagne white display:
+   *   text: ink / titanium / titanium-dim; lines: faint / strong;
+   *   accent (decoration) is ink; the one primary action is gold;
+   *   completed is calm ink; attention is amber; errors are oxide;
    *   work in progress ("live") is sapphire.
    * Every pair is checked by the e2e contrast sweep (e2e/screens.spec.ts). */
 
   /* Surfaces */
-  --color-canvas: #0d0e11;
-  --color-surface: #15171b;
-  --color-surface-tint: #121317;
-  --color-night: #1d1f24;
-  --color-night-raised: #24272d;
+  --color-canvas: #f8f2e6;
+  --color-surface: #fdf9f1;
+  --color-surface-tint: #f3ebdc;
+  --color-night: #fffdf8;
+  --color-night-raised: #efe6d5;
 
   /* Text (ink-subtle is a step lighter than titanium-dim: ≥ 4.5:1 on raised panels at the Subtle level too) */
-  --color-ink: #ebe5d8;
-  --color-ink-muted: #a7abb2;
-  --color-ink-subtle: #9a9fa7;
+  --color-ink: #1f1d19;
+  --color-ink-muted: #4f5259;
+  --color-ink-subtle: #5a5d64;
 
   /* Lines */
-  --color-line: #24272d;
-  --color-line-strong: #6c717a;
+  --color-line: #e2d8c4;
+  --color-line-strong: #7b7a78;
 
-  /* Accent: decoration only, so it is ivory (colour carries meaning, never decoration) */
-  --color-accent: #ebe5d8;
-  --color-accent-strong: #ebe5d8;
-  --color-accent-soft: #1d1f24;
-  --color-accent-muted: #24272d;
-  --color-accent-glow: #6c717a;
+  /* Accent: decoration only, so it is ink (colour carries meaning, never decoration) */
+  --color-accent: #1f1d19;
+  --color-accent-strong: #1f1d19;
+  --color-accent-soft: #efe6d5;
+  --color-accent-muted: #e2d8c4;
+  --color-accent-glow: #7b7a78;
 
   /* The one primary action (gold = human authority), and work in progress (sapphire = machine at work) */
-  --color-action: #d6b878;
-  --color-action-strong: #e2c98f;
+  --color-action: #d0a550;
+  --color-action-strong: #c49640;
   --color-on-action: #1a150b;
-  --color-live: #79a2ff;
-  --color-live-soft: #151c2c;
+  --color-live: #2449b0;
+  --color-live-soft: #e6eafa;
 
-  /* Radii: precise, as on every obsidian display */
+  /* Radii: precise, as on every display */
   --radius-tag: 4px;
   --radius-control: 8px;
   --radius-card: 12px;
 
-  /* Status: completed is calm ivory, attention amber, errors oxide */
-  --color-success: #ebe5d8;
-  --color-success-soft: #1d1f24;
-  --color-warning: #eaa14e;
-  --color-warning-soft: #261e15;
-  --color-danger: #ea7a6c;
-  --color-danger-soft: #271817;
+  /* Status: completed is calm ink, attention amber, errors oxide */
+  --color-success: #1f1d19;
+  --color-success-soft: #efe6d5;
+  --color-warning: #804507;
+  --color-warning-soft: #f8e6cd;
+  --color-danger: #953125;
+  --color-danger-soft: #f8e1db;
 
   /* Elevation: shadows fall to the bottom-right */
-  --shadow-card: 1px 2px 4px rgb(0 0 0 / 0.35);
-  --shadow-raised: 6px 12px 32px -12px rgb(0 0 0 / 0.7);
+  --shadow-card: 1px 2px 4px rgb(74 58 28 / 0.12);
+  --shadow-raised: 6px 12px 32px -12px rgb(74 58 28 / 0.28);
 
   /* Motion */
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
@@ -113,7 +113,7 @@ body {
 /*
  * ==================================================================
  * Design DNA v3, "Console 2050" (built on v2, "The Instrument"): tokens,
- * materials and motion. Ceramic console body, obsidian displays.
+ * materials and motion. Ceramic console body, champagne white displays.
  * ------------------------------------------------------------------
  * Everything here is namespaced `dna` and is used only by /design-preview
  * until the owner approves the rollout (docs/design/design-language.md).
@@ -121,24 +121,25 @@ body {
  *
  * Raw values: `--color-dna-*` (mirrors lib/design/tokens.ts; a unit test
  * keeps them in sync). Components use the semantic variables defined on
- * `.dna`, so a future Ivory theme only redefines those.
+ * `.dna`.
  */
 
 @theme {
-  /* Raw palette: Obsidian */
-  --color-dna-base: #0d0e11;
-  --color-dna-raised: #15171b;
-  --color-dna-overlay: #1d1f24;
-  --color-dna-ivory: #ebe5d8;
-  --color-dna-titanium: #a7abb2;
-  --color-dna-titanium-dim: #8b9098;
-  --color-dna-line-faint: #24272d;
-  --color-dna-line-strong: #6c717a;
-  --color-dna-gold: #d6b878;
+  /* Raw palette: Champagne white */
+  --color-dna-base: #f8f2e6;
+  --color-dna-raised: #fdf9f1;
+  --color-dna-overlay: #fffdf8;
+  --color-dna-ink: #1f1d19;
+  --color-dna-titanium: #4f5259;
+  --color-dna-titanium-dim: #5f6269;
+  --color-dna-line-faint: #e2d8c4;
+  --color-dna-line-strong: #7b7a78;
+  --color-dna-gold: #76540f;
+  --color-dna-gold-fill: #d0a550;
   --color-dna-on-gold: #1a150b;
-  --color-dna-sapphire: #79a2ff;
-  --color-dna-amber: #eaa14e;
-  --color-dna-oxide: #ea7a6c;
+  --color-dna-sapphire: #2449b0;
+  --color-dna-amber: #804507;
+  --color-dna-oxide: #953125;
 
   /* Raw palette: Ceramic (the console body: rail, top bar, Companion frame) */
   --color-dna-ceramic: #e6e0d4;
@@ -191,11 +192,11 @@ body {
 }
 
 .dna,
-[data-dna-theme="obsidian"] {
+[data-dna-theme="champagne"] {
   --dna-surface-base: var(--color-dna-base);
   --dna-surface-raised: var(--color-dna-raised);
   --dna-surface-overlay: var(--color-dna-overlay);
-  --dna-text-primary: var(--color-dna-ivory);
+  --dna-text-primary: var(--color-dna-ink);
   --dna-text-secondary: var(--color-dna-titanium);
   --dna-text-tertiary: var(--color-dna-titanium-dim);
   --dna-line-faint: var(--color-dna-line-faint);
@@ -206,53 +207,104 @@ body {
   --dna-signal-attention: var(--color-dna-amber);
   --dna-signal-error: var(--color-dna-oxide);
 
+  /* Light and shadow on the material. */
+  --dna-raised-lit: #fffdf9;
+  --dna-raised-shade: #f8f2e6;
+  --dna-edge-light: rgb(255 255 255 / 0.9);
+  --dna-shadow: rgb(74 58 28 / 0.3);
+  --dna-hover: rgb(74 58 28 / 0.07);
+
   --dna-dur-response: 160ms;
   --dna-dur-spatial: 400ms;
   --dna-dur-pulse: 2400ms;
   --dna-dur-orbit: 8000ms;
 
-  /* Grain: SVG noise at 2.5% opacity, so the dark reads as material. */
+  /* Grain: SVG noise at 2.5% opacity, so it reads as material. */
   --dna-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
 
-  color-scheme: dark;
+  color-scheme: light;
   color: var(--dna-text-primary);
   font-family: var(--font-dna-sans);
 }
 
+/* Dark by nature: the Companion's window and the City at night. The same roles
+   on obsidian, so the parts inside need no other classes. Mirrors NIGHT_COLORS
+   in lib/design/tokens.ts (a unit test keeps them in step). */
+.dna-night,
+.dna-polymer {
+  --color-dna-base: #0d0e11;
+  --color-dna-raised: #15171b;
+  --color-dna-overlay: #1d1f24;
+  --color-dna-ink: #ebe5d8;
+  --color-dna-titanium: #a7abb2;
+  --color-dna-titanium-dim: #8b9098;
+  --color-dna-line-faint: #24272d;
+  --color-dna-line-strong: #6c717a;
+  --color-dna-gold: #d6b878;
+  --color-dna-gold-fill: #d6b878;
+  --color-dna-on-gold: #1a150b;
+  --color-dna-sapphire: #79a2ff;
+  --color-dna-amber: #eaa14e;
+  --color-dna-oxide: #ea7a6c;
+
+  --dna-surface-base: var(--color-dna-base);
+  --dna-surface-raised: var(--color-dna-raised);
+  --dna-surface-overlay: var(--color-dna-overlay);
+  --dna-text-primary: var(--color-dna-ink);
+  --dna-text-secondary: var(--color-dna-titanium);
+  --dna-text-tertiary: var(--color-dna-titanium-dim);
+  --dna-line-faint: var(--color-dna-line-faint);
+  --dna-line-strong: var(--color-dna-line-strong);
+  --dna-signal-human: var(--color-dna-gold);
+  --dna-signal-on-human: var(--color-dna-on-gold);
+  --dna-signal-machine: var(--color-dna-sapphire);
+  --dna-signal-attention: var(--color-dna-amber);
+  --dna-signal-error: var(--color-dna-oxide);
+  --dna-display-rgb: 13 14 17;
+  --dna-glint: rgb(235 229 216 / 0.035);
+  --dna-raised-lit: #181a1f;
+  --dna-raised-shade: #131519;
+  --dna-edge-light: rgb(235 229 216 / 0.06);
+  --dna-shadow: rgb(0 0 0 / 0.65);
+  --dna-hover: rgb(255 255 255 / 0.08);
+  color: var(--color-dna-ink);
+  color-scheme: dark;
+}
+
 .dna :focus-visible {
-  outline: 2px solid var(--color-dna-ivory);
+  outline: 2px solid var(--color-dna-ink);
   outline-offset: 2px;
 }
 
 .dna ::selection {
   background: rgb(121 162 255 / 0.28);
-  color: var(--color-dna-ivory);
+  color: var(--color-dna-ink);
 }
 
 /* Materials: one light source, top-left. At most three levels. */
 @utility dna-surface-base {
   background-color: var(--dna-surface-base);
   background-image:
-    radial-gradient(120% 80% at 0% 0%, rgb(235 229 216 / 0.035), transparent 60%),
+    radial-gradient(120% 80% at 0% 0%, var(--dna-glint, rgb(255 255 255 / 0.55)), transparent 60%),
     var(--dna-grain);
 }
 
 @utility dna-surface-raised {
-  background: linear-gradient(135deg, #181a1f 0%, var(--dna-surface-raised) 45%, #131519 100%);
+  background: linear-gradient(135deg, var(--dna-raised-lit) 0%, var(--dna-surface-raised) 45%, var(--dna-raised-shade) 100%);
   border: 1px solid var(--dna-line-faint);
   box-shadow:
-    inset 1px 1px 0 rgb(235 229 216 / 0.05),
-    6px 10px 24px -14px rgb(0 0 0 / 0.65);
+    inset 1px 1px 0 var(--dna-edge-light),
+    6px 10px 24px -14px var(--dna-shadow);
 }
 
-/* Smoked glass: overlays only (menus, dialogs, popovers), never content. */
+/* Frosted champagne: overlays only (menus, dialogs, popovers), never content. */
 @utility dna-surface-overlay {
-  background: rgb(29 31 36 / 0.86);
+  background: rgb(255 253 248 / 0.95);
   backdrop-filter: blur(12px) saturate(1.1);
-  border: 1px solid rgb(167 171 178 / 0.18);
+  border: 1px solid var(--dna-line-strong);
   box-shadow:
-    inset 1px 1px 0 rgb(235 229 216 / 0.07),
-    12px 20px 48px -16px rgb(0 0 0 / 0.7);
+    inset 1px 1px 0 var(--dna-edge-light),
+    12px 20px 48px -16px var(--dna-shadow);
 }
 
 /* Section eyebrow: sans 12.8px, 600, tracked, titanium. */
@@ -345,7 +397,7 @@ body {
     inset: 0;
     z-index: -1;
     border-radius: inherit;
-    box-shadow: 2px 3px 6px -2px rgb(0 0 0 / 0.5);
+    box-shadow: 2px 3px 6px -2px var(--dna-shadow);
     transition: opacity 120ms var(--ease-dna);
     pointer-events: none;
   }
@@ -354,7 +406,7 @@ body {
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    background: rgb(255 255 255 / 0.08);
+    background: var(--dna-hover);
     opacity: 0;
     transition: opacity var(--dna-dur-response) var(--ease-dna);
     pointer-events: none;
@@ -372,7 +424,7 @@ body {
     opacity: 0.2;
   }
   &[data-focus="true"] {
-    outline: 2px solid var(--color-dna-ivory);
+    outline: 2px solid var(--color-dna-ink);
     outline-offset: 2px;
   }
   &:disabled,
@@ -387,16 +439,16 @@ body {
 }
 
 @utility dna-btn-primary {
-  background: var(--dna-signal-human);
+  background: var(--color-dna-gold-fill);
   color: var(--dna-signal-on-human);
   box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.32);
 }
 
 @utility dna-btn-secondary {
-  background: linear-gradient(160deg, #1b1d22, var(--dna-surface-raised) 60%);
+  background: linear-gradient(160deg, var(--dna-raised-lit), var(--dna-surface-raised) 60%);
   border: 1px solid var(--dna-line-strong);
   color: var(--dna-text-primary);
-  box-shadow: inset 1px 1px 0 rgb(235 229 216 / 0.07);
+  box-shadow: inset 1px 1px 0 var(--dna-edge-light);
 }
 
 @utility dna-btn-quiet {
@@ -404,7 +456,7 @@ body {
 }
 
 /* ------------------------------------------------------------------
- * v3 "Console 2050": ceramic body, obsidian displays, tactile controls.
+ * v3 "Console 2050": ceramic body, champagne displays, tactile controls.
  * ------------------------------------------------------------------ */
 
 /* Ceramic: warm ivory body lit from the top-left; titanium hairline on the
@@ -429,25 +481,25 @@ body {
 .dna .dna-display :focus-visible,
 .dna .dna-polymer [data-focus="true"],
 .dna .dna-display [data-focus="true"] {
-  outline-color: var(--color-dna-ivory);
+  outline-color: var(--color-dna-ink);
 }
 
-/* An obsidian display set into the body: the recess is shadowed on its
+/* A champagne white display set into the body: the recess is shadowed on its
    top-left inner edge (light comes from there), lit on the bottom-right. */
 @utility dna-display {
-  /* Smoked obsidian: the level sets how much of the environment shows through (no blur). */
-  background-color: rgb(13 14 17 / var(--tl-display, 1));
+  /* Champagne: the level sets how much of the environment shows through (no blur). */
+  background-color: rgb(var(--dna-display-rgb, 248 242 230) / var(--tl-display, 1));
   background-image:
-    radial-gradient(120% 80% at 0% 0%, rgb(235 229 216 / 0.035), transparent 60%),
+    radial-gradient(120% 80% at 0% 0%, var(--dna-glint, rgb(255 255 255 / 0.55)), transparent 60%),
     var(--dna-grain);
   border-radius: var(--radius-dna-display);
   box-shadow:
-    inset 2px 2px 6px rgb(0 0 0 / 0.55),
-    inset -1px -1px 0 rgb(235 229 216 / 0.06),
-    0 0 0 1px rgb(110 112 118 / 0.55),
+    inset 2px 2px 6px rgb(74 58 28 / 0.14),
+    inset -1px -1px 0 rgb(255 255 255 / 0.7),
+    0 0 0 1px rgb(110 112 118 / 0.45),
     -1px -1px 0 1px rgb(255 255 255 / 0.5);
-  color: var(--color-dna-ivory);
-  color-scheme: dark;
+  color: var(--color-dna-ink);
+  color-scheme: light;
 }
 
 /* Smoked translucent polymer: the Companion Module window. A little of the
@@ -458,7 +510,7 @@ body {
     inset 1px 1px 0 rgb(255 255 255 / 0.1),
     inset 2px 2px 8px rgb(0 0 0 / 0.5),
     0 0 0 1px rgb(110 112 118 / 0.6);
-  color: var(--color-dna-ivory);
+  color: var(--color-dna-ink);
   color-scheme: dark;
 }
 
@@ -484,7 +536,7 @@ body {
     inset: 0;
     z-index: -1;
     border-radius: inherit;
-    box-shadow: 3px 4px 10px -4px rgb(0 0 0 / 0.6);
+    box-shadow: 3px 4px 10px -4px var(--dna-shadow);
     transition: opacity 120ms var(--ease-dna);
     pointer-events: none;
   }
@@ -565,8 +617,8 @@ body {
 
 /* ------------------------------------------------------------------
  * The console's content display (app/(workspace)/layout.tsx): always
- * obsidian since Stage 2. Screens still mark their content
- * data-display="obsidian" (a unit test keeps them marked).
+ * champagne white (owner decision, 2026-12-27). Screens still mark their content
+ * data-display="champagne" (a unit test keeps them marked).
  * ------------------------------------------------------------------ */
 .console-display {
   @apply dna-display;
@@ -574,21 +626,21 @@ body {
 }
 
 .dna .console-display :focus-visible {
-  outline-color: var(--color-dna-ivory);
+  outline-color: var(--color-dna-ink);
 }
 
 .dna .console-display ::selection {
   background: rgb(121 162 255 / 0.28);
-  color: var(--color-dna-ivory);
+  color: var(--color-dna-ink);
 }
 
-/* Cards on obsidian are the raised material: lit from the top-left, shadow to the bottom-right. */
+/* Cards are the raised material: lit from the top-left, shadow to the bottom-right. */
 .console-display [data-ui="card"][data-tone="default"] {
-  background-image: linear-gradient(135deg, #181a1f 0%, var(--color-dna-raised) 45%, #131519 100%);
+  background-image: linear-gradient(135deg, var(--dna-raised-lit) 0%, var(--color-dna-raised) 45%, var(--dna-raised-shade) 100%);
   box-shadow:
     inset 0 0 0 1px var(--color-dna-line-faint),
-    inset 1px 1px 0 rgb(235 229 216 / 0.05),
-    6px 10px 24px -14px rgb(0 0 0 / 0.65);
+    inset 1px 1px 0 var(--dna-edge-light),
+    6px 10px 24px -14px var(--dna-shadow);
 }
 
 /* Gold = human: the owner's Lab messages carry a champagne-gold hairline on their trailing edge. */
@@ -598,7 +650,7 @@ body {
     inset 0 0 0 1px var(--color-dna-line-faint);
 }
 
-/* Type voices on obsidian: page titles in the display serif, numbers in the mono voice. */
+/* Type voices: page titles in the display serif, numbers in the mono voice. */
 .console-display [data-ui="page-title"],
 .console-display [data-ui="display-title"] {
   font-family: var(--font-dna-serif);
@@ -630,11 +682,11 @@ body {
 }
 
 .console-display a[data-ui="text-link"]:hover {
-  text-decoration-color: var(--color-dna-ivory);
+  text-decoration-color: var(--color-dna-ink);
 }
 
 /* ------------------------------------------------------------------
- * Translucency (owner direction): frosted ceramic frame, smoked obsidian
+ * Translucency (owner direction): frosted ceramic frame, champagne
  * displays, a quiet environment behind them, and a sapphire glow through the
  * material while AI work is really in progress. Three levels mirror
  * TRANSLUCENCY in lib/design/tokens.ts (a unit test keeps them in step); the
@@ -735,7 +787,7 @@ body {
 
 .dna .dna-ceramic-body .dna-polymer :focus-visible,
 .dna .dna-ceramic-body .console-display :focus-visible {
-  outline-color: var(--color-dna-ivory);
+  outline-color: var(--color-dna-ink);
 }
 
 /* The environment: a fixed, quiet ground behind the whole app. Light pools

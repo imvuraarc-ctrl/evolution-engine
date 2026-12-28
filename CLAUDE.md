@@ -59,18 +59,21 @@ Thesis (v3, "Console 2050"): a home console for directing intelligence, as if a 
 turn-of-the-millennium console maker had released its successor in 2050. Optimistic, friendly and
 tactile, with atelier restraint; one coherent object, never retro. Spec: `docs/design/design-language.md`;
 creative direction: `docs/design/2040-design-brief.md`; preview: `/design-preview`. The language is
-**approved and rolled out** (spec §11a): Stages 1 and 2 are done, so every screen sits on obsidian and the old
+**approved and rolled out** (spec §11a): Stages 1 and 2 are done, so every screen sits on a champagne white display and the old
 violet theme is gone. The top navigation and Home of §4b are built (Phase 4, approved 2026-12-12); never
 restyle ahead of an approved stage, and each stage stops for an owner checkpoint.
 
 - **IP boundary:** the console inspiration may be named anywhere in `docs/`, never in the product (see the
   inspiration rule in §4a). No console brand names, logos, swirls, brand orange, start-up sounds, typefaces or
   hardware shapes anywhere in the product (a unit test checks the names).
-- **Ceramic body + obsidian displays:** the frame (navigation rail, top bar, Companion Module) is warm
-  ivory ceramic; content always sits on obsidian displays. Use the ceramic tokens on the body, including
+- **Champagne white, not black (owner, 2026-12-27: "change the main color of the background of this website from black to
+  champagne white").** Only things that are dark by nature keep the night palette (`.dna-night`, `.dna-polymer`): the
+  Companion's window and the City seen at night. Older documents that say "obsidian display" mean this display.
+- **Ceramic body + champagne displays:** the frame (navigation rail, top bar, Companion Module) is warm
+  ivory ceramic; content always sits on champagne white displays. Use the ceramic tokens on the body, including
   the deep signal colours.
 - **Controlled translucency (spec §5b):** the rail and top bar are frosted ceramic (backdrop blur only there
-  and on overlays); displays are smoked obsidian without blur; one quiet, static environment (Meridian
+  and on overlays); displays are translucent champagne without blur; one quiet, static environment (Meridian
   line-work, light from the top-left) sits behind. Sapphire glow shows through only while real AI work runs.
   Three levels (Subtle / Medium / Strong) in `lib/design/tokens.ts`, **Strong by default** and a permanent
   preference in Settings → Appearance; every text stays ≥ 4.5:1 against the
@@ -78,11 +81,11 @@ restyle ahead of an approved stage, and each stage stops for an owner checkpoint
 - **Never imply a feature the app doesn't have.** Show only real data and real states; label sample
   data. Memory, learning, integrations and autonomy levels are not drawn until they exist.
 - **Semantic light:** colour carries meaning, never decoration.
-  - Obsidian surfaces, titanium structure, ivory text.
+  - Champagne white surfaces, titanium structure, dark ink text; every signal colour has a deep version for it.
   - **Gold = human authority:** the one primary action, approvals, confirmations. Rare.
   - **Sapphire = the machine's voice:** a thin, static edge on engine cards; glow and motion only while a
     model runs. No other blue on screen when nothing runs.
-  - **Amber = needs attention. Oxide = errors only.** Completed is calm ivory, not green.
+  - **Amber = needs attention. Oxide = errors only.** Completed is calm ink, not green.
   - Status is never colour alone: always a shape and a word. Every text pair meets WCAG 2.2 AA
     (`tests/design-tokens.test.mts`).
 - **Four type voices:**

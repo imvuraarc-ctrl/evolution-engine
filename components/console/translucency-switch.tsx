@@ -39,15 +39,15 @@ export function TranslucencySwitch({ legend }: { legend: string }) {
   const name = useId();
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 text-sm font-semibold text-dna-ivory">{legend}</legend>
+      <legend className="mb-2 text-sm font-semibold text-dna-ink">{legend}</legend>
       <div className="flex flex-wrap gap-2">
         {TRANSLUCENCY_LEVELS.map((option) => (
           <label
             key={option}
             className={cn(
               "flex min-h-10 cursor-pointer items-center gap-2 rounded-xl px-3 text-sm ring-1 ring-inset has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2",
-              "ring-dna-line-strong has-[:focus-visible]:outline-dna-ivory",
-              option === level ? "bg-dna-overlay text-dna-ivory" : "text-dna-titanium",
+              "ring-dna-line-strong has-[:focus-visible]:outline-dna-ink",
+              option === level ? "bg-dna-overlay text-dna-ink" : "text-dna-titanium",
             )}
           >
             <input

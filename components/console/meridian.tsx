@@ -26,7 +26,7 @@ export const ROLE_ANGLE: Record<AgentRole, number> = {
 };
 
 const TONE = {
-  ivory: "var(--color-dna-ivory)",
+  ivory: "var(--color-dna-ink)",
   titanium: "var(--color-dna-titanium)",
   dim: "var(--color-dna-titanium-dim)",
   sapphire: "var(--color-dna-sapphire)",

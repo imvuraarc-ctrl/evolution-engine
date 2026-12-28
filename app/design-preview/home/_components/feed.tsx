@@ -58,7 +58,7 @@ export function Composer() {
         setDraft("");
       }}
     >
-      <label id={`${id}-label`} htmlFor={`${id}-text`} className="font-dna-serif text-dna-lg text-dna-ivory">
+      <label id={`${id}-label`} htmlFor={`${id}-text`} className="font-dna-serif text-dna-lg text-dna-ink">
         Share anything
       </label>
       <textarea
@@ -70,7 +70,7 @@ export function Composer() {
         }}
         rows={2}
         placeholder="A thought, a diary entry, photos, music, a video, something you finished…"
-        className="mt-3 w-full resize-none rounded-dna-control bg-dna-base/60 p-3 text-dna-sm text-dna-ivory ring-1 ring-dna-line-strong ring-inset placeholder:text-dna-titanium-dim focus:outline-none focus-visible:ring-2 focus-visible:ring-dna-ivory"
+        className="mt-3 w-full resize-none rounded-dna-control bg-dna-base/60 p-3 text-dna-sm text-dna-ink ring-1 ring-dna-line-strong ring-inset placeholder:text-dna-titanium-dim focus:outline-none focus-visible:ring-2 focus-visible:ring-dna-ink"
       />
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <fieldset className="flex flex-wrap gap-1">
@@ -79,8 +79,8 @@ export function Composer() {
             <label
               key={k.id}
               className={cn(
-                "flex cursor-pointer items-center gap-1.5 rounded-dna-control px-2.5 py-1.5 text-dna-xs has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-dna-ivory",
-                kind === k.id ? "bg-dna-overlay text-dna-ivory ring-1 ring-dna-line-strong ring-inset" : "text-dna-titanium hover:text-dna-ivory",
+                "flex cursor-pointer items-center gap-1.5 rounded-dna-control px-2.5 py-1.5 text-dna-xs has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-dna-ink",
+                kind === k.id ? "bg-dna-overlay text-dna-ink ring-1 ring-dna-line-strong ring-inset" : "text-dna-titanium hover:text-dna-ink",
               )}
             >
               <input type="radio" name={`${id}-kind`} value={k.id} checked={kind === k.id} onChange={() => setKind(k.id)} className="sr-only" />
@@ -106,7 +106,7 @@ export function Composer() {
 function WhyLine({ why }: { why: string }) {
   return (
     <details className="group mt-3 text-dna-xs text-dna-titanium">
-      <summary className="w-fit cursor-pointer rounded-dna-tag underline decoration-dna-line-strong underline-offset-[3px] hover:text-dna-ivory">
+      <summary className="w-fit cursor-pointer rounded-dna-tag underline decoration-dna-line-strong underline-offset-[3px] hover:text-dna-ink">
         Why am I seeing this?
       </summary>
       <p className="mt-1.5 text-dna-titanium">{why}</p>
@@ -138,10 +138,10 @@ function PostBody({ post }: { post: SamplePost }) {
     return (
       <div className="mt-3 flex items-center gap-3 rounded-dna-control bg-dna-overlay p-3 ring-1 ring-dna-line-faint ring-inset">
         <span className="flex size-9 items-center justify-center rounded-full ring-1 ring-dna-line-strong ring-inset">
-          <Icon name="play" className="size-4 text-dna-ivory" />
+          <Icon name="play" className="size-4 text-dna-ink" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-dna-sm text-dna-ivory">{post.music.title}</span>
+          <span className="block truncate text-dna-sm text-dna-ink">{post.music.title}</span>
           <span className="font-dna-mono text-dna-xs text-dna-titanium tabular-nums">{post.music.length}</span>
         </span>
       </div>
@@ -150,8 +150,8 @@ function PostBody({ post }: { post: SamplePost }) {
   if (post.project) {
     return (
       <div className="mt-3 flex items-center gap-3 rounded-dna-control bg-dna-overlay p-3 ring-1 ring-dna-line-faint ring-inset">
-        <Icon name="check" className="size-4 shrink-0 text-dna-ivory" />
-        <span className="text-dna-sm text-dna-ivory">{post.project.name}</span>
+        <Icon name="check" className="size-4 shrink-0 text-dna-ink" />
+        <span className="text-dna-sm text-dna-ink">{post.project.name}</span>
         <span className="ml-auto font-dna-mono text-dna-xs text-dna-titanium tabular-nums">{post.project.done}</span>
       </div>
     );
@@ -166,7 +166,7 @@ export function OwnerPost({ post }: { post: SamplePost }) {
       className="rounded-dna-card bg-dna-raised p-4 shadow-[inset_2px_0_0_var(--color-dna-gold),inset_0_0_0_1px_var(--color-dna-line-faint)] md:p-5"
     >
       <header className="flex flex-wrap items-center gap-x-2 gap-y-1 text-dna-xs">
-        <span className="font-semibold text-dna-ivory">You</span>
+        <span className="font-semibold text-dna-ink">You</span>
         <span className="text-dna-titanium">· {KIND_WORD[post.kind]} · {post.when}</span>
         <span className="ml-auto flex items-center gap-1.5">
           {post.neverAnalyse ? (
@@ -178,7 +178,7 @@ export function OwnerPost({ post }: { post: SamplePost }) {
           <PrivateChip />
         </span>
       </header>
-      <p className="mt-2.5 text-dna-md leading-relaxed text-dna-ivory">{post.body}</p>
+      <p className="mt-2.5 text-dna-md leading-relaxed text-dna-ink">{post.body}</p>
       <PostBody post={post} />
       <WhyLine why={post.why} />
     </article>
@@ -191,11 +191,11 @@ export function ConfidenceGauge({ level }: { level: Confidence }) {
     <span className="inline-flex items-center gap-2 text-dna-xs text-dna-titanium">
       <span aria-hidden className="flex gap-0.5">
         {[1, 2, 3].map((step) => (
-          <span key={step} className={cn("h-2 w-3 rounded-[1px]", step <= c.steps ? "bg-dna-ivory" : "ring-1 ring-dna-line-strong ring-inset")} />
+          <span key={step} className={cn("h-2 w-3 rounded-[1px]", step <= c.steps ? "bg-dna-ink" : "ring-1 ring-dna-line-strong ring-inset")} />
         ))}
       </span>
       <span>
-        <span className="font-medium text-dna-ivory">{c.word}</span> · {c.detail}
+        <span className="font-medium text-dna-ink">{c.word}</span> · {c.detail}
       </span>
     </span>
   );
@@ -206,7 +206,7 @@ export function EngineLabel({ when, kind = "suggestion" }: { when: string; kind?
   return (
     <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-dna-xs">
       <Meridian size={14} ticks={false} />
-      <span className="font-semibold tracking-wide text-dna-ivory uppercase">Engine</span>
+      <span className="font-semibold tracking-wide text-dna-ink uppercase">Engine</span>
       <span className="text-dna-titanium">· {kind} · {when}</span>
     </span>
   );
@@ -239,7 +239,7 @@ export function SuggestionCard({ suggestion }: { suggestion: SampleSuggestion })
   return (
     <article aria-labelledby={headingId} data-engine-card="suggestion" className={cn("rounded-dna-card bg-dna-raised p-4 md:p-5", machineEdge)}>
       <EngineLabel when={suggestion.when} />
-      <p id={headingId} className="mt-2.5 text-dna-md leading-relaxed text-dna-ivory">{suggestion.body}</p>
+      <p id={headingId} className="mt-2.5 text-dna-md leading-relaxed text-dna-ink">{suggestion.body}</p>
       <div className="mt-3">
         <ConfidenceGauge level={suggestion.confidence} />
       </div>
@@ -248,7 +248,7 @@ export function SuggestionCard({ suggestion }: { suggestion: SampleSuggestion })
         <ul className="mt-1.5 flex flex-col gap-1">
           {suggestion.sources.map((s) => (
             <li key={s.label} className="text-dna-xs">
-              <a href="#feed" className="text-dna-ivory underline decoration-dna-line-strong underline-offset-[3px] hover:decoration-dna-ivory">
+              <a href="#feed" className="text-dna-ink underline decoration-dna-line-strong underline-offset-[3px] hover:decoration-dna-ink">
                 {s.label}
               </a>
               <span className="text-dna-titanium"> · {s.kind}</span>
@@ -295,7 +295,7 @@ function Sources({ title, sources }: { title: string; sources: { label: string; 
       <ul className="mt-1.5 flex flex-col gap-1">
         {sources.map((s) => (
           <li key={s.label} className="text-dna-xs">
-            <a href="#feed" className="text-dna-ivory underline decoration-dna-line-strong underline-offset-[3px] hover:decoration-dna-ivory">
+            <a href="#feed" className="text-dna-ink underline decoration-dna-line-strong underline-offset-[3px] hover:decoration-dna-ink">
               {s.label}
             </a>
             <span className="text-dna-titanium"> · {s.kind}</span>
@@ -314,15 +314,15 @@ export function ActionCard({ action }: { action: SampleAction }) {
   return (
     <article aria-labelledby={headingId} data-engine-card="action" className={cn("rounded-dna-card bg-dna-raised p-4 md:p-5", machineEdge)}>
       <EngineLabel when={action.when} kind={action.tier === "policy" ? "by your rule" : "did this for you"} />
-      <p id={headingId} className={cn("mt-2.5 text-dna-md leading-relaxed text-dna-ivory", undone && "line-through decoration-dna-titanium")}>
+      <p id={headingId} className={cn("mt-2.5 text-dna-md leading-relaxed text-dna-ink", undone && "line-through decoration-dna-titanium")}>
         {action.body}
       </p>
       {action.rule ? (
         <p className="mt-2 text-dna-xs text-dna-titanium">
-          Rule: <span className="text-dna-ivory">{action.rule}</span> · <a href="#knows" className="underline decoration-dna-line-strong underline-offset-[3px]">edit in Settings</a>
+          Rule: <span className="text-dna-ink">{action.rule}</span> · <a href="#knows" className="underline decoration-dna-line-strong underline-offset-[3px]">edit in Settings</a>
         </p>
       ) : null}
-      <ul className="mt-3 flex flex-col gap-1 text-dna-sm text-dna-ivory">
+      <ul className="mt-3 flex flex-col gap-1 text-dna-sm text-dna-ink">
         {action.done.map((d) => (
           <li key={d} className="flex items-start gap-2">
             <Icon name="check" className="mt-0.5 size-4 shrink-0 text-dna-titanium" />
@@ -333,7 +333,7 @@ export function ActionCard({ action }: { action: SampleAction }) {
       <Sources title="Why: drawn from" sources={action.sources} />
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {undone ? (
-          <p role="status" className="text-dna-sm text-dna-ivory">
+          <p role="status" className="text-dna-sm text-dna-ink">
             Undone (preview). It stays in Activity as “undone”.{" "}
             <button type="button" onClick={() => setUndone(false)} className="underline decoration-dna-line-strong underline-offset-[3px]">
               Redo
@@ -365,18 +365,18 @@ export function ApprovalCard() {
   return (
     <article aria-labelledby={headingId} data-engine-card="approval" className={cn("rounded-dna-card bg-dna-raised p-4 md:p-5", machineEdge)}>
       <EngineLabel when={APPROVAL.when} kind="needs your yes" />
-      <p id={headingId} className="mt-2.5 text-dna-md leading-relaxed text-dna-ivory">{APPROVAL.body}</p>
+      <p id={headingId} className="mt-2.5 text-dna-md leading-relaxed text-dna-ink">{APPROVAL.body}</p>
       <dl className="mt-3 flex flex-col gap-2 rounded-dna-control bg-dna-base/50 p-3 text-dna-sm ring-1 ring-dna-line-strong ring-inset">
         <div>
           <dt className="text-dna-xs font-semibold text-dna-titanium">It wants to</dt>
-          <dd className="text-dna-ivory">{APPROVAL.wants}</dd>
+          <dd className="text-dna-ink">{APPROVAL.wants}</dd>
         </div>
         <div>
           <dt className="flex items-center gap-1.5 text-dna-xs font-semibold text-dna-amber">
             <Icon name="alert" className="size-3.5" />
             Leaves this machine
           </dt>
-          <dd className="text-dna-ivory">{APPROVAL.leaves}</dd>
+          <dd className="text-dna-ink">{APPROVAL.leaves}</dd>
         </div>
       </dl>
       <Sources title="Why: drawn from" sources={APPROVAL.sources} />
@@ -390,7 +390,7 @@ export function ApprovalCard() {
           </button>
         </div>
       ) : (
-        <p role="status" className="mt-4 text-dna-sm text-dna-ivory">
+        <p role="status" className="mt-4 text-dna-sm text-dna-ink">
           {answer === "approved" ? "Approved once (preview: nothing was sent)." : "Declined. Nothing left this machine."}{" "}
           <button type="button" onClick={() => setAnswer("pending")} className="underline decoration-dna-line-strong underline-offset-[3px]">
             Back
@@ -422,7 +422,7 @@ export function Feed() {
       <li><OwnerPost post={p5} /></li>
       <li className="flex flex-col items-center gap-3 py-6 text-center">
         <Meridian size={24} ticks={false} />
-        <p className="font-dna-serif text-dna-lg text-dna-ivory">You’re up to date</p>
+        <p className="font-dna-serif text-dna-lg text-dna-ink">You’re up to date</p>
         <button type="button" className="dna-btn dna-btn-quiet px-3 py-1.5 text-dna-sm">Show earlier</button>
       </li>
     </ol>

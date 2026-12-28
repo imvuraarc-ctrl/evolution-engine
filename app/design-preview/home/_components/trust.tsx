@@ -18,7 +18,7 @@ function Switch({ label, detail, checked, onChange }: { label: string; detail?: 
   return (
     <div className="flex items-start justify-between gap-4 py-3">
       <span className="min-w-0">
-        <label htmlFor={id} className="block text-dna-sm font-medium text-dna-ivory">{label}</label>
+        <label htmlFor={id} className="block text-dna-sm font-medium text-dna-ink">{label}</label>
         {detail ? <span id={`${id}-d`} className="block text-dna-xs text-dna-titanium">{detail}</span> : null}
       </span>
       <span className="flex shrink-0 items-center gap-2">
@@ -32,7 +32,7 @@ function Switch({ label, detail, checked, onChange }: { label: string; detail?: 
           onClick={() => onChange(!checked)}
           className={cn(
             "relative h-6 w-11 rounded-full ring-1 ring-inset transition-colors duration-[160ms]",
-            checked ? "bg-dna-ivory ring-dna-ivory" : "bg-dna-base ring-dna-line-strong",
+            checked ? "bg-dna-ink ring-dna-ink" : "bg-dna-base ring-dna-line-strong",
           )}
         >
           <span
@@ -62,7 +62,7 @@ export function EngineKnows() {
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
       <section aria-labelledby="sources-title" className="dna-surface-raised rounded-dna-card p-5">
-        <h3 id="sources-title" className="text-dna-md font-semibold text-dna-ivory">What the engine may read</h3>
+        <h3 id="sources-title" className="text-dna-md font-semibold text-dna-ink">What the engine may read</h3>
         <p className="mt-1 text-dna-xs text-dna-titanium">On by default, read only on this machine. Switch off anything you’d rather it didn’t read.</p>
         <div className="mt-2 divide-y divide-dna-line-faint">
           {SOURCES.map((s) => (
@@ -75,17 +75,17 @@ export function EngineKnows() {
         <dl className="mt-3 grid grid-cols-2 gap-3 text-dna-xs">
           <div>
             <dt className="text-dna-titanium">Check-ins</dt>
-            <dd className="text-dna-ivory">Normal · up to 3 a day</dd>
+            <dd className="text-dna-ink">Normal · up to 3 a day</dd>
           </div>
           <div>
             <dt className="text-dna-titanium">Quiet hours</dt>
-            <dd className="font-dna-mono text-dna-ivory tabular-nums">21:00–07:00</dd>
+            <dd className="font-dna-mono text-dna-ink tabular-nums">21:00–07:00</dd>
           </div>
         </dl>
       </section>
 
       <section aria-labelledby="policies-title" className="dna-surface-raised rounded-dna-card p-5 lg:col-start-1">
-        <h3 id="policies-title" className="text-dna-md font-semibold text-dna-ivory">Your rules</h3>
+        <h3 id="policies-title" className="text-dna-md font-semibold text-dna-ink">Your rules</h3>
         <p className="mt-1 text-dna-xs text-dna-titanium">What you’ve pre-approved: set once, then automatic. Each run shows in the feed and in Activity.</p>
         <ul className="mt-2 divide-y divide-dna-line-faint">
           {POLICIES.map((p) => (
@@ -101,12 +101,12 @@ export function EngineKnows() {
 
       <section aria-labelledby="known-title" className="dna-surface-raised rounded-dna-card p-5 lg:col-start-2 lg:row-span-2 lg:row-start-1">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 id="known-title" className="text-dna-md font-semibold text-dna-ivory">What the engine has learned</h3>
+          <h3 id="known-title" className="text-dna-md font-semibold text-dna-ink">What the engine has learned</h3>
           <span className="font-dna-mono text-dna-xs text-dna-titanium tabular-nums">{insights.length} items</span>
         </div>
         <p className="mt-1 text-dna-xs text-dna-titanium">Each one says where it came from. Edit anything that is wrong; delete anything you’d rather it forgot.</p>
         {insights.length === 0 ? (
-          <p className="mt-6 font-dna-serif text-dna-lg text-dna-ivory">The engine knows nothing about you yet.</p>
+          <p className="mt-6 font-dna-serif text-dna-lg text-dna-ink">The engine knows nothing about you yet.</p>
         ) : (
           <ul className="mt-3 divide-y divide-dna-line-faint">
             {insights.map((insight) => (
@@ -126,10 +126,10 @@ export function EngineKnows() {
                         if (event.key === "Enter") event.currentTarget.blur();
                         if (event.key === "Escape") setEditing(null);
                       }}
-                      className="w-full rounded-dna-control bg-dna-base px-2.5 py-1.5 text-dna-sm text-dna-ivory ring-1 ring-dna-line-strong ring-inset focus:outline-none focus-visible:ring-2 focus-visible:ring-dna-ivory"
+                      className="w-full rounded-dna-control bg-dna-base px-2.5 py-1.5 text-dna-sm text-dna-ink ring-1 ring-dna-line-strong ring-inset focus:outline-none focus-visible:ring-2 focus-visible:ring-dna-ink"
                     />
                   ) : (
-                    <p className="text-dna-sm text-dna-ivory">{insight.statement}</p>
+                    <p className="text-dna-sm text-dna-ink">{insight.statement}</p>
                   )}
                   <p className="mt-1 text-dna-xs text-dna-titanium">{insight.origin}</p>
                   <div className="mt-1.5">
@@ -189,7 +189,7 @@ export function FirstRun() {
   return (
     <section aria-labelledby="first-run-title" className="dna-surface-overlay mx-auto max-w-2xl rounded-dna-overlay p-6 md:p-8">
       <Meridian size={32} />
-      <h3 id="first-run-title" className="mt-4 font-dna-serif text-dna-xl text-dna-ivory">Your engine works for you</h3>
+      <h3 id="first-run-title" className="mt-4 font-dna-serif text-dna-xl text-dna-ink">Your engine works for you</h3>
       <p className="mt-3 text-dna-sm leading-relaxed text-dna-titanium">
         It reads what you keep here, notices what needs doing and takes care of the small things inside your workspace, so Home
         shows you what changed and why. Here is exactly where its freedom ends.
@@ -197,7 +197,7 @@ export function FirstRun() {
       <div className="mt-5 grid gap-5 sm:grid-cols-2">
         <div>
           <p className="text-dna-xs font-semibold tracking-wide text-dna-titanium uppercase">On its own, with Undo</p>
-          <ul className="mt-2 flex flex-col gap-1.5 text-dna-sm text-dna-ivory">
+          <ul className="mt-2 flex flex-col gap-1.5 text-dna-sm text-dna-ink">
             {ON_ITS_OWN.map((t) => (
               <li key={t} className="flex gap-2">
                 <Icon name="check" className="mt-0.5 size-4 shrink-0 text-dna-titanium" />
@@ -208,7 +208,7 @@ export function FirstRun() {
         </div>
         <div>
           <p className="text-dna-xs font-semibold tracking-wide text-dna-titanium uppercase">Always asks you first</p>
-          <ul className="mt-2 flex flex-col gap-1.5 text-dna-sm text-dna-ivory">
+          <ul className="mt-2 flex flex-col gap-1.5 text-dna-sm text-dna-ink">
             {ALWAYS_ASKS.map((t) => (
               <li key={t} className="flex gap-2">
                 <Icon name="shield" className="mt-0.5 size-4 shrink-0 text-dna-titanium" />
@@ -237,7 +237,7 @@ export function FirstRun() {
         </div>
       </div>
       {seen ? (
-        <p role="status" className="mt-6 text-dna-sm text-dna-ivory">
+        <p role="status" className="mt-6 text-dna-sm text-dna-ink">
           Saved. All of this is also in Settings → What the engine knows.{" "}
           <button type="button" onClick={() => setSeen(false)} className="underline decoration-dna-line-strong underline-offset-[3px]">
             Back
@@ -267,35 +267,35 @@ export function CareCard() {
   const [paused, setPaused] = useState(false);
   return (
     <section aria-labelledby="care-title" className="dna-surface-raised max-w-2xl rounded-dna-card p-5 shadow-[inset_0_0_0_1px_var(--color-dna-line-strong)] md:p-6">
-      <h3 id="care-title" className="font-dna-serif text-dna-xl text-dna-ivory">It sounds like things are heavy right now</h3>
+      <h3 id="care-title" className="font-dna-serif text-dna-xl text-dna-ink">It sounds like things are heavy right now</h3>
       <p className="mt-2 text-dna-sm leading-relaxed text-dna-titanium">
         You don’t have to sort this out alone. If you’d like to talk to someone now, these are free, confidential and open at any hour.
         The engine has set your work aside for now.
       </p>
       <ul className="mt-4 flex flex-col gap-3 text-dna-sm">
         <li className="rounded-dna-control bg-dna-overlay p-3 ring-1 ring-dna-line-faint ring-inset">
-          <p className="font-medium text-dna-ivory">988 Suicide &amp; Crisis Lifeline</p>
+          <p className="font-medium text-dna-ink">988 Suicide &amp; Crisis Lifeline</p>
           <p className="text-dna-titanium">
-            Call or text <span className="font-dna-mono text-dna-ivory">988</span>, or chat at 988lifeline.org. En español: press 2, or text AYUDA to 988.
+            Call or text <span className="font-dna-mono text-dna-ink">988</span>, or chat at 988lifeline.org. En español: press 2, or text AYUDA to 988.
             Veterans: dial 988, then press 1.
           </p>
         </li>
         <li className="rounded-dna-control bg-dna-overlay p-3 ring-1 ring-dna-line-faint ring-inset">
-          <p className="font-medium text-dna-ivory">Crisis Text Line</p>
+          <p className="font-medium text-dna-ink">Crisis Text Line</p>
           <p className="text-dna-titanium">
-            Text <span className="font-dna-mono text-dna-ivory">HOME</span> to <span className="font-dna-mono text-dna-ivory">741741</span>.
+            Text <span className="font-dna-mono text-dna-ink">HOME</span> to <span className="font-dna-mono text-dna-ink">741741</span>.
           </p>
         </li>
         <li className="rounded-dna-control bg-dna-overlay p-3 ring-1 ring-dna-line-faint ring-inset">
-          <p className="font-medium text-dna-ivory">If you are in immediate danger</p>
+          <p className="font-medium text-dna-ink">If you are in immediate danger</p>
           <p className="text-dna-titanium">
-            Call <span className="font-dna-mono text-dna-ivory">911</span>.
+            Call <span className="font-dna-mono text-dna-ink">911</span>.
           </p>
         </li>
       </ul>
       <div className="mt-5 flex flex-wrap items-center gap-3">
         {paused ? (
-          <p role="status" className="text-dna-sm text-dna-ivory">Suggestions are paused. Turn them back on any time in “What the engine knows”.</p>
+          <p role="status" className="text-dna-sm text-dna-ink">Suggestions are paused. Turn them back on any time in “What the engine knows”.</p>
         ) : (
           <>
             <button type="button" onClick={() => setPaused(true)} className="dna-btn dna-btn-secondary">

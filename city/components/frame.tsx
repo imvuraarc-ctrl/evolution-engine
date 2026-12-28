@@ -4,7 +4,7 @@ import { Meridian } from "@/components/console/meridian";
 import type { Viewer } from "@city/server/viewer";
 import { NavLinks, type Destination } from "./nav-links";
 
-/** The console around every City screen: ceramic bar, obsidian display, and a tab bar on phones. */
+/** The console around every City screen: ceramic bar, champagne display, and a tab bar on phones. */
 export function Frame({ viewer, narrow, children }: { viewer: Viewer | null; narrow?: boolean; children: ReactNode }) {
   const places: Destination[] = viewer?.room
     ? [

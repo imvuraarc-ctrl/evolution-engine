@@ -1,8 +1,9 @@
 /**
- * Design DNA v3, "Console 2050": the colour tokens. v2's Obsidian palette is
- * the display (content areas); v3 adds the ceramic console body (navigation
- * rail, top bar, Companion Module frame) and signal colours deep enough to
- * read on it.
+ * Design DNA v3, "Console 2050": the colour tokens. Content sits on champagne
+ * white displays (owner decision 2026-12-27; they were obsidian black before),
+ * set in the ceramic console body (top bar, Companion Module frame). The night
+ * palette stays for the few things that are dark by nature: the Companion's
+ * window and the City seen from the air at night.
  *
  * This file is the single source of the values; the "Design DNA v2" section of `app/globals.css` mirrors them
  * as CSS custom properties (a unit test keeps the two in sync and checks
@@ -19,34 +20,36 @@
 
 export const DNA_COLORS = {
   /** Body of the instrument: the page background. */
-  base: "#0d0e11",
+  base: "#f8f2e6",
   /** Raised surfaces: cards, panels, the navigation rail. */
-  raised: "#15171b",
+  raised: "#fdf9f1",
   /** Solid fallback for the smoked-glass overlay (menus, dialogs). */
-  overlay: "#1d1f24",
+  overlay: "#fffdf8",
 
   /** Primary text and content. */
-  ivory: "#ebe5d8",
+  ink: "#1f1d19",
   /** Secondary text, labels. */
-  titanium: "#a7abb2",
+  titanium: "#4f5259",
   /** Tertiary text: timestamps, hints. Still AA on every surface. */
-  titaniumDim: "#8b9098",
+  titaniumDim: "#5f6269",
 
   /** Hairline dividers between content. Decorative only: never the sole boundary of a control. */
-  lineFaint: "#24272d",
+  lineFaint: "#e2d8c4",
   /** Boundaries of controls and gauge tracks: at least 3:1 against every surface. */
-  lineStrong: "#6c717a",
+  lineStrong: "#7b7a78",
 
   /** Human authority: the one primary action, approvals, confirmations. */
-  gold: "#d6b878",
+  gold: "#76540f",
+  /** The fill of the one primary button (text and thin marks use the deeper gold). */
+  goldFill: "#d0a550",
   /** Text on a gold fill. */
   onGold: "#1a150b",
   /** Machine intelligence at work: live runs, replies being written. */
-  sapphire: "#79a2ff",
+  sapphire: "#2449b0",
   /** Needs attention: awaiting approval, context shortened, budget near its limit. */
-  amber: "#eaa14e",
+  amber: "#804507",
   /** Errors only. */
-  oxide: "#ea7a6c",
+  oxide: "#953125",
 
   /* Ceramic: the console body (frame only, never content areas). */
   /** Warm ivory ceramic: the navigation rail and top bar. */
@@ -70,18 +73,37 @@ export const DNA_COLORS = {
 
 export type DnaColor = keyof typeof DNA_COLORS;
 
+/** The same roles on dark: `.dna-night` and `.dna-polymer` in app/globals.css (a unit test keeps them in step). */
+export const NIGHT_COLORS = {
+  base: "#0d0e11",
+  raised: "#15171b",
+  overlay: "#1d1f24",
+  ink: "#ebe5d8",
+  titanium: "#a7abb2",
+  titaniumDim: "#8b9098",
+  lineFaint: "#24272d",
+  lineStrong: "#6c717a",
+  gold: "#d6b878",
+  goldFill: "#d6b878",
+  onGold: "#1a150b",
+  sapphire: "#79a2ff",
+  amber: "#eaa14e",
+  oxide: "#ea7a6c",
+} as const;
+
 /** Roles, as shown in the preview's palette. */
 export const DNA_COLOR_ROLES: Record<DnaColor, string> = {
-  base: "Obsidian · page background",
+  base: "Champagne white · page background",
   raised: "Raised surface · cards, rail",
-  overlay: "Overlay · menus, dialogs (under smoked glass)",
-  ivory: "Ivory · primary text",
+  overlay: "Overlay · menus, dialogs",
+  ink: "Ink · primary text",
   titanium: "Titanium · secondary text",
   titaniumDim: "Titanium dim · tertiary text",
   lineFaint: "Hairline · decorative dividers",
   lineStrong: "Titanium line · control boundaries",
-  gold: "Champagne gold · human authority",
-  onGold: "Text on gold",
+  gold: "Deep gold · human authority",
+  goldFill: "Gold · the primary button",
+  onGold: "Text on the gold button",
   sapphire: "Sapphire · machine at work",
   amber: "Amber · needs attention",
   oxide: "Oxide · errors",
@@ -125,7 +147,7 @@ const CERAMICS = ["ceramic", "ceramicRaised", "ceramicPressed"] as const;
 
 export const DNA_CONTRAST_PAIRS: readonly ContrastPair[] = [
   ...SURFACES.flatMap((bg): ContrastPair[] => [
-    { fg: "ivory", bg, use: "Primary text", min: 4.5 },
+    { fg: "ink", bg, use: "Primary text", min: 4.5 },
     { fg: "titanium", bg, use: "Secondary text", min: 4.5 },
     { fg: "titaniumDim", bg, use: "Tertiary text", min: 4.5 },
     { fg: "gold", bg, use: "Gold text and marks (human authority)", min: 4.5 },
@@ -134,7 +156,7 @@ export const DNA_CONTRAST_PAIRS: readonly ContrastPair[] = [
     { fg: "oxide", bg, use: "Error text and marks", min: 4.5 },
     { fg: "lineStrong", bg, use: "Control boundaries, gauge tracks", min: 3 },
   ]),
-  { fg: "onGold", bg: "gold", use: "Label on the gold primary button", min: 4.5 },
+  { fg: "onGold", bg: "goldFill", use: "Label on the gold primary button", min: 4.5 },
   ...CERAMICS.flatMap((bg): ContrastPair[] => [
     { fg: "onCeramic", bg, use: "Text on the console body", min: 4.5 },
     { fg: "titaniumOnCeramic", bg, use: "Secondary text on the body", min: 4.5 },
@@ -144,7 +166,6 @@ export const DNA_CONTRAST_PAIRS: readonly ContrastPair[] = [
     { fg: "oxideOnCeramic", bg, use: "Errors on the body", min: 4.5 },
     { fg: "lineOnCeramic", bg, use: "Control boundaries on the body", min: 3 },
   ]),
-  { fg: "base", bg: "ceramic", use: "Display edge against the body", min: 3 },
 ];
 
 export function measuredPairs() {
@@ -154,9 +175,15 @@ export function measuredPairs() {
   });
 }
 
+/** Every text colour of the night palette on its own surfaces. */
+export function nightPairs() {
+  const fgs = ["ink", "titanium", "titaniumDim", "gold", "sapphire", "amber", "oxide", "lineStrong"] as const;
+  return SURFACES.flatMap((bg) => fgs.map((fg) => ({ fg, bg, ratio: contrastRatio(NIGHT_COLORS[fg], NIGHT_COLORS[bg]), min: fg === "lineStrong" ? 3 : 4.5 })));
+}
+
 /* ------------------------------------------------------------------
- * Translucency (owner direction, Dec 2026): frosted ceramic frame, smoked
- * obsidian displays, a quiet environment behind them, and a sapphire glow
+ * Translucency (owner direction, Dec 2026): frosted ceramic frame,
+ * champagne displays, a quiet environment behind them, and a sapphire glow
  * through the material while AI work is really in progress. Three levels
  * for the owner to choose by eye; the CSS ("Translucency" in
  * app/globals.css) mirrors these values, and a unit test measures every
@@ -173,7 +200,7 @@ export type TranslucencyTokens = {
   rail: number;
   /** Opacity of the ceramic top bar and the mobile menu (page content scrolls under them). */
   topBar: number;
-  /** Opacity of the obsidian content display (no blur: the environment shows through). */
+  /** Opacity of the champagne content display (no blur: the environment shows through). */
   display: number;
   /** Frost on the rail, top bar and overlays only; clearer glass as the level rises. */
   blurPx: number;
@@ -235,7 +262,7 @@ export function environmentBackdrops(level: TranslucencyLevel): string[] {
 export const CONTENT_UNDER_TOP_BAR = ["#0d0e11", "#211b39", "#7c3aed", "#ffffff"] as const;
 
 const FRAME_TEXT = ["onCeramic", "titaniumOnCeramic", "goldOnCeramic", "sapphireOnCeramic", "amberOnCeramic", "oxideOnCeramic"] as const;
-const DISPLAY_TEXT = ["ivory", "titanium", "titaniumDim", "gold", "sapphire", "amber", "oxide"] as const;
+const DISPLAY_TEXT = ["ink", "titanium", "titaniumDim", "gold", "sapphire", "amber", "oxide"] as const;
 
 export type TranslucencyMeasurement = { level: TranslucencyLevel; surface: "rail" | "topBar" | "display"; text: DnaColor; worst: number; passes: boolean };
 

@@ -22,7 +22,7 @@ export function StartupResults({ checks, animate }: { checks: StartupCheckView[]
         >
           <span className="dna-dot flex items-baseline justify-between gap-3 text-[0.875rem] leading-5">
             <span className="text-dna-titanium">{check.label}</span>
-            <span className={check.ok ? "text-dna-ivory" : "text-dna-oxide"}>
+            <span className={check.ok ? "text-dna-ink" : "text-dna-oxide"}>
               {check.ok ? "" : "× "}
               {check.result}
             </span>
@@ -33,7 +33,7 @@ export function StartupResults({ checks, animate }: { checks: StartupCheckView[]
         className={cn("mt-2 flex flex-col gap-2", animate ? "dna-assemble-in" : "")}
         style={animate ? { animationDelay: `${320 + checks.length * 180}ms` } : undefined}
       >
-        <span data-headline className={cn("dna-dot text-center text-[1.125rem] leading-6", ready ? "text-dna-ivory" : "text-dna-amber")}>
+        <span data-headline className={cn("dna-dot text-center text-[1.125rem] leading-6", ready ? "text-dna-ink" : "text-dna-amber")}>
           {ready ? "Ready" : failures === 1 ? "Ready, with one problem" : `Ready, with ${failures} problems`}
         </span>
         {checks
@@ -54,8 +54,8 @@ export function AssemblingMeridian({ animate }: { animate: boolean }) {
   return (
     <svg width={112} height={112} viewBox="0 0 48 48" fill="none" aria-hidden>
       <g className={animate ? "dna-assemble-ring" : undefined}>
-        <circle cx={24} cy={24} r={16} stroke="var(--color-dna-ivory)" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
-        <circle cx={24} cy={24} r={1.75} fill="var(--color-dna-ivory)" />
+        <circle cx={24} cy={24} r={16} stroke="var(--color-dna-ink)" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
+        <circle cx={24} cy={24} r={1.75} fill="var(--color-dna-ink)" />
       </g>
       {meridianTicks().map((tick, i) => (
         <line
@@ -73,7 +73,7 @@ export function AssemblingMeridian({ animate }: { animate: boolean }) {
         />
       ))}
       <g className={animate ? "dna-assemble-node" : undefined}>
-        <circle cx={nx} cy={ny} r={3.5} fill="var(--color-dna-ivory)" stroke="var(--color-dna-base)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
+        <circle cx={nx} cy={ny} r={3.5} fill="var(--color-dna-ink)" stroke="var(--color-dna-base)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
       </g>
     </svg>
   );

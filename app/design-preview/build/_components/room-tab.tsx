@@ -11,8 +11,8 @@ const WOOD = { top: "#a08a6c", edge: "#6d5a43" };
 function Contents({ id }: { id: PieceId }) {
   const text = "text-dna-xs leading-snug text-dna-titanium";
   switch (id) {
-    case "story": return <p className="font-dna-serif text-dna-md leading-snug text-dna-ivory">I bind books by hand and write down what works.</p>;
-    case "posts": return <ul className={cn(text, "flex flex-col gap-1.5")}>{["Six notebooks in one evening", "Waxed thread, compared"].map((t) => <li key={t} className="border-r-[1.5px] border-r-dna-gold bg-dna-overlay px-2 py-1.5 text-dna-ivory">{t}</li>)}</ul>;
+    case "story": return <p className="font-dna-serif text-dna-md leading-snug text-dna-ink">I bind books by hand and write down what works.</p>;
+    case "posts": return <ul className={cn(text, "flex flex-col gap-1.5")}>{["Six notebooks in one evening", "Waxed thread, compared"].map((t) => <li key={t} className="border-r-[1.5px] border-r-dna-gold bg-dna-overlay px-2 py-1.5 text-dna-ink">{t}</li>)}</ul>;
     case "bench": return <p className={text}>Making: a letter for the street. Two of four steps done.</p>;
     case "shelf": return <p className={text}>Six notebooks · A folding stool</p>;
     case "door": return <p className={text}>“Which thread do you use?”</p>;
@@ -140,14 +140,14 @@ export function RoomTab() {
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_21rem]">
       <section aria-labelledby="room" className={card}>
-        <h2 id="room" className="font-dna-serif text-dna-xl font-medium text-dna-ivory">The Paper Room</h2>
+        <h2 id="room" className="font-dna-serif text-dna-xl font-medium text-dna-ink">The Paper Room</h2>
         <p className="text-dna-sm text-dna-titanium">Drag a piece, or choose it and use the arrow keys or buttons.</p>
-        <div className="relative mt-4">
+        <div className="relative mt-4 rounded-dna-control" style={{ backgroundColor: WALLS[wall].wall }}>
           <RoomShell wall={wall} />
           {/* The grid shows only while a piece is being moved. */}
           {ghost ? <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_right,var(--color-dna-line-strong)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-dna-line-strong)_1px,transparent_1px)] opacity-40" style={{ backgroundSize: `${100 / COLUMNS}% ${100 / ROWS}%` }} /> : null}
-          <div ref={grid} data-room className="relative grid h-[27rem] sm:h-[36rem]" style={{ gridTemplateColumns: `repeat(${COLUMNS}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${ROWS}, minmax(0, 1fr))` }}>
-            {ghost ? <div aria-hidden="true" style={area(ghost)} className={cn("pointer-events-none z-10 m-1 rounded-dna-control border-2 border-dashed", fits(layout, ghost) ? "border-dna-ivory" : "border-dna-amber")} /> : null}
+          <div ref={grid} data-room className="dna-night relative grid h-[27rem] sm:h-[36rem]" style={{ gridTemplateColumns: `repeat(${COLUMNS}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${ROWS}, minmax(0, 1fr))` }}>
+            {ghost ? <div aria-hidden="true" style={area(ghost)} className={cn("pointer-events-none z-10 m-1 rounded-dna-control border-2 border-dashed", fits(layout, ghost) ? "border-dna-ink" : "border-dna-amber")} /> : null}
             {readingOrder(layout).map((p) => (
               <button
                 key={p.id}
@@ -162,13 +162,13 @@ export function RoomTab() {
                 onPointerMove={onPointerMove}
                 onPointerUp={onPointerUp}
                 onPointerCancel={() => { drag.current = null; setGhost(null); }}
-                className={cn("relative m-1.5 flex min-w-0 cursor-grab touch-none flex-col overflow-hidden rounded-dna-tag text-left active:cursor-grabbing", PIECES[p.id].w > 1 && "gap-1.5 p-2.5 sm:p-4", p.id === "door" && "pt-7 sm:pt-10", p.id === "bench" && "justify-start", p.id === chosen && "outline-2 outline-offset-2 outline-dna-ivory", ghost?.id === p.id && "opacity-50")}
+                className={cn("relative m-1.5 flex min-w-0 cursor-grab touch-none flex-col overflow-hidden rounded-dna-tag text-left active:cursor-grabbing", PIECES[p.id].w > 1 && "gap-1.5 p-2.5 sm:p-4", p.id === "door" && "pt-7 sm:pt-10", p.id === "bench" && "justify-start", p.id === chosen && "outline-2 outline-offset-2 outline-dna-ink", ghost?.id === p.id && "opacity-50")}
               >
                 <Furniture id={p.id} />
                 {PIECES[p.id].w > 1 ? (
                   // The words sit on a dark plate, so they read well on any wall.
                   <span className={cn("relative flex min-w-0 flex-col gap-1.5", (p.id === "bench" || p.id === "shelf") && "w-fit max-w-[68%] rounded-dna-tag bg-dna-base px-2 py-1", p.id === "bench" && "max-w-full")}>
-                    <span className="text-dna-xs font-semibold text-dna-ivory">{PIECES[p.id].label}</span>
+                    <span className="text-dna-xs font-semibold text-dna-ink">{PIECES[p.id].label}</span>
                     <span className={p.id === "shelf" ? "sr-only" : "hidden sm:block"}><Contents id={p.id} /></span>
                   </span>
                 ) : (
@@ -178,7 +178,7 @@ export function RoomTab() {
             ))}
           </div>
         </div>
-        <p role="status" className="mt-3 min-h-6 text-dna-sm text-dna-ivory">{said}</p>
+        <p role="status" className="mt-3 min-h-6 text-dna-sm text-dna-ink">{said}</p>
         <div className="mt-2"><UndoRow onUndo={() => { setHistory(undo); setSaid(""); }} onRedo={() => { setHistory(redo); setSaid(""); }} onReset={() => { setHistory((h) => change(h, FIRST_ROOM)); setSaid(""); }} canUndo={history.past.length > 0} canRedo={history.future.length > 0} /></div>
       </section>
 
@@ -187,7 +187,7 @@ export function RoomTab() {
           <Choice legend="Walls" options={wallNames} value={wall} onChange={(next) => setHistory((h) => change(h, { ...h.now, wall: next }))} swatch={(w) => WALLS[w].trim} />
         </section>
         <section aria-labelledby="chosen" className={card}>
-          <h2 id="chosen" className="text-dna-md font-semibold text-dna-ivory">{chosen ? PIECES[chosen].label : "Choose a piece"}</h2>
+          <h2 id="chosen" className="text-dna-md font-semibold text-dna-ink">{chosen ? PIECES[chosen].label : "Choose a piece"}</h2>
           {chosen ? (
             <>
               <p className="mt-1 text-dna-sm text-dna-titanium">{PIECES[chosen].about}</p>
@@ -199,15 +199,15 @@ export function RoomTab() {
           ) : <p className="mt-1 text-dna-sm text-dna-titanium">Pick one in the Room, or take one from the tray.</p>}
         </section>
         <section aria-labelledby="tray" className={card}>
-          <h2 id="tray" className="text-dna-md font-semibold text-dna-ivory">Tray</h2>
+          <h2 id="tray" className="text-dna-md font-semibold text-dna-ink">Tray</h2>
           {tray.length ? (
-            <ul className="mt-2 divide-y divide-dna-line-strong/40">{tray.map((id) => <li key={id} className="flex items-center justify-between gap-3 py-2"><span className="min-w-0"><span className="block text-dna-sm text-dna-ivory">{PIECES[id].label}</span><span className="block text-dna-xs text-dna-titanium">{PIECES[id].about}</span></span><button type="button" onClick={() => add(id)} aria-label={`Place ${PIECES[id].label}`} className={secondary}>Place</button></li>)}</ul>
+            <ul className="mt-2 divide-y divide-dna-line-strong/40">{tray.map((id) => <li key={id} className="flex items-center justify-between gap-3 py-2"><span className="min-w-0"><span className="block text-dna-sm text-dna-ink">{PIECES[id].label}</span><span className="block text-dna-xs text-dna-titanium">{PIECES[id].about}</span></span><button type="button" onClick={() => add(id)} aria-label={`Place ${PIECES[id].label}`} className={secondary}>Place</button></li>)}</ul>
           ) : <p className="mt-1 text-dna-sm text-dna-titanium">Everything is in your Room.</p>}
         </section>
         <section aria-labelledby="phone" className={card}>
-          <h2 id="phone" className="text-dna-md font-semibold text-dna-ivory">On a visitor’s phone</h2>
+          <h2 id="phone" className="text-dna-md font-semibold text-dna-ink">On a visitor’s phone</h2>
           <ol className="mt-2 flex flex-col gap-2" data-phone>
-            {readingOrder(layout).filter((p) => PIECES[p.id].w > 1).map((p) => <li key={p.id} className="rounded-dna-control bg-dna-base p-3"><p className="mb-1 text-dna-xs font-semibold text-dna-ivory">{PIECES[p.id].label}</p><Contents id={p.id} /></li>)}
+            {readingOrder(layout).filter((p) => PIECES[p.id].w > 1).map((p) => <li key={p.id} className="rounded-dna-control bg-dna-base p-3"><p className="mb-1 text-dna-xs font-semibold text-dna-ink">{PIECES[p.id].label}</p><Contents id={p.id} /></li>)}
           </ol>
         </section>
       </div>

@@ -9,7 +9,7 @@ import { WIDTHS } from "./support/screens";
 const SCREENSHOTS = path.resolve(".e2e-artifacts", "screenshots");
 mkdirSync(SCREENSHOTS, { recursive: true });
 const URL_ = "/design-preview/build";
-const PREVIEW_BACKDROPS = { everywhere: ["#0d0e11"], underTopBar: [] };
+const PREVIEW_BACKDROPS = { everywhere: ["#f8f2e6"], underTopBar: [] };
 const tab = (page: Page, name: string) => page.getByRole("tab", { name });
 const choose = (page: Page, group: string, name: string) => page.getByRole("group", { name: group }).getByText(name, { exact: true });
 const where = (page: Page, piece: string) => page.locator(`[data-piece="${piece}"]`).getAttribute("aria-label");

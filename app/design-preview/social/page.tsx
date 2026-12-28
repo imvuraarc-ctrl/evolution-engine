@@ -28,7 +28,7 @@ function Section({ id, eyebrow, title, intro, children }: { id: string; eyebrow:
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-8 border-t border-dna-line-faint pt-12">
       <p className="dna-eyebrow">{eyebrow}</p>
-      <h2 id={`${id}-title`} className="mt-2 font-dna-serif text-dna-xl font-medium text-dna-ivory md:text-dna-2xl">
+      <h2 id={`${id}-title`} className="mt-2 font-dna-serif text-dna-xl font-medium text-dna-ink md:text-dna-2xl">
         {title}
       </h2>
       {intro ? <p className="mt-3 max-w-2xl text-dna-sm text-dna-titanium">{intro}</p> : null}
@@ -39,7 +39,7 @@ function Section({ id, eyebrow, title, intro, children }: { id: string; eyebrow:
 
 function SampleTag() {
   return (
-    <span className="w-fit rounded-dna-tag px-2 py-0.5 text-dna-xs font-medium text-dna-ivory ring-1 ring-dna-line-strong ring-inset">
+    <span className="w-fit rounded-dna-tag px-2 py-0.5 text-dna-xs font-medium text-dna-ink ring-1 ring-dna-line-strong ring-inset">
       Sample data, not real people
     </span>
   );
@@ -48,7 +48,7 @@ function SampleTag() {
 function Panel({ title, children, className }: { title: string; children: ReactNode; className?: string }) {
   return (
     <section className={cn("dna-surface-raised flex min-w-0 flex-col gap-4 rounded-dna-card p-5", className)}>
-      <h4 className="text-dna-sm font-semibold text-dna-ivory">{title}</h4>
+      <h4 className="text-dna-sm font-semibold text-dna-ink">{title}</h4>
       {children}
     </section>
   );
@@ -64,15 +64,15 @@ export default function SocialPreviewPage() {
         <div className="flex items-center gap-4">
           <Meridian size={40} label="Evo Engine mark" />
           <span className="flex flex-col leading-tight">
-            <span className="text-dna-md font-semibold tracking-tight text-dna-ivory">Evo Engine</span>
+            <span className="text-dna-md font-semibold tracking-tight text-dna-ink">Evo Engine</span>
             <span className="dna-eyebrow">Social layer · concept preview</span>
           </span>
         </div>
-        <h1 className="max-w-3xl font-dna-serif text-dna-2xl font-medium text-balance text-dna-ivory md:text-dna-3xl">
+        <h1 className="max-w-3xl font-dna-serif text-dna-2xl font-medium text-balance text-dna-ink md:text-dna-3xl">
           Not an office with a machine. A city.
         </h1>
         <p className="max-w-2xl text-dna-sm text-dna-titanium">
-          A concept for the social layer described in <span className="text-dna-ivory">docs/social</span>: the City, Rooms, caravans
+          A concept for the social layer described in <span className="text-dna-ink">docs/social</span>: the City, Rooms, caravans
           and Encounters. Nothing here exists in the app yet. This page uses invented sample people and numbers, makes no AI or
           database calls, is not in the navigation, and waits for your approval of the plan.
         </p>
@@ -80,13 +80,13 @@ export default function SocialPreviewPage() {
           <ul className="flex flex-wrap gap-x-5 gap-y-2 text-dna-xs">
             {SECTIONS.map(([id, label]) => (
               <li key={id}>
-                <a href={`#${id}`} className="text-dna-titanium underline-offset-4 transition-opacity duration-150 hover:text-dna-ivory hover:underline">
+                <a href={`#${id}`} className="text-dna-titanium underline-offset-4 transition-opacity duration-150 hover:text-dna-ink hover:underline">
                   {label}
                 </a>
               </li>
             ))}
             <li>
-              <a href="/design-preview" className="text-dna-titanium underline-offset-4 hover:text-dna-ivory hover:underline">
+              <a href="/design-preview" className="text-dna-titanium underline-offset-4 hover:text-dna-ink hover:underline">
                 Back to the design preview
               </a>
             </li>
@@ -115,7 +115,7 @@ export default function SocialPreviewPage() {
             const items = CITY_ITEMS.filter((item) => item.district === district.id);
             return (
               <section key={district.id} aria-labelledby={`list-${district.id}`} className="flex flex-col gap-3">
-                <h3 id={`list-${district.id}`} className="flex flex-wrap items-baseline gap-x-3 text-dna-sm font-semibold text-dna-ivory">
+                <h3 id={`list-${district.id}`} className="flex flex-wrap items-baseline gap-x-3 text-dna-sm font-semibold text-dna-ink">
                   {district.name}
                   <span className="dna-figure text-dna-xs font-normal text-dna-titanium">
                     {district.posts} posts{district.live ? ` · ${district.live} engines working live` : ""}
@@ -127,7 +127,7 @@ export default function SocialPreviewPage() {
                       <li key={item.title} className="flex flex-col gap-1 px-4 py-3 md:flex-row md:items-baseline md:gap-4">
                         <span className="w-28 shrink-0 text-dna-xs text-dna-titanium">{item.kind}</span>
                         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                          <span className="text-dna-sm text-dna-ivory">{item.title}</span>
+                          <span className="text-dna-sm text-dna-ink">{item.title}</span>
                           <span className="text-dna-xs text-dna-titanium">
                             {item.room} · {item.when}
                           </span>
@@ -165,16 +165,16 @@ export default function SocialPreviewPage() {
                   const [x, y] = polar(26, -135, 32);
                   return <circle cx={x} cy={y} r={5} fill={ROOM_RING} />;
                 })()}
-                <text x={32} y={38} textAnchor="middle" className="fill-dna-ivory font-dna-serif text-[18px]">
+                <text x={32} y={38} textAnchor="middle" className="fill-dna-ink font-dna-serif text-[18px]">
                   A
                 </text>
               </svg>
               <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <h3 className="font-dna-serif text-dna-xl font-medium text-dna-ivory">{ROOM.name}</h3>
+                <h3 className="font-dna-serif text-dna-xl font-medium text-dna-ink">{ROOM.name}</h3>
                 <p className="text-dna-xs text-dna-titanium">
                   {ROOM.owner} · {ROOM.handle} · lives in {ROOM.district}
                 </p>
-                <p className="mt-2 max-w-2xl text-dna-sm text-dna-ivory">{ROOM.story}</p>
+                <p className="mt-2 max-w-2xl text-dna-sm text-dna-ink">{ROOM.story}</p>
               </div>
               <p className="text-dna-xs text-dna-titanium">
                 Look: {ROOM.look.material} · {ROOM.look.light} light · {ROOM.look.meridian} ring
@@ -188,7 +188,7 @@ export default function SocialPreviewPage() {
                     Play (preview)
                   </span>
                   <span className="flex min-w-0 flex-col">
-                    <span className="text-dna-sm text-dna-ivory">{ROOM.song.title}</span>
+                    <span className="text-dna-sm text-dna-ink">{ROOM.song.title}</span>
                     <span className="text-dna-xs text-dna-titanium">
                       {ROOM.song.artist} · <span className="dna-figure">{ROOM.song.length}</span>
                     </span>
@@ -204,7 +204,7 @@ export default function SocialPreviewPage() {
                         <circle cx={30} cy={30} r={12 + i * 6} fill="none" stroke={DNA_COLORS.titaniumDim} strokeOpacity={0.6} />
                         <path d={`M0 ${40 - i * 4}H60`} stroke={DNA_COLORS.titaniumDim} strokeOpacity={0.4} />
                       </svg>
-                      <span className="text-dna-xs text-dna-ivory">{album.title}</span>
+                      <span className="text-dna-xs text-dna-ink">{album.title}</span>
                       <span className="dna-figure text-dna-xs text-dna-titanium">{album.count} photos</span>
                     </li>
                   ))}
@@ -214,7 +214,7 @@ export default function SocialPreviewPage() {
                 <ul className="flex flex-col gap-3">
                   {ROOM.diary.map((entry) => (
                     <li key={entry.title} className="flex flex-col gap-0.5">
-                      <span className="text-dna-sm text-dna-ivory">{entry.title}</span>
+                      <span className="text-dna-sm text-dna-ink">{entry.title}</span>
                       <span className="text-dna-xs text-dna-titanium">{entry.when}</span>
                       <span className="text-dna-xs text-dna-titanium">{entry.excerpt}</span>
                     </li>
@@ -229,7 +229,7 @@ export default function SocialPreviewPage() {
                   {ROOM.shelf.map((item) => (
                     <li key={item.title} className="flex flex-col gap-1 rounded-dna-control p-3 ring-1 ring-dna-line-faint ring-inset">
                       <span className="dna-eyebrow">{item.kind}</span>
-                      <span className="text-dna-sm text-dna-ivory">{item.title}</span>
+                      <span className="text-dna-sm text-dna-ink">{item.title}</span>
                       <span className="text-dna-xs text-dna-titanium">{item.detail}</span>
                     </li>
                   ))}
@@ -242,7 +242,7 @@ export default function SocialPreviewPage() {
                 <ul className="flex flex-col gap-3">
                   {ROOM.guestbook.map((note) => (
                     <li key={note.from + note.when} className="flex flex-col gap-0.5 border-l border-dna-line-strong pl-3">
-                      <span className="text-dna-sm text-dna-ivory">“{note.note}”</span>
+                      <span className="text-dna-sm text-dna-ink">“{note.note}”</span>
                       <span className="text-dna-xs text-dna-titanium">
                         {note.from} · {note.when}
                       </span>
@@ -257,10 +257,10 @@ export default function SocialPreviewPage() {
 
             <div className="flex flex-col gap-2 text-dna-xs text-dna-titanium sm:flex-row sm:flex-wrap sm:gap-x-8">
               <span>
-                Neighbours: <span className="text-dna-ivory">{ROOM.neighbours.join(" · ")}</span>
+                Neighbours: <span className="text-dna-ink">{ROOM.neighbours.join(" · ")}</span>
               </span>
               <span>
-                Only {ROOM.owner} sees this: <span className="dna-figure text-dna-ivory">{ROOM.visitorsThisWeek}</span> visitors this week
+                Only {ROOM.owner} sees this: <span className="dna-figure text-dna-ink">{ROOM.visitorsThisWeek}</span> visitors this week
               </span>
             </div>
           </div>
@@ -278,21 +278,21 @@ export default function SocialPreviewPage() {
           <article aria-labelledby="caravan-title" className="dna-surface-raised grid gap-8 rounded-dna-card p-6 md:p-8 lg:grid-cols-[2fr_3fr]">
             <div className="flex flex-col gap-4">
               <span className="dna-eyebrow">Caravan · {CARAVAN.district}</span>
-              <h3 id="caravan-title" className="font-dna-serif text-dna-xl font-medium text-dna-ivory">
+              <h3 id="caravan-title" className="font-dna-serif text-dna-xl font-medium text-dna-ink">
                 {CARAVAN.title}
               </h3>
-              <p className="text-dna-sm text-dna-ivory">{CARAVAN.outcome}</p>
+              <p className="text-dna-sm text-dna-ink">{CARAVAN.outcome}</p>
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-dna-xs">
                 <dt className="text-dna-titanium">Team</dt>
-                <dd className="text-dna-ivory">{CARAVAN.team.join(" · ")}</dd>
+                <dd className="text-dna-ink">{CARAVAN.team.join(" · ")}</dd>
                 <dt className="text-dna-titanium">Plan</dt>
-                <dd className="text-dna-ivory">
+                <dd className="text-dna-ink">
                   <span className="dna-figure">{CARAVAN.steps}</span> steps
                 </dd>
                 <dt className="text-dna-titanium">Needs</dt>
-                <dd className="text-dna-ivory">{CARAVAN.permissions.join(" · ")}</dd>
+                <dd className="text-dna-ink">{CARAVAN.permissions.join(" · ")}</dd>
                 <dt className="text-dna-titanium">Impact</dt>
-                <dd className="text-dna-ivory">
+                <dd className="text-dna-ink">
                   Helped <span className="dna-figure">{CARAVAN.impact.people}</span> people in{" "}
                   <span className="dna-figure">{CARAVAN.impact.industries}</span> industries
                 </dd>
@@ -309,18 +309,18 @@ export default function SocialPreviewPage() {
             </div>
 
             <section aria-labelledby="lineage-title" className="flex flex-col gap-4">
-              <h4 id="lineage-title" className="text-dna-sm font-semibold text-dna-ivory">
+              <h4 id="lineage-title" className="text-dna-sm font-semibold text-dna-ink">
                 Lineage: {CARAVAN.lineage.length} versions, {new Set(CARAVAN.lineage.map((l) => l.district)).size} districts
               </h4>
               <ol className="flex flex-col">
                 {CARAVAN.lineage.map((step, i) => (
                   <li key={step.who} className="grid grid-cols-[1.75rem_1fr] gap-x-3">
                     <span aria-hidden="true" className="flex flex-col items-center">
-                      <span className={cn("mt-1 size-3 shrink-0 rounded-full ring-1", i === 0 ? "bg-dna-ivory ring-dna-ivory" : "ring-dna-ivory")} />
+                      <span className={cn("mt-1 size-3 shrink-0 rounded-full ring-1", i === 0 ? "bg-dna-ink ring-dna-ink" : "ring-dna-ink")} />
                       {i < CARAVAN.lineage.length - 1 ? <span className="w-px flex-1 bg-dna-line-strong" /> : null}
                     </span>
                     <span className="flex flex-col gap-0.5 pb-5">
-                      <span className="text-dna-sm text-dna-ivory">
+                      <span className="text-dna-sm text-dna-ink">
                         {i === 0 ? "Origin · " : `Adapted · `}
                         {step.who}
                       </span>

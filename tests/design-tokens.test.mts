@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
-import { contrastRatio, DNA_COLORS, measuredPairs, relativeLuminance } from "@/lib/design/tokens";
+import { contrastRatio, DNA_COLORS, measuredPairs, NIGHT_COLORS, nightPairs, relativeLuminance } from "@/lib/design/tokens";
 import { workspaceNav } from "@/lib/navigation";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -54,6 +54,17 @@ describe("Design DNA tokens", () => {
     }
   });
 
+  it("the night palette meets the same minimums, and the CSS mirrors it", () => {
+    assert.deepEqual(nightPairs().filter((p) => p.ratio < p.min), []);
+    const block = /\.dna-night,\s*\.dna-polymer \{([\s\S]*?)\n\}/.exec(css)?.[1] ?? "";
+    for (const [name, value] of Object.entries(NIGHT_COLORS)) assert.match(block, new RegExp(`--color-dna-${kebab(name)}: ${value};`), name);
+  });
+
+  it("the main background is champagne white (owner decision, 2026-12-27)", () => {
+    assert.ok(relativeLuminance(DNA_COLORS.base) > 0.85);
+    assert.match(css, new RegExp(`--color-canvas: ${DNA_COLORS.base};`));
+  });
+
   it("the grain is at most 3% opacity", () => {
     const grain = /--dna-grain:[^;]*opacity='([\d.]+)'/.exec(css);
     assert.ok(grain);
@@ -95,15 +106,15 @@ describe("Design DNA rollout boundaries", () => {
     assert.ok(users.includes(path.join("app", "(workspace)", "page.tsx")), "the Overview has moved over");
   });
 
-  it("Stage 2 screens sit on an obsidian display", () => {
-    // Each converted group marks its content obsidian once, in its layout.
+  it("Stage 2 screens sit on a champagne display", () => {
+    // Each converted group marks its content once, in its layout.
     const converted = [
       path.join("app", "(workspace)", "agents", "layout.tsx"), // group 1: Agents, Tasks, Coordination
       path.join("app", "(workspace)", "evolution-lab", "layout.tsx"), // group 2: Evo Lab
       // group 3: Projects, Objectives, Activity, Settings
       ...["projects", "objectives", "activity", "settings"].map((section) => path.join("app", "(workspace)", section, "layout.tsx")),
     ];
-    for (const file of converted) assert.match(readFileSync(path.join(root, file), "utf8"), /data-display="obsidian"/, file);
+    for (const file of converted) assert.match(readFileSync(path.join(root, file), "utf8"), /data-display="champagne"/, file);
   });
 
   it("the preview is not in the navigation and is not indexed", () => {

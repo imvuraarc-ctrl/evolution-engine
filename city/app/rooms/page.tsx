@@ -20,9 +20,9 @@ export default async function RoomsPage() {
           {rooms.map((room) => (
             <li key={room.handle}>
               <Link href={`/rooms/${room.handle}`} className="dna-surface-raised dna-tactile block h-full rounded-dna-card p-5">
-                <span className="block font-dna-serif text-dna-lg font-medium break-words text-dna-ivory">{room.name}</span>
+                <span className="block font-dna-serif text-dna-lg font-medium break-words text-dna-ink">{room.name}</span>
                 <span className="mt-1 block text-dna-sm break-all text-dna-titanium">@{room.handle}</span>
-                <span className="mt-3 line-clamp-2 block text-dna-sm break-words text-dna-ivory">{room.story || "No story yet."}</span>
+                <span className="mt-3 line-clamp-2 block text-dna-sm break-words text-dna-ink">{room.story || "No story yet."}</span>
               </Link>
             </li>
           ))}

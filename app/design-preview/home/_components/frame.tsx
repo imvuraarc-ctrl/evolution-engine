@@ -118,9 +118,9 @@ function CompanionInstrument() {
         className="dna-polymer flex h-10 items-center gap-2.5 rounded-dna-control px-3 transition-transform duration-[120ms] ease-dna active:translate-x-px active:translate-y-px"
       >
         <Meridian size={16} ticks={false} />
-        <span aria-hidden className="dna-dot text-[0.875rem] text-dna-ivory">READY</span>
+        <span aria-hidden className="dna-dot text-[0.875rem] text-dna-ink">READY</span>
         <span aria-hidden className="relative hidden h-1 w-10 overflow-hidden rounded-full bg-dna-line-strong/50 sm:block">
-          <span className="absolute inset-y-0 left-0 rounded-full bg-dna-ivory" style={{ width: `${Math.max(4, used * 100)}%` }} />
+          <span className="absolute inset-y-0 left-0 rounded-full bg-dna-ink" style={{ width: `${Math.max(4, used * 100)}%` }} />
         </span>
         <Icon name="arrowRight" className={cn("size-3.5 text-dna-titanium transition-transform duration-[160ms] ease-dna", open ? "-rotate-90" : "rotate-90")} />
       </button>
@@ -221,7 +221,7 @@ export function PreviewFrame({ children }: { children: ReactNode }) {
   const active = "home";
   return (
     <div className="dna-ceramic-body min-h-dvh bg-dna-ceramic pb-24 min-[900px]:pb-0">
-      <a href="#feed" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-dna-control focus:bg-dna-ivory focus:px-3 focus:py-2 focus:text-dna-base">
+      <a href="#feed" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-dna-control focus:bg-dna-ink focus:px-3 focus:py-2 focus:text-dna-base">
         Skip to main content
       </a>
       <header className="dna-frame-bar sticky top-0 z-30">

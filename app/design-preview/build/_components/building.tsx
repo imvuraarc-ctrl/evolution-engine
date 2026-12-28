@@ -1,4 +1,4 @@
-import { DNA_COLORS } from "@/lib/design/tokens";
+import { NIGHT_COLORS } from "@/lib/design/tokens";
 import { shownExtras, STONES, type House } from "./house";
 
 /**
@@ -68,16 +68,16 @@ export function Building({ house, posts, air = false, yours = false, label }: { 
       {face([[0, 0, 0], [W, 0, 0], [W, H, 0], [0, H, 0]], stone.front, "front")}
       {roof}
       {/* The edge the light touches. */}
-      <polyline points={d([[0, 0, 0], [0, H, 0]])} fill="none" stroke={DNA_COLORS.ivory} strokeOpacity="0.5" strokeWidth="1" />
+      <polyline points={d([[0, 0, 0], [0, H, 0]])} fill="none" stroke={NIGHT_COLORS.ink} strokeOpacity="0.5" strokeWidth="1" />
       {spots.map(([x, y], i) => (
-        <polygon key={i} points={d(pane(x, y))} fill={i < posts ? DNA_COLORS.gold : "#101216"} stroke={stone.side} strokeWidth="1.4" />
+        <polygon key={i} points={d(pane(x, y))} fill={i < posts ? NIGHT_COLORS.gold : "#101216"} stroke={stone.side} strokeWidth="1.4" />
       ))}
-      <polygon points={d(door)} fill="#101216" stroke={yours ? DNA_COLORS.gold : stone.top} strokeWidth={yours ? 2 : 1.4} />
+      <polygon points={d(door)} fill="#101216" stroke={yours ? NIGHT_COLORS.gold : stone.top} strokeWidth={yours ? 2 : 1.4} />
       {house.door === "double" ? <polyline points={d([[W / 2, 0, 0], [W / 2, 34, 0]])} stroke={stone.top} strokeWidth="1" /> : null}
       {extras.includes("awning") ? <polygon points={d([[W / 2 - 24, 48, 0], [W / 2 + 24, 48, 0], [W / 2 + 27, 39, -13], [W / 2 - 27, 39, -13]])} fill={stone.top} stroke="#0a0b0d" strokeWidth="0.6" /> : null}
       {extras.includes("lamps") ? [W / 2 - 24, W / 2 + 24].map((x) => {
         const [cx, cy] = at([x, 30, -2]);
-        return <g key={x}><rect x={cx - 1.6} y={cy - 5} width="3.2" height="9" rx="1.2" fill={DNA_COLORS.ivory} /><path d={`M${cx - 4} ${cy - 6}h8`} stroke={stone.top} strokeWidth="1.6" strokeLinecap="round" /></g>;
+        return <g key={x}><rect x={cx - 1.6} y={cy - 5} width="3.2" height="9" rx="1.2" fill={NIGHT_COLORS.ink} /><path d={`M${cx - 4} ${cy - 6}h8`} stroke={stone.top} strokeWidth="1.6" strokeLinecap="round" /></g>;
       }) : null}
       {extras.includes("planters") ? [12, W - 12].map((x) => bush(x, 3, -7, 7, `p${x}`)) : null}
       {extras.includes("garden") ? garden.map(([x, y, z], i) => bush(x, y, z, 6 + (i % 2) * 2, `g${i}`)) : null}

@@ -9,7 +9,7 @@ type CardProps = HTMLAttributes<HTMLElement> & {
 const tones = {
   default: "bg-surface ring-1 ring-inset ring-line shadow-card",
   tint: "bg-surface-tint ring-1 ring-inset ring-line",
-  night: "bg-night text-white",
+  night: "bg-night text-ink ring-1 ring-inset ring-line",
 } as const;
 
 export function Card({ as: Tag = "section", tone = "default", className, ...props }: CardProps) {

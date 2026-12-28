@@ -9,7 +9,7 @@ import { WIDTHS } from "./support/screens";
 const SCREENSHOTS = path.resolve(".e2e-artifacts", "screenshots");
 mkdirSync(SCREENSHOTS, { recursive: true });
 const URL_ = "/design-preview/city";
-const PREVIEW_BACKDROPS = { everywhere: ["#0d0e11"], underTopBar: [] };
+const PREVIEW_BACKDROPS = { everywhere: ["#f8f2e6"], underTopBar: [] };
 const heading = (page: Page) => page.getByRole("heading", { level: 2 }).first();
 const view = (page: Page, name: "Flyover" | "List") => page.getByRole("radiogroup", { name: "How to see the City" }).getByText(name, { exact: true });
 /** What is drawn right now, small enough to compare. */

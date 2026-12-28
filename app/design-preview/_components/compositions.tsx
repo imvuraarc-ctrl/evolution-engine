@@ -45,8 +45,8 @@ export function CompositionFrame({
   return (
     <figure className="flex flex-col gap-3">
       <figcaption className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="text-dna-md font-semibold text-dna-ivory">{title}</span>
-        <span className="rounded-dna-tag px-2 py-0.5 text-dna-xs font-medium text-dna-ivory ring-1 ring-dna-line-strong ring-inset">
+        <span className="text-dna-md font-semibold text-dna-ink">{title}</span>
+        <span className="rounded-dna-tag px-2 py-0.5 text-dna-xs font-medium text-dna-ink ring-1 ring-dna-line-strong ring-inset">
           Sample data, not from your workspace
         </span>
         <span className="text-dna-xs text-dna-titanium">Static picture: links do nothing; the Companion opens and closes.</span>
@@ -150,7 +150,7 @@ function Shell({
           </span>
           <span className="text-dna-titanium-on-ceramic">Guest · sign-in arrives in Phase 4</span>
         </div>
-        {/* The display: obsidian, set into the ceramic body. */}
+        {/* The display: champagne white, set into the ceramic body. */}
         <div className="dna-display mx-3 mb-3 flex-1 px-5 py-8 @4xl:mr-4 @4xl:mb-4 @4xl:ml-0 @4xl:px-10 @4xl:py-12">{children}</div>
       </div>
     </div>
@@ -160,9 +160,9 @@ function Shell({
 /** v2 "The Instrument": the whole frame in obsidian (kept as the comparison). */
 function ObsidianShell({ active, children }: { active: string; children: ReactNode }) {
   return (
-    <div className="flex min-h-[40rem] flex-col @4xl:flex-row">
+    <div className="dna-night flex min-h-[40rem] flex-col bg-dna-base @4xl:flex-row">
       <div className="flex items-center justify-between border-b border-dna-line-faint px-4 py-3 @4xl:hidden">
-        <span className="flex items-center gap-2 text-dna-sm font-semibold text-dna-ivory">
+        <span className="flex items-center gap-2 text-dna-sm font-semibold text-dna-ink">
           <Meridian size={20} />
           Evo Engine
         </span>
@@ -175,7 +175,7 @@ function ObsidianShell({ active, children }: { active: string; children: ReactNo
         <span className="flex items-center gap-3 px-2">
           <Meridian size={28} />
           <span className="flex flex-col leading-tight">
-            <span className="text-dna-sm font-semibold tracking-tight text-dna-ivory">Evo</span>
+            <span className="text-dna-sm font-semibold tracking-tight text-dna-ink">Evo</span>
             <span className="text-[0.64rem] font-semibold tracking-[0.3em] text-dna-titanium">ENGINE</span>
           </span>
         </span>
@@ -186,7 +186,7 @@ function ObsidianShell({ active, children }: { active: string; children: ReactNo
               <li key={item.href}>
                 <span
                   aria-current={isActive ? "page" : undefined}
-                  className={cn("flex items-center gap-3 rounded-dna-control px-2 py-2 text-dna-sm", isActive ? "font-medium text-dna-ivory" : "text-dna-titanium")}
+                  className={cn("flex items-center gap-3 rounded-dna-control px-2 py-2 text-dna-sm", isActive ? "font-medium text-dna-ink" : "text-dna-titanium")}
                 >
                   <span className="flex w-3.5 justify-center">{isActive ? <Meridian size={14} ticks={false} /> : null}</span>
                   <NavIcon icon={item.icon} className="size-[18px]" />
@@ -199,7 +199,7 @@ function ObsidianShell({ active, children }: { active: string; children: ReactNo
         <div className="mt-auto flex flex-col gap-2 px-2">
           <span className="dna-eyebrow">Roadmap</span>
           <span className="text-dna-xs text-dna-titanium">
-            Phase <span className="dna-figure text-dna-ivory">{CURRENT_PHASE}</span> of{" "}
+            Phase <span className="dna-figure text-dna-ink">{CURRENT_PHASE}</span> of{" "}
             <span className="dna-figure">{roadmapPhases.length - 1}</span>: Agent workforce
           </span>
         </div>
@@ -207,7 +207,7 @@ function ObsidianShell({ active, children }: { active: string; children: ReactNo
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-4 border-b border-dna-line-faint px-6 py-3 text-dna-xs @4xl:px-10">
           <span className="text-dna-titanium">
-            Your workspace · <span className="text-dna-ivory">Personal workspace</span>
+            Your workspace · <span className="text-dna-ink">Personal workspace</span>
           </span>
           <span className="text-dna-titanium">Guest · sign-in arrives in Phase 4</span>
         </div>
@@ -220,7 +220,7 @@ function ObsidianShell({ active, children }: { active: string; children: ReactNo
 function Card({ children, className, title }: { children: ReactNode; className?: string; title?: string }) {
   return (
     <section className={cn("dna-surface-raised flex min-w-0 flex-col gap-4 rounded-dna-card p-6", className)}>
-      {title ? <h3 className="text-dna-sm font-semibold text-dna-ivory">{title}</h3> : null}
+      {title ? <h3 className="text-dna-sm font-semibold text-dna-ink">{title}</h3> : null}
       {children}
     </section>
   );
@@ -263,7 +263,7 @@ export function OverviewComposition({ variant = "console" }: { variant?: ShellVa
     <Shell active="Overview" variant={variant} companion={IDLE_COMPANION}>
       <header className="mx-auto flex max-w-3xl flex-col items-center gap-5 text-center">
         <p className="dna-eyebrow">Overview</p>
-        <h2 className="font-dna-serif text-dna-2xl font-medium text-balance text-dna-ivory @4xl:text-dna-3xl">
+        <h2 className="font-dna-serif text-dna-2xl font-medium text-balance text-dna-ink @4xl:text-dna-3xl">
           Turn your objectives into real-world execution.
         </h2>
         <p className="max-w-xl text-dna-sm text-dna-titanium">
@@ -281,7 +281,7 @@ export function OverviewComposition({ variant = "console" }: { variant?: ShellVa
       {variant === "console" ? (
         <section aria-labelledby="home-band" className="mt-12 flex flex-col gap-4">
           <div className="flex flex-wrap items-center gap-3">
-            <h3 id="home-band" className="text-dna-sm font-semibold text-dna-ivory">
+            <h3 id="home-band" className="text-dna-sm font-semibold text-dna-ink">
               Go to
             </h3>
             <span className="rounded-dna-tag px-2 py-0.5 text-dna-xs font-medium text-dna-amber ring-1 ring-dna-amber/60 ring-inset">
@@ -293,11 +293,11 @@ export function OverviewComposition({ variant = "console" }: { variant?: ShellVa
             {HOME.map((item) => (
               <li key={item.label}>
                 <span className="dna-surface-raised dna-tactile flex min-h-28 items-start gap-4 rounded-dna-card p-5">
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-dna-base text-dna-ivory ring-1 ring-dna-line-strong ring-inset">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-dna-base text-dna-ink ring-1 ring-dna-line-strong ring-inset">
                     <NavIcon icon={item.icon} className="size-5" />
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-1">
-                    <span className="text-dna-md font-semibold break-words text-dna-ivory">{item.label}</span>
+                    <span className="text-dna-md font-semibold break-words text-dna-ink">{item.label}</span>
                     <span className={cn("text-dna-xs", item.attention ? "font-medium text-dna-amber" : "text-dna-titanium")}>
                       {item.fact}
                     </span>
@@ -315,7 +315,7 @@ export function OverviewComposition({ variant = "console" }: { variant?: ShellVa
           {tiles.map((tile) => (
             <li key={tile.label} className="dna-surface-raised flex flex-col gap-3 rounded-dna-card p-6">
               <span className="text-dna-xs text-dna-titanium">{tile.label}</span>
-              <span className="dna-figure text-dna-xl text-dna-ivory">{tile.value}</span>
+              <span className="dna-figure text-dna-xl text-dna-ink">{tile.value}</span>
               <span className={cn("text-dna-xs", tile.attention ? "font-medium text-dna-amber" : "text-dna-titanium")}>{tile.note}</span>
             </li>
           ))}
@@ -328,29 +328,29 @@ export function OverviewComposition({ variant = "console" }: { variant?: ShellVa
             {upNext.map((o) => (
               <li key={o.title} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0 @xl:flex-row @xl:items-center @xl:justify-between @xl:gap-4">
                 <span className="min-w-0">
-                  <span className="block text-dna-sm text-dna-ivory">{o.title}</span>
+                  <span className="block text-dna-sm text-dna-ink">{o.title}</span>
                   <span className="text-dna-xs text-dna-titanium">{o.project}</span>
                 </span>
                 <span className="flex shrink-0 items-center gap-4 text-dna-xs">
                   <span className="dna-figure text-dna-titanium">{o.priority}</span>
-                  <span className="dna-figure text-dna-ivory">{o.due}</span>
+                  <span className="dna-figure text-dna-ink">{o.due}</span>
                 </span>
               </li>
             ))}
           </ul>
         </Card>
         <Card title="Intelligence">
-          <p className="flex items-center gap-2 text-dna-xs font-medium text-dna-ivory">
+          <p className="flex items-center gap-2 text-dna-xs font-medium text-dna-ink">
             <HealthMark state="ready" />
             Ready
           </p>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-dna-xs">
             <dt className="text-dna-titanium">Provider</dt>
-            <dd className="text-dna-ivory">Local model</dd>
+            <dd className="text-dna-ink">Local model</dd>
             <dt className="text-dna-titanium">Model</dt>
-            <dd className="dna-figure truncate text-dna-ivory">qwen2.5:3b</dd>
+            <dd className="dna-figure truncate text-dna-ink">qwen2.5:3b</dd>
             <dt className="text-dna-titanium">Context</dt>
-            <dd className="dna-figure text-dna-ivory">8,192 tokens</dd>
+            <dd className="dna-figure text-dna-ink">8,192 tokens</dd>
           </dl>
           <BudgetGauge used={21_141} limit={300_000} />
           <span className="dna-btn dna-btn-secondary w-fit">
@@ -368,7 +368,7 @@ export function OverviewComposition({ variant = "console" }: { variant?: ShellVa
               <li key={phase.id} className="flex items-start gap-3">
                 <span className="mt-1 flex">
                   {state === "done" ? (
-                    <svg width={12} height={12} viewBox="0 0 12 12" aria-hidden className="text-dna-ivory">
+                    <svg width={12} height={12} viewBox="0 0 12 12" aria-hidden className="text-dna-ink">
                       <circle cx={6} cy={6} r={4.5} fill="currentColor" />
                     </svg>
                   ) : state === "current" ? (
@@ -380,7 +380,7 @@ export function OverviewComposition({ variant = "console" }: { variant?: ShellVa
                   )}
                 </span>
                 <span className="min-w-0">
-                  <span className={cn("block text-dna-xs", state === "later" ? "text-dna-titanium" : "text-dna-ivory")}>
+                  <span className={cn("block text-dna-xs", state === "later" ? "text-dna-titanium" : "text-dna-ink")}>
                     <span className="dna-figure">{phase.id}</span> · {phase.name}
                   </span>
                   <span className="text-dna-xs text-dna-titanium-dim">
@@ -447,7 +447,7 @@ export function AgentsComposition() {
           <span
             key={tab}
             aria-current={i === 0 ? "page" : undefined}
-            className={cn("rounded-[6px] px-3 py-1.5 text-dna-xs", i === 0 ? "bg-dna-overlay font-medium text-dna-ivory" : "text-dna-titanium")}
+            className={cn("rounded-[6px] px-3 py-1.5 text-dna-xs", i === 0 ? "bg-dna-overlay font-medium text-dna-ink" : "text-dna-titanium")}
           >
             {tab}
           </span>
@@ -457,7 +457,7 @@ export function AgentsComposition() {
       <header className="flex flex-col gap-5 @2xl:flex-row @2xl:items-end @2xl:justify-between">
         <div className="flex max-w-2xl flex-col gap-3">
           <p className="dna-eyebrow">Agents</p>
-          <h2 className="font-dna-serif text-dna-xl font-medium text-dna-ivory @4xl:text-dna-2xl">Agent Headquarters</h2>
+          <h2 className="font-dna-serif text-dna-xl font-medium text-dna-ink @4xl:text-dna-2xl">Agent Headquarters</h2>
           <p className="text-dna-sm text-dna-titanium">Your agents, their work and every run, in one place. Nothing runs until you start it.</p>
         </div>
         <span className="dna-btn dna-btn-primary w-fit shrink-0">
@@ -473,7 +473,7 @@ export function AgentsComposition() {
               {c.error ? <TaskMark status="failed" /> : null}
               {c.label}
             </span>
-            <span className={cn("dna-figure text-dna-md", c.error ? "text-dna-oxide" : "text-dna-ivory")}>{c.value}</span>
+            <span className={cn("dna-figure text-dna-md", c.error ? "text-dna-oxide" : "text-dna-ink")}>{c.value}</span>
           </li>
         ))}
       </ul>
@@ -488,15 +488,15 @@ export function AgentsComposition() {
                 <AgentStatusWord status={agent.status} running={agent.running} />
               </span>
             </div>
-            <span className="text-dna-md font-semibold text-dna-ivory">{agent.name}</span>
+            <span className="text-dna-md font-semibold text-dna-ink">{agent.name}</span>
             <dl className="mt-auto grid grid-cols-2 gap-2 text-dna-xs">
               <div>
                 <dt className="text-dna-titanium">Open tasks</dt>
-                <dd className="dna-figure text-dna-ivory">{agent.open}</dd>
+                <dd className="dna-figure text-dna-ink">{agent.open}</dd>
               </div>
               <div>
                 <dt className="text-dna-titanium">Completed</dt>
-                <dd className="dna-figure text-dna-ivory">{agent.done}</dd>
+                <dd className="dna-figure text-dna-ink">{agent.done}</dd>
               </div>
               <dd className="dna-figure col-span-2 truncate text-dna-titanium">{agent.model}</dd>
             </dl>
@@ -511,13 +511,13 @@ export function AgentsComposition() {
               <li key={run.what} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <RunStatusLabel outcome={run.outcome} />
-                  <span className="min-w-0 text-dna-sm text-dna-ivory">{run.what}</span>
+                  <span className="min-w-0 text-dna-sm text-dna-ink">{run.what}</span>
                   <span className="text-dna-xs text-dna-titanium">{run.agent}</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-dna-xs">
                   <span className="dna-figure text-dna-titanium">
                     {run.outcome === "running" ? "elapsed " : ""}
-                    <span className="text-dna-ivory">{run.time}</span>
+                    <span className="text-dna-ink">{run.time}</span>
                   </span>
                   <span className="dna-figure text-dna-titanium">tokens {run.tokens}</span>
                   <ContextBar reading={run.context} />
@@ -532,7 +532,7 @@ export function AgentsComposition() {
             <div className="flex items-center gap-4">
               <CoordinationMark status="proposed" tasks={["pending", "pending", "pending"]} />
               <span className="flex min-w-0 flex-col gap-1">
-                <span className="text-dna-sm text-dna-ivory">Newsletter launch</span>
+                <span className="text-dna-sm text-dna-ink">Newsletter launch</span>
                 <CoordinationStatusWord status="proposed" />
                 <span className="text-dna-xs text-dna-titanium">3 proposed tasks: review them on the coordination page.</span>
               </span>
@@ -551,7 +551,7 @@ export function AgentsComposition() {
                     aria-hidden
                   />
                   <span className="min-w-0">
-                    <span className="block text-dna-ivory">{event.what}</span>
+                    <span className="block text-dna-ink">{event.what}</span>
                     <span className="text-dna-titanium">
                       {event.who} · <span className="dna-figure">{event.when}</span>
                     </span>

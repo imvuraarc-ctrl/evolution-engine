@@ -140,12 +140,12 @@ export function CompanionInstrument() {
         className="dna-polymer flex h-10 items-center gap-2.5 rounded-dna-control px-3 transition-transform duration-[120ms] ease-dna active:translate-x-px active:translate-y-px"
       >
         <Meridian size={16} ticks={false} />
-        <span aria-hidden className="dna-dot text-[0.875rem] text-dna-ivory">
+        <span aria-hidden className="dna-dot text-[0.875rem] text-dna-ink">
           {word}
         </span>
         {budget ? (
           <span aria-hidden className="relative hidden h-1 w-10 overflow-hidden rounded-full bg-dna-line-strong/50 sm:block">
-            <span className="absolute inset-y-0 left-0 rounded-full bg-dna-ivory" style={{ width: `${Math.min(100, Math.max(4, used * 100))}%` }} />
+            <span className="absolute inset-y-0 left-0 rounded-full bg-dna-ink" style={{ width: `${Math.min(100, Math.max(4, used * 100))}%` }} />
           </span>
         ) : null}
         <Icon name="arrowRight" className={cn("size-3.5 text-dna-titanium transition-transform duration-[160ms] ease-dna", open ? "-rotate-90" : "rotate-90")} />

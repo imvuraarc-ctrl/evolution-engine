@@ -13,6 +13,14 @@ beloved turn-of-the-millennium console maker had released its successor in 2050.
 is the Sega Dreamcast; it is named **here and in the brief only**, never in the product (see the IP
 boundary in section 0). v2's obsidian instrument becomes the *display*; v3 adds the *body* around it.
 
+
+> **Update, 2026-12-27 (owner decision): the displays are champagne white, not obsidian black.** In the owner's words:
+> "change the main color of the background of this website from black to champagne white". The values now in force are in
+> `lib/design/tokens.ts` (`DNA_COLORS`): page `#f8f2e6`, cards `#fdf9f1`, ink text `#1f1d19`, deep signal colours, and a gold
+> primary button (`goldFill`) with dark lettering. Meanings, type, layout, motion and the ceramic frame are unchanged. The
+> dark values below live on as `NIGHT_COLORS` (`.dna-night`) for the Companion's window and the City at night. Where this
+> document says "obsidian display", read "champagne white display".
+
 ## 0. Console 2050 at a glance (what v3 adds)
 
 | Upgrade | In one line | Where |

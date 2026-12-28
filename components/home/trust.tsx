@@ -63,7 +63,7 @@ export function Switch({ label, detail, checked, onChange, disabled }: { label: 
   return (
     <div className="flex items-start justify-between gap-4 py-3">
       <span className="min-w-0">
-        <label htmlFor={id} className="block text-dna-sm font-medium text-dna-ivory">
+        <label htmlFor={id} className="block text-dna-sm font-medium text-dna-ink">
           {label}
         </label>
         {detail ? (
@@ -85,8 +85,8 @@ export function Switch({ label, detail, checked, onChange, disabled }: { label: 
           disabled={disabled}
           onClick={() => onChange(!checked)}
           className={cn(
-            "relative h-6 w-11 rounded-full ring-1 ring-inset transition-colors duration-[160ms] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dna-ivory disabled:opacity-55",
-            checked ? "bg-dna-ivory ring-dna-ivory" : "bg-dna-base ring-dna-line-strong",
+            "relative h-6 w-11 rounded-full ring-1 ring-inset transition-colors duration-[160ms] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dna-ink disabled:opacity-55",
+            checked ? "bg-dna-ink ring-dna-ink" : "bg-dna-base ring-dna-line-strong",
           )}
         >
           <span aria-hidden className={cn("absolute top-1 left-1 size-4 rounded-full transition-transform duration-[160ms] ease-dna", checked ? "translate-x-5 bg-dna-base" : "bg-dna-titanium")} />
@@ -120,7 +120,7 @@ export function FirstRun({ sources, paused, schedule }: { sources: SourcesView; 
   return (
     <section aria-labelledby="first-run-title" data-first-run className="dna-surface-overlay rounded-dna-overlay p-6 md:p-8">
       <Meridian size={32} />
-      <h2 id="first-run-title" className="mt-4 font-dna-serif text-dna-xl text-dna-ivory">
+      <h2 id="first-run-title" className="mt-4 font-dna-serif text-dna-xl text-dna-ink">
         Your engine works for you
       </h2>
       <p className="mt-3 text-dna-sm leading-relaxed text-dna-titanium">
@@ -129,7 +129,7 @@ export function FirstRun({ sources, paused, schedule }: { sources: SourcesView; 
       <div className="mt-5 grid gap-5 sm:grid-cols-2">
         <div>
           <p className="text-dna-xs font-semibold tracking-wide text-dna-titanium uppercase">On its own, with Undo</p>
-          <ul className="mt-2 flex flex-col gap-1.5 text-dna-sm text-dna-ivory">
+          <ul className="mt-2 flex flex-col gap-1.5 text-dna-sm text-dna-ink">
             {ON_ITS_OWN.map((t) => (
               <li key={t} className="flex gap-2">
                 <Icon name="check" className="mt-0.5 size-4 shrink-0 text-dna-titanium" />
@@ -140,7 +140,7 @@ export function FirstRun({ sources, paused, schedule }: { sources: SourcesView; 
         </div>
         <div>
           <p className="text-dna-xs font-semibold tracking-wide text-dna-titanium uppercase">Always asks you first</p>
-          <ul className="mt-2 flex flex-col gap-1.5 text-dna-sm text-dna-ivory">
+          <ul className="mt-2 flex flex-col gap-1.5 text-dna-sm text-dna-ink">
             {ALWAYS_ASKS.map((t) => (
               <li key={t} className="flex gap-2">
                 <Icon name="shield" className="mt-0.5 size-4 shrink-0 text-dna-titanium" />
@@ -194,7 +194,7 @@ export function CareCard({ engineOn }: { engineOn: boolean }) {
   }
   return (
     <section aria-labelledby={titleId} data-care-card className="rounded-dna-card bg-dna-raised p-5 shadow-[inset_0_0_0_1px_var(--color-dna-line-strong)] md:p-6">
-      <h2 id={titleId} className="font-dna-serif text-dna-xl text-dna-ivory">
+      <h2 id={titleId} className="font-dna-serif text-dna-xl text-dna-ink">
         It sounds like things are heavy right now
       </h2>
       <p className="mt-2 text-dna-sm leading-relaxed text-dna-titanium">
@@ -212,7 +212,7 @@ export function CareCard({ engineOn }: { engineOn: boolean }) {
             </button>
           </>
         ) : (
-          <p role="status" className="text-dna-sm text-dna-ivory">
+          <p role="status" className="text-dna-sm text-dna-ink">
             The engine is paused. Turn it back on any time in Settings → What the engine knows.
           </p>
         )}
@@ -230,7 +230,7 @@ export function CareResources() {
     <ul className="mt-4 flex flex-col gap-3 text-dna-sm">
       {CARE_RESOURCES.map((r) => (
         <li key={r.name} className="rounded-dna-control bg-dna-overlay p-3 ring-1 ring-dna-line-faint ring-inset">
-          <p className="font-medium text-dna-ivory">{r.name}</p>
+          <p className="font-medium text-dna-ink">{r.name}</p>
           <p className="text-dna-titanium">{r.how}</p>
           {r.more ? <p className="text-dna-titanium">{r.more}</p> : null}
         </li>
@@ -264,7 +264,7 @@ function PauseControls({ paused, pausedUntilLabel }: { paused: boolean; pausedUn
   const { pending, run } = useServerAction();
   return (
     <div className="mt-3 border-t border-dna-line-strong pt-3">
-      <p className="text-dna-sm font-medium text-dna-ivory">Pause all</p>
+      <p className="text-dna-sm font-medium text-dna-ink">Pause all</p>
       <p className="text-dna-xs text-dna-titanium" role="status">
         {paused ? `Paused${pausedUntilLabel ? ` ${pausedUntilLabel}` : ""}: no check-ins, reactions or rule runs.` : "On: it checks in, reacts to new posts and runs your rules."}
       </p>
@@ -294,7 +294,7 @@ function PauseControls({ paused, pausedUntilLabel }: { paused: boolean; pausedUn
 function ScheduleForm({ schedule }: { schedule: ScheduleView }) {
   const [state, action, pending] = useActionState(saveEngineScheduleAction, idleState);
   const id = useId();
-  const field = "mt-1 w-full rounded-dna-control bg-dna-base px-2.5 py-1.5 font-dna-mono text-dna-sm text-dna-ivory tabular-nums ring-1 ring-dna-line-strong ring-inset focus:outline-none focus-visible:ring-2 focus-visible:ring-dna-ivory";
+  const field = "mt-1 w-full rounded-dna-control bg-dna-base px-2.5 py-1.5 font-dna-mono text-dna-sm text-dna-ink tabular-nums ring-1 ring-dna-line-strong ring-inset focus:outline-none focus-visible:ring-2 focus-visible:ring-dna-ink";
   const times = [0, 1, 2].map((i) => schedule.checkInTimes[i] ?? "");
   return (
     <form action={action} key={state.status === "idle" ? 0 : state.nonce} className="mt-3 flex flex-col gap-3">
@@ -336,8 +336,8 @@ function ScheduleForm({ schedule }: { schedule: ScheduleView }) {
           </select>
         </label>
       </div>
-      <label className="flex items-center gap-2 text-dna-sm text-dna-ivory">
-        <input type="checkbox" name="reactions" defaultChecked={schedule.reactions} className="size-4 accent-[var(--color-dna-ivory)]" />
+      <label className="flex items-center gap-2 text-dna-sm text-dna-ink">
+        <input type="checkbox" name="reactions" defaultChecked={schedule.reactions} className="size-4 accent-[var(--color-dna-ink)]" />
         React to a new post within a few minutes (at most once per post)
       </label>
       <div className="flex flex-wrap items-center gap-3">
@@ -356,7 +356,7 @@ function ScheduleForm({ schedule }: { schedule: ScheduleView }) {
 
 function RuleForm({ agents }: { agents: { id: string; name: string }[] }) {
   const [state, action, pending] = useActionState(createPolicyAction, idleState);
-  const field = "mt-1 w-full rounded-dna-control bg-dna-base px-2.5 py-1.5 text-dna-sm text-dna-ivory ring-1 ring-dna-line-strong ring-inset focus:outline-none focus-visible:ring-2 focus-visible:ring-dna-ivory";
+  const field = "mt-1 w-full rounded-dna-control bg-dna-base px-2.5 py-1.5 text-dna-sm text-dna-ink ring-1 ring-dna-line-strong ring-inset focus:outline-none focus-visible:ring-2 focus-visible:ring-dna-ink";
   if (agents.length === 0) return <p className="mt-3 text-dna-xs text-dna-titanium">Create an agent first; then a rule can run its ready tasks each day.</p>;
   return (
     <form action={action} key={state.status === "idle" ? 0 : state.nonce} className="mt-3 grid grid-cols-[minmax(0,1fr)_7rem] gap-2">
@@ -416,14 +416,14 @@ function InsightRow({ insight }: { insight: InsightView }) {
               onKeyDown={(event) => {
                 if (event.key === "Escape") setEditing(false);
               }}
-              className="w-full rounded-dna-control bg-dna-base px-2.5 py-1.5 text-dna-sm text-dna-ivory ring-1 ring-dna-line-strong ring-inset focus:outline-none focus-visible:ring-2 focus-visible:ring-dna-ivory"
+              className="w-full rounded-dna-control bg-dna-base px-2.5 py-1.5 text-dna-sm text-dna-ink ring-1 ring-dna-line-strong ring-inset focus:outline-none focus-visible:ring-2 focus-visible:ring-dna-ink"
             />
             <button type="submit" disabled={pending} className="dna-btn dna-btn-secondary px-2.5 py-1 text-dna-xs">
               Save
             </button>
           </form>
         ) : (
-          <p className="text-dna-sm text-dna-ivory">{insight.statement}</p>
+          <p className="text-dna-sm text-dna-ink">{insight.statement}</p>
         )}
         <p className="mt-1 text-dna-xs text-dna-titanium">{insight.origin}</p>
         <div className="mt-1.5">
@@ -454,7 +454,7 @@ export function EngineKnows(props: KnowsProps) {
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
       <section aria-labelledby="sources-title" className="dna-surface-raised rounded-dna-card p-5">
-        <h3 id="sources-title" className="text-dna-md font-semibold text-dna-ivory">
+        <h3 id="sources-title" className="text-dna-md font-semibold text-dna-ink">
           What the engine may read
         </h3>
         <p className="mt-1 text-dna-xs text-dna-titanium">On by default, read only on this machine. Switch off anything you’d rather it didn’t read.</p>
@@ -467,17 +467,17 @@ export function EngineKnows(props: KnowsProps) {
         <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-dna-line-faint pt-3 text-dna-xs">
           <div>
             <dt className="text-dna-titanium">Next check-in</dt>
-            <dd className="font-dna-mono text-dna-ivory tabular-nums">{props.nextCheckIn ?? "None today"}</dd>
+            <dd className="font-dna-mono text-dna-ink tabular-nums">{props.nextCheckIn ?? "None today"}</dd>
           </div>
           <div>
             <dt className="text-dna-titanium">Engine budget today</dt>
-            <dd className="font-dna-mono text-dna-ivory tabular-nums">
+            <dd className="font-dna-mono text-dna-ink tabular-nums">
               {props.usage.tokens.toLocaleString("en-US")} / {props.usage.limit.toLocaleString("en-US")}
             </dd>
           </div>
           <div className="col-span-2">
             <dt className="text-dna-titanium">Its share of the request limit</dt>
-            <dd className="font-dna-mono text-dna-ivory tabular-nums">
+            <dd className="font-dna-mono text-dna-ink tabular-nums">
               {props.usage.requestsThisMinute} of {props.usage.rateLimit} per minute
             </dd>
           </div>
@@ -486,14 +486,14 @@ export function EngineKnows(props: KnowsProps) {
 
       <section aria-labelledby="known-title" className="dna-surface-raised rounded-dna-card p-5 lg:col-start-2 lg:row-span-3 lg:row-start-1">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 id="known-title" className="text-dna-md font-semibold text-dna-ivory">
+          <h3 id="known-title" className="text-dna-md font-semibold text-dna-ink">
             What the engine has learned
           </h3>
           <span className="font-dna-mono text-dna-xs text-dna-titanium tabular-nums">{props.insights.length} items</span>
         </div>
         <p className="mt-1 text-dna-xs text-dna-titanium">Each one says where it came from. Edit anything that is wrong; delete anything you’d rather it forgot.</p>
         {props.insights.length === 0 ? (
-          <p className="mt-6 font-dna-serif text-dna-lg text-dna-ivory">The engine knows nothing about you yet.</p>
+          <p className="mt-6 font-dna-serif text-dna-lg text-dna-ink">The engine knows nothing about you yet.</p>
         ) : (
           <ul className="mt-3 divide-y divide-dna-line-faint">
             {props.insights.map((insight) => (
@@ -501,9 +501,9 @@ export function EngineKnows(props: KnowsProps) {
             ))}
           </ul>
         )}
-        <h4 className="mt-6 text-dna-sm font-semibold text-dna-ivory">What worked and what didn’t</h4>
+        <h4 className="mt-6 text-dna-sm font-semibold text-dna-ink">What worked and what didn’t</h4>
         {props.suggestsFirst.length ? (
-          <p role="status" className="mt-2 text-dna-sm text-dna-ivory">
+          <p role="status" className="mt-2 text-dna-sm text-dna-ink">
             You took back the last three {props.suggestsFirst.join(" and ")} it made, so for now it suggests them first. Say yes to one, or finish one, and it will create them on its own again.
           </p>
         ) : null}
@@ -514,7 +514,7 @@ export function EngineKnows(props: KnowsProps) {
             {props.feedback.map((f) => (
               <li key={f.id} className="flex items-start gap-3 py-2.5">
                 <span className="min-w-0 flex-1">
-                  <span className="block text-dna-sm text-dna-ivory">{f.text}</span>
+                  <span className="block text-dna-sm text-dna-ink">{f.text}</span>
                   <span className="text-dna-xs text-dna-titanium">{f.when}</span>
                 </span>
                 <button type="button" disabled={pending} onClick={() => run(() => deleteFeedbackAction(f.id))} className="dna-btn dna-btn-quiet px-2.5 py-1 text-dna-xs" aria-label={`Delete feedback: ${f.text}`}>
@@ -531,7 +531,7 @@ export function EngineKnows(props: KnowsProps) {
           </button>
           <p className="mt-1.5 text-dna-xs text-dna-titanium">Clears what it learned and your feedback. Your posts stay.</p>
         </div>
-        <dialog ref={confirm} aria-labelledby={confirmTitle} className="dna-surface-overlay m-auto w-[min(26rem,calc(100vw-2rem))] rounded-dna-overlay p-6 text-dna-ivory backdrop:bg-black/55">
+        <dialog ref={confirm} aria-labelledby={confirmTitle} className="dna-surface-overlay m-auto w-[min(26rem,calc(100vw-2rem))] rounded-dna-overlay p-6 text-dna-ink backdrop:bg-black/55">
           <h2 id={confirmTitle} className="text-dna-md font-semibold">
             Delete everything the engine knows?
           </h2>
@@ -550,7 +550,7 @@ export function EngineKnows(props: KnowsProps) {
       </section>
 
       <section aria-labelledby="schedule-title" className="dna-surface-raised rounded-dna-card p-5 lg:col-start-1">
-        <h3 id="schedule-title" className="text-dna-md font-semibold text-dna-ivory">
+        <h3 id="schedule-title" className="text-dna-md font-semibold text-dna-ink">
           When it checks in
         </h3>
         <p className="mt-1 text-dna-xs text-dna-titanium">Only while the app is open. Nothing during quiet hours. A missed check-in is not made up later, except the latest one, once.</p>
@@ -558,7 +558,7 @@ export function EngineKnows(props: KnowsProps) {
       </section>
 
       <section aria-labelledby="policies-title" className="dna-surface-raised rounded-dna-card p-5 lg:col-start-1">
-        <h3 id="policies-title" className="text-dna-md font-semibold text-dna-ivory">
+        <h3 id="policies-title" className="text-dna-md font-semibold text-dna-ink">
           Your rules
         </h3>
         <p className="mt-1 text-dna-xs text-dna-titanium">What you’ve pre-approved: set once, then automatic. Each run shows in the feed and in Activity.</p>

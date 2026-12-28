@@ -59,7 +59,7 @@ export function MotionDemo() {
         <div className="relative mt-auto h-24 overflow-hidden rounded-dna-control ring-1 ring-dna-line-faint ring-inset">
           <div
             className={cn(
-              "dna-surface-overlay absolute inset-y-2 right-2 flex w-3/5 items-center rounded-dna-control px-3 text-dna-xs text-dna-ivory transition-[transform,opacity] duration-400 ease-dna",
+              "dna-surface-overlay absolute inset-y-2 right-2 flex w-3/5 items-center rounded-dna-control px-3 text-dna-xs text-dna-ink transition-[transform,opacity] duration-400 ease-dna",
               panelOpen ? "translate-x-0 opacity-100" : "translate-x-[110%] opacity-0",
             )}
             aria-hidden={!panelOpen}
@@ -76,7 +76,7 @@ export function MotionDemo() {
         <p className="dna-eyebrow">Live work · ambient</p>
         <p className="text-dna-xs text-dna-titanium">
           While an agent run is in progress the node turns sapphire, orbits (8s) and pulses (2.4s). It stops the moment work
-          stops. <span className="text-dna-ivory">Simulated here: no AI is called.</span>
+          stops. <span className="text-dna-ink">Simulated here: no AI is called.</span>
         </p>
         <div className="mt-auto flex items-center gap-4">
           <Meridian size={56} ring="solid" ringTone={running ? "ivory" : "titanium"} live={running} label={running ? "Agent run in progress" : "Idle"} />
@@ -90,12 +90,12 @@ export function MotionDemo() {
       </article>
 
       <div className="flex flex-col gap-2 md:col-span-3 sm:flex-row sm:items-center sm:justify-between">
-        <label className="inline-flex cursor-pointer items-center gap-3 text-dna-xs text-dna-ivory">
+        <label className="inline-flex cursor-pointer items-center gap-3 text-dna-xs text-dna-ink">
           <input
             type="checkbox"
             checked={simulateReduced}
             onChange={(event) => setSimulateReduced(event.target.checked)}
-            className="size-5 cursor-pointer appearance-none rounded-[4px] bg-center bg-no-repeat ring-1 ring-dna-line-strong ring-inset transition-opacity duration-150 checked:bg-dna-ivory checked:bg-[url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 20%22%3E%3Cpath d=%22M5.5 10.5l3 3 6-7%22 fill=%22none%22 stroke=%22%230d0e11%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E')] checked:ring-dna-ivory"
+            className="size-5 cursor-pointer appearance-none rounded-[4px] bg-center bg-no-repeat ring-1 ring-dna-line-strong ring-inset transition-opacity duration-150 checked:bg-dna-ink checked:bg-[url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 20%22%3E%3Cpath d=%22M5.5 10.5l3 3 6-7%22 fill=%22none%22 stroke=%22%230d0e11%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E')] checked:ring-dna-ink"
           />
           Simulate reduced motion
         </label>

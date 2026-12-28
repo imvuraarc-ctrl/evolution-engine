@@ -79,7 +79,7 @@ export async function WorkspaceGlance() {
   return (
     <div className="flex flex-col gap-4">
       <section aria-labelledby="go-to-title" className="mb-4 flex flex-col gap-4">
-        <h3 id="go-to-title" className="text-dna-sm font-semibold text-dna-ivory">
+        <h3 id="go-to-title" className="text-dna-sm font-semibold text-dna-ink">
           Go to
         </h3>
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-3">
@@ -103,7 +103,7 @@ export async function WorkspaceGlance() {
                   return (
                     <li key={objective.id} className="flex flex-col gap-1.5 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                       <span className="min-w-0">
-                        <Link href={`/projects/${objective.projectId}`} className="block text-dna-sm text-dna-ivory hover:underline">
+                        <Link href={`/projects/${objective.projectId}`} className="block text-dna-sm text-dna-ink hover:underline">
                           {objective.title}
                         </Link>
                         <span className="text-dna-xs text-dna-titanium">
@@ -116,7 +116,7 @@ export async function WorkspaceGlance() {
                           {objectivePriorityLabels[objective.priority]}
                         </span>
                         {objective.deadline ? (
-                          <span className={cn("dna-figure", overdue ? "font-medium text-dna-amber" : "text-dna-ivory")}>
+                          <span className={cn("dna-figure", overdue ? "font-medium text-dna-amber" : "text-dna-ink")}>
                             <span className="sr-only">Deadline: </span>
                             {formatCalendarDate(objective.deadline)}
                             {overdue ? " · Overdue" : ""}
@@ -127,7 +127,7 @@ export async function WorkspaceGlance() {
                   );
                 })}
               </ul>
-              <Link href="/objectives" className="flex w-fit items-center gap-2 text-dna-sm text-dna-titanium hover:text-dna-ivory hover:underline">
+              <Link href="/objectives" className="flex w-fit items-center gap-2 text-dna-sm text-dna-titanium hover:text-dna-ink hover:underline">
                 All objectives
                 <Icon name="arrowRight" className="size-4" />
               </Link>
@@ -138,17 +138,17 @@ export async function WorkspaceGlance() {
         <Panel titleId="intelligence-title" title="Intelligence">
           {active ? (
             <>
-              <p className="flex items-center gap-2 text-dna-xs font-medium text-dna-ivory">
+              <p className="flex items-center gap-2 text-dna-xs font-medium text-dna-ink">
                 <ReadyMark />
                 Configured
               </p>
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-dna-xs">
                 <dt className="text-dna-titanium">Provider</dt>
-                <dd className="text-dna-ivory">{active.label}</dd>
+                <dd className="text-dna-ink">{active.label}</dd>
                 {active.model ? (
                   <>
                     <dt className="text-dna-titanium">Model</dt>
-                    <dd className="dna-figure truncate text-dna-ivory">{active.model}</dd>
+                    <dd className="dna-figure truncate text-dna-ink">{active.model}</dd>
                   </>
                 ) : null}
               </dl>
@@ -183,7 +183,7 @@ export async function WorkspaceGlance() {
               <li key={phase.id} aria-current={state === "current" ? "step" : undefined} className="flex items-start gap-3">
                 <span className="mt-1 flex w-3.5 justify-center">
                   {state === "done" ? (
-                    <svg width={12} height={12} viewBox="0 0 12 12" aria-hidden className="text-dna-ivory">
+                    <svg width={12} height={12} viewBox="0 0 12 12" aria-hidden className="text-dna-ink">
                       <circle cx={6} cy={6} r={4.5} fill="currentColor" />
                     </svg>
                   ) : state === "current" ? (
@@ -195,7 +195,7 @@ export async function WorkspaceGlance() {
                   )}
                 </span>
                 <span className="min-w-0">
-                  <span className={cn("block text-dna-xs", state === "later" ? "text-dna-titanium" : "text-dna-ivory")}>
+                  <span className={cn("block text-dna-xs", state === "later" ? "text-dna-titanium" : "text-dna-ink")}>
                     <span className="dna-figure">{phase.id}</span> · {phase.name}
                   </span>
                   <span className="text-dna-xs text-dna-titanium">
@@ -218,11 +218,11 @@ type Destination = { label: string; href: string; icon: IconName; fact: string; 
 function DestinationTile({ item }: { item: Destination }) {
   return (
     <Link href={item.href} className="dna-surface-raised dna-tactile flex min-h-20 items-start sm:min-h-28 gap-4 rounded-dna-card p-5 hover:ring-1 hover:ring-dna-line-strong">
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-dna-base text-dna-ivory ring-1 ring-dna-line-strong ring-inset">
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-dna-base text-dna-ink ring-1 ring-dna-line-strong ring-inset">
         {item.icon === "lab" ? <LabIcon className="size-5" /> : <Icon name={item.icon} className="size-5" />}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="text-dna-md font-semibold break-words text-dna-ivory">{item.label}</span>
+        <span className="text-dna-md font-semibold break-words text-dna-ink">{item.label}</span>
         <span className={cn("text-dna-xs", item.attention ? "font-medium text-dna-amber" : "text-dna-titanium")}>{item.fact}</span>
       </span>
       <svg viewBox="0 0 16 16" aria-hidden data-chevron className="mt-2 size-4 shrink-0 text-dna-titanium">
@@ -235,7 +235,7 @@ function DestinationTile({ item }: { item: Destination }) {
 function Panel({ title, titleId, children }: { title: string; titleId: string; children: ReactNode }) {
   return (
     <section aria-labelledby={titleId} className="dna-surface-raised flex min-w-0 flex-col gap-4 rounded-dna-card p-6">
-      <h3 id={titleId} className="text-dna-sm font-semibold text-dna-ivory">
+      <h3 id={titleId} className="text-dna-sm font-semibold text-dna-ink">
         {title}
       </h3>
       {children}
@@ -259,7 +259,7 @@ function GettingStarted({ isEmpty }: { isEmpty: boolean }) {
             <Link href={step.href} className="dna-tactile flex items-start gap-4 rounded-dna-control bg-dna-base p-4 ring-1 ring-dna-line-faint ring-inset hover:ring-dna-line-strong">
               <span className="dna-figure pt-0.5 text-dna-sm text-dna-titanium">{step.number}</span>
               <span className="min-w-0">
-                <span className="block text-dna-sm font-semibold text-dna-ivory">{step.title}</span>
+                <span className="block text-dna-sm font-semibold text-dna-ink">{step.title}</span>
                 <span className="mt-1 block text-dna-xs text-dna-titanium">{step.description}</span>
               </span>
             </Link>
@@ -272,7 +272,7 @@ function GettingStarted({ isEmpty }: { isEmpty: boolean }) {
 
 function ReadyMark() {
   return (
-    <svg width={12} height={12} viewBox="0 0 12 12" aria-hidden className="text-dna-ivory">
+    <svg width={12} height={12} viewBox="0 0 12 12" aria-hidden className="text-dna-ink">
       <circle cx={6} cy={6} r={4.5} fill="currentColor" />
     </svg>
   );

@@ -31,7 +31,7 @@ const fmt = (n: number) => n.toLocaleString("en-US");
 
 function MiniBar({ value, max }: { value: number; max: number }) {
   const ratio = Math.min(1, value / max);
-  const tone = ratio >= 1 ? "bg-dna-oxide" : ratio >= 0.8 ? "bg-dna-amber" : "bg-dna-ivory";
+  const tone = ratio >= 1 ? "bg-dna-oxide" : ratio >= 0.8 ? "bg-dna-amber" : "bg-dna-ink";
   return (
     <span aria-hidden className="relative block h-1 w-full overflow-hidden rounded-full bg-dna-line-strong/50">
       <span className={cn("absolute inset-y-0 left-0 rounded-full", tone)} style={{ width: `${Math.max(2, ratio * 100)}%` }} />
@@ -46,7 +46,7 @@ function Row({ label, value, spoken, children }: { label: string; value: string;
       <dd className="flex flex-col gap-1.5">
         <span aria-hidden className="dna-dot flex flex-wrap items-baseline justify-between gap-x-2 text-[0.875rem] leading-5">
           <span className="text-dna-titanium">{label}</span>
-          <span className="ml-auto text-dna-ivory">{value}</span>
+          <span className="ml-auto text-dna-ink">{value}</span>
         </span>
         <span className="sr-only">{spoken}</span>
         {children}
@@ -87,13 +87,13 @@ export function CompanionModule({
       >
         <Meridian size={28} ticks={false} live={working} ringTone="titanium" />
         <span className="flex min-w-0 flex-1 flex-col">
-          <span aria-hidden className={cn("dna-dot text-[1rem] leading-5", working ? "text-dna-sapphire" : "text-dna-ivory")}>
+          <span aria-hidden className={cn("dna-dot text-[1rem] leading-5", working ? "text-dna-sapphire" : "text-dna-ink")}>
             {headline}
           </span>
           {working && state.running ? (
             <span aria-hidden className="dna-dot flex flex-wrap gap-x-2 text-[0.875rem] leading-5 text-dna-titanium">
               <span>{state.running.agent}</span>
-              <span className="text-dna-ivory">{state.running.elapsed}</span>
+              <span className="text-dna-ink">{state.running.elapsed}</span>
             </span>
           ) : null}
           <span className="sr-only">

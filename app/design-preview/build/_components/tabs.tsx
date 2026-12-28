@@ -27,7 +27,7 @@ export function BuildTabs() {
     <div>
       <div role="tablist" aria-label="What to build" onKeyDown={onKeyDown} className="flex flex-wrap gap-1 border-b border-dna-line-strong/60">
         {TABS.map((tab, i) => (
-          <button key={tab.id} ref={(el) => void (tabs.current[i] = el)} type="button" role="tab" id={`tab-${tab.id}`} aria-selected={i === open} aria-controls={`panel-${tab.id}`} tabIndex={i === open ? 0 : -1} onClick={() => setOpen(i)} className={cn("-mb-px min-h-11 cursor-pointer border-b-2 px-3 text-dna-sm", i === open ? "border-b-dna-ivory font-semibold text-dna-ivory" : "border-b-transparent text-dna-titanium hover:text-dna-ivory")}>
+          <button key={tab.id} ref={(el) => void (tabs.current[i] = el)} type="button" role="tab" id={`tab-${tab.id}`} aria-selected={i === open} aria-controls={`panel-${tab.id}`} tabIndex={i === open ? 0 : -1} onClick={() => setOpen(i)} className={cn("-mb-px min-h-11 cursor-pointer border-b-2 px-3 text-dna-sm", i === open ? "border-b-dna-ink font-semibold text-dna-ink" : "border-b-transparent text-dna-titanium hover:text-dna-ink")}>
             {tab.label}
           </button>
         ))}

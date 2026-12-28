@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, type KeyboardEvent, type PointerEvent, type Ref } from "react";
-import { DNA_COLORS } from "@/lib/design/tokens";
+import { NIGHT_COLORS } from "@/lib/design/tokens";
 import { cn } from "@/lib/cn";
 import { between, cameraFor, projector, RINGS, windowsOf, within, type Building, type Camera, type Place, type Point, type Screen } from "./city-map";
 
@@ -11,7 +11,7 @@ import { between, cameraFor, projector, RINGS, windowsOf, within, type Building,
  */
 
 const DESCENT_MS = 500;
-const INK = { ground: "#0f1115", block: "#191b20", roof: "#2b2e35", side: "#0c0d10", dark: "#262930", line: DNA_COLORS.titaniumDim };
+const INK = { ground: "#0f1115", block: "#191b20", roof: "#2b2e35", side: "#0c0d10", dark: "#262930", line: NIGHT_COLORS.titaniumDim };
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 
@@ -168,7 +168,7 @@ export function Flyover({ place, buildings, litDistricts, markers, label, ref }:
       onPointerUp={onPointerUp}
       onPointerCancel={() => (drag.current = null)}
       data-flyover
-      className="relative h-96 sm:h-[min(34rem,70dvh)] cursor-grab touch-pan-y overflow-hidden rounded-dna-card ring-1 ring-dna-line-faint select-none active:cursor-grabbing"
+      className="dna-night relative h-96 sm:h-[min(34rem,70dvh)] cursor-grab touch-pan-y overflow-hidden rounded-dna-card ring-1 ring-dna-line-faint select-none active:cursor-grabbing"
     >
       <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 size-full" />
       {/* Name tags over the picture, for a pointer. A keyboard or screen reader uses the same places in the list beside it. */}
@@ -181,7 +181,7 @@ export function Flyover({ place, buildings, litDistricts, markers, label, ref }:
             onClick={marker.go}
             data-marker={marker.id}
             style={{ visibility: "hidden" }}
-            className={cn("absolute top-0 left-0 max-w-40 cursor-pointer rounded-dna-tag bg-dna-base px-2 py-1 text-center text-dna-xs leading-tight ring-1 ring-dna-line-strong ring-inset hover:ring-dna-ivory", marker.dim ? "text-dna-titanium" : "text-dna-ivory")}
+            className={cn("absolute top-0 left-0 max-w-40 cursor-pointer rounded-dna-tag bg-dna-base px-2 py-1 text-center text-dna-xs leading-tight ring-1 ring-dna-line-strong ring-inset hover:ring-dna-ink", marker.dim ? "text-dna-titanium" : "text-dna-ink")}
           >
             <span className="block font-medium">{marker.label}</span>
             {marker.detail ? <span className="hidden font-dna-mono text-dna-titanium tabular-nums sm:block">{marker.detail}</span> : null}
@@ -286,7 +286,7 @@ function paint(context: CanvasRenderingContext2D, width: number, height: number,
     fill([{ x: l, y: h, z: f }, { x: r, y: h, z: f }, { x: r, y: h, z: b }, { x: l, y: h, z: b }], home ? INK.roof : "#1e2025");
     if (!home) continue;
     // A thin lit edge on the side the light comes from.
-    context.strokeStyle = DNA_COLORS.ivory;
+    context.strokeStyle = NIGHT_COLORS.ink;
     line([{ x: l, y: 0, z: f }, { x: l, y: h, z: f }, { x: l, y: h, z: b }], 0.3 * inFront * tuned * away);
     context.strokeStyle = INK.line;
     line([{ x: l, y: h, z: f }, { x: r, y: h, z: f }, { x: r, y: 0, z: f }], 0.5 * inFront * away);
@@ -300,12 +300,12 @@ function paint(context: CanvasRenderingContext2D, width: number, height: number,
       const px = pane.x - (pw - pane.w) / 2;
       const py = pane.y + (ph - pane.h) / 2;
       context.globalAlpha = inFront * away * (pane.tone === "dark" ? 1 : tuned);
-      fill([{ x: px, y: py, z: f }, { x: px + pw, y: py, z: f }, { x: px + pw, y: py - ph, z: f }, { x: px, y: py - ph, z: f }], pane.tone === "gold" ? DNA_COLORS.gold : pane.tone === "sapphire" ? DNA_COLORS.sapphire : INK.dark);
+      fill([{ x: px, y: py, z: f }, { x: px + pw, y: py, z: f }, { x: px + pw, y: py - ph, z: f }, { x: px, y: py - ph, z: f }], pane.tone === "gold" ? NIGHT_COLORS.gold : pane.tone === "sapphire" ? NIGHT_COLORS.sapphire : INK.dark);
     }
     // The front door.
     context.globalAlpha = inFront * away;
     fill([{ x: x - 4, y: 0, z: f }, { x: x + 4, y: 0, z: f }, { x: x + 4, y: 11, z: f }, { x: x - 4, y: 11, z: f }], "#0a0b0d");
-    context.strokeStyle = home.yours ? DNA_COLORS.gold : DNA_COLORS.ivory;
+    context.strokeStyle = home.yours ? NIGHT_COLORS.gold : NIGHT_COLORS.ink;
     line([{ x: x - 4, y: 0, z: f }, { x: x - 4, y: 11, z: f }, { x: x + 4, y: 11, z: f }, { x: x + 4, y: 0, z: f }], 0.7 * inFront * tuned * away, home.yours ? 1.6 : 1);
     context.strokeStyle = INK.line;
   }

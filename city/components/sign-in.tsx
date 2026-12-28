@@ -41,7 +41,7 @@ function EnterCode({ email, onBack }: { email: string; onBack: () => void }) {
     <>
       <PageTitle>Check your email</PageTitle>
       <Lead>
-        If <span className="break-all text-dna-ivory">{email}</span> can be used here, a code is on its way. Type it below, or open the link in the email.
+        If <span className="break-all text-dna-ink">{email}</span> can be used here, a code is on its way. Type it below, or open the link in the email.
       </Lead>
       <form onSubmit={submit} noValidate className="mt-6 flex flex-col gap-5">
         <Field id="code" name="code" label="6-digit code" inputMode="numeric" autoComplete="one-time-code" maxLength={12} autoFocus hint="It works once, for 10 minutes." className="max-w-44 font-dna-mono tracking-[0.2em] tabular-nums" />

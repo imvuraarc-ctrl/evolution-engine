@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { cn } from "@/lib/cn";
-import { DNA_COLORS } from "@/lib/design/tokens";
+import { NIGHT_COLORS } from "@/lib/design/tokens";
 import { polar } from "@/lib/design/meridian-geometry";
 import { DISTRICTS, THRESHOLD, TUNED_OBJECTIVE, TUNINGS, type District, type Tuning } from "./sample";
 
@@ -98,7 +98,7 @@ export function CityPreview() {
       <div className="grid gap-5 lg:grid-cols-[1fr_17rem]">
         {/* The skyline: decoration over the same data as the list view below. */}
         <div
-          className="dna-display relative overflow-x-auto rounded-dna-card ring-1 ring-dna-line-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dna-ivory"
+          className="dna-night dna-display relative overflow-x-auto rounded-dna-card ring-1 ring-dna-line-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dna-ink"
           tabIndex={0}
           role="img"
           aria-label={`Sample City skyline: ${DISTRICTS.length} districts, ${posts} human posts as gold windows, ${live} engines working live as blue windows. ${
@@ -114,7 +114,7 @@ export function CityPreview() {
             </defs>
             <rect width={W} height={H} fill="url(#city-dusk)" />
             {/* Horizon and the construction grid on the ground. */}
-            <g stroke={DNA_COLORS.titaniumDim} strokeWidth={1} fill="none" vectorEffect="non-scaling-stroke">
+            <g stroke={NIGHT_COLORS.titaniumDim} strokeWidth={1} fill="none" vectorEffect="non-scaling-stroke">
               <path d={`M0 ${HORIZON}H${W}`} strokeOpacity={0.5} />
               <path d={LINES.rows} strokeOpacity={0.24} />
               <path d={LINES.rays} strokeOpacity={0.18} clipPath="url(#below-horizon)" />
@@ -123,8 +123,8 @@ export function CityPreview() {
               <rect x={0} y={HORIZON} width={W} height={H - HORIZON} />
             </clipPath>
             {/* A Meridian ring on the far ground, where the light comes from. */}
-            <ellipse cx={210} cy={HORIZON + 26} rx={150} ry={22} fill="none" stroke={DNA_COLORS.titaniumDim} strokeOpacity={0.35} />
-            <g fill="#15171b" stroke={DNA_COLORS.lineStrong} strokeOpacity={0.35}>
+            <ellipse cx={210} cy={HORIZON + 26} rx={150} ry={22} fill="none" stroke={NIGHT_COLORS.titaniumDim} strokeOpacity={0.35} />
+            <g fill="#15171b" stroke={NIGHT_COLORS.lineStrong} strokeOpacity={0.35}>
               {FAR.map((b) => (
                 <rect key={b.x} x={b.x} y={b.y - b.h} width={b.w} height={b.h} />
               ))}
@@ -140,7 +140,7 @@ export function CityPreview() {
                       {/* roof and side, lit from the top-left */}
                       <path d={`M${t.x} ${t.top}l${ROOF.dx} ${ROOF.dy}h${TOWER_W}l${-ROOF.dx} ${-ROOF.dy}z`} fill="#2a2d33" />
                       <path d={`M${t.x + TOWER_W} ${t.top}l${ROOF.dx} ${ROOF.dy}V${GROUND + ROOF.dy}l${-ROOF.dx} ${-ROOF.dy}z`} fill="#0b0c0f" />
-                      <rect x={t.x} y={t.top} width={TOWER_W} height={t.height} fill="#17191e" stroke={DNA_COLORS.lineStrong} strokeOpacity={0.6} />
+                      <rect x={t.x} y={t.top} width={TOWER_W} height={t.height} fill="#17191e" stroke={NIGHT_COLORS.lineStrong} strokeOpacity={0.6} />
                     </g>
                   ))}
                   {windows.map((w, i) => (
@@ -151,13 +151,13 @@ export function CityPreview() {
                       width={6}
                       height={8}
                       rx={1}
-                      fill={w.tone === "gold" ? DNA_COLORS.gold : w.tone === "sapphire" ? DNA_COLORS.sapphire : "#24272d"}
+                      fill={w.tone === "gold" ? NIGHT_COLORS.gold : w.tone === "sapphire" ? NIGHT_COLORS.sapphire : "#24272d"}
                       data-window={w.tone}
                     />
                   ))}
                 </g>
                 {/* Labels keep one size at every distance and never fade, so every district stays readable. */}
-                <text x={centre} y={GROUND + 30 / scale} textAnchor="middle" fontSize={20 / scale} className={cn("font-dna-sans font-medium", on ? "fill-dna-ivory" : "fill-dna-titanium")}>
+                <text x={centre} y={GROUND + 30 / scale} textAnchor="middle" fontSize={20 / scale} className={cn("font-dna-sans font-medium", on ? "fill-dna-ink" : "fill-dna-titanium")}>
                   {district.name}
                 </text>
                 <text x={centre} y={GROUND + 52 / scale} textAnchor="middle" fontSize={16 / scale} className="fill-dna-titanium font-dna-mono">
@@ -167,7 +167,7 @@ export function CityPreview() {
               );
             })}
           </svg>
-          <p className="pointer-events-none absolute top-3 left-4 rounded-dna-tag px-2 py-0.5 text-dna-xs font-medium text-dna-ivory ring-1 ring-dna-line-strong ring-inset">
+          <p className="pointer-events-none absolute top-3 left-4 rounded-dna-tag px-2 py-0.5 text-dna-xs font-medium text-dna-ink ring-1 ring-dna-line-strong ring-inset">
             Sample city, not real people
           </p>
         </div>
@@ -177,17 +177,17 @@ export function CityPreview() {
 
       <dl className="grid gap-3 text-dna-xs text-dna-titanium sm:grid-cols-3">
         <div className="flex items-center gap-2">
-          <span aria-hidden="true" className="size-2.5 rounded-[2px] bg-dna-gold" />
+          <span aria-hidden="true" className="dna-night size-2.5 rounded-[2px] bg-dna-gold" />
           <dt className="sr-only">Gold window</dt>
           <dd>Gold window: a person posted (diary, album, music, video, project)</dd>
         </div>
         <div className="flex items-center gap-2">
-          <span aria-hidden="true" className="size-2.5 rounded-[2px] bg-dna-sapphire" />
+          <span aria-hidden="true" className="dna-night size-2.5 rounded-[2px] bg-dna-sapphire" />
           <dt className="sr-only">Blue window</dt>
           <dd>Blue window: an engine working live, in public, right now</dd>
         </div>
         <div className="flex items-center gap-2">
-          <span aria-hidden="true" className="size-2.5 rounded-[2px] bg-[#24272d] ring-1 ring-dna-line-strong" />
+          <span aria-hidden="true" className="dna-night size-2.5 rounded-[2px] bg-[#24272d] ring-1 ring-dna-line-strong" />
           <dt className="sr-only">Dark window</dt>
           <dd>Dark window: a Room with nothing new</dd>
         </div>
@@ -207,24 +207,24 @@ export function FrequencyDial({ tuning, onTune, name }: { tuning: Tuning; onTune
       <legend className="sr-only">Frequency dial</legend>
       <div className="flex items-center gap-4">
         <svg viewBox="0 0 120 120" className="size-24 shrink-0" aria-hidden="true">
-          <circle cx={C} cy={C} r={R} fill="none" stroke={DNA_COLORS.lineStrong} />
+          <circle cx={C} cy={C} r={R} fill="none" stroke={NIGHT_COLORS.lineStrong} />
           {ticks.map((deg) => {
             const [x1, y1] = polar(R - 4, deg, C);
             const [x2, y2] = polar(R + 3, deg, C);
-            return <line key={deg} x1={x1} y1={y1} x2={x2} y2={y2} stroke={DNA_COLORS.titaniumDim} strokeWidth={1} />;
+            return <line key={deg} x1={x1} y1={y1} x2={x2} y2={y2} stroke={NIGHT_COLORS.titaniumDim} strokeWidth={1} />;
           })}
           {TUNINGS.map((t) => {
             const [x, y] = polar(R + 9, DIAL_ANGLE[t.id], C);
-            return <circle key={t.id} cx={x} cy={y} r={2.5} fill={t.id === tuning ? DNA_COLORS.ivory : DNA_COLORS.titaniumDim} />;
+            return <circle key={t.id} cx={x} cy={y} r={2.5} fill={t.id === tuning ? NIGHT_COLORS.ink : NIGHT_COLORS.titaniumDim} />;
           })}
           <g className="transition-transform duration-300 ease-dna" style={{ transform: `rotate(${DIAL_ANGLE[tuning]}deg)`, transformOrigin: `${C}px ${C}px` }}>
-            <line x1={C} y1={C} x2={C + R - 8} y2={C} stroke={DNA_COLORS.ivory} strokeWidth={2} strokeLinecap="round" />
+            <line x1={C} y1={C} x2={C + R - 8} y2={C} stroke={NIGHT_COLORS.ink} strokeWidth={2} strokeLinecap="round" />
           </g>
-          <circle cx={C} cy={C} r={5} fill={DNA_COLORS.ivory} />
+          <circle cx={C} cy={C} r={5} fill={NIGHT_COLORS.ink} />
         </svg>
         <div className="flex min-w-0 flex-col gap-1">
           <span className="dna-eyebrow">Frequency</span>
-          <span className="text-dna-sm font-semibold text-dna-ivory">{TUNINGS.find((t) => t.id === tuning)!.label}</span>
+          <span className="text-dna-sm font-semibold text-dna-ink">{TUNINGS.find((t) => t.id === tuning)!.label}</span>
           <span className="text-dna-xs text-dna-titanium">{TUNINGS.find((t) => t.id === tuning)!.hint}</span>
         </div>
       </div>
@@ -233,8 +233,8 @@ export function FrequencyDial({ tuning, onTune, name }: { tuning: Tuning; onTune
           <label
             key={t.id}
             className={cn(
-              "dna-tactile flex min-h-10 cursor-pointer items-center justify-center rounded-dna-control text-dna-xs ring-1 ring-inset has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-dna-ivory",
-              t.id === tuning ? "bg-dna-overlay font-semibold text-dna-ivory ring-dna-ivory/60" : "text-dna-titanium ring-dna-line-strong hover:text-dna-ivory",
+              "dna-tactile flex min-h-10 cursor-pointer items-center justify-center rounded-dna-control text-dna-xs ring-1 ring-inset has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-dna-ink",
+              t.id === tuning ? "bg-dna-overlay font-semibold text-dna-ink ring-dna-ink/60" : "text-dna-titanium ring-dna-line-strong hover:text-dna-ink",
             )}
           >
             <input type="radio" name={name} value={t.id} checked={t.id === tuning} onChange={() => onTune(t.id)} className="sr-only" />
@@ -243,7 +243,7 @@ export function FrequencyDial({ tuning, onTune, name }: { tuning: Tuning; onTune
         ))}
       </div>
       <p className="text-dna-xs text-dna-titanium">
-        Tuned to your shared objective <span className="text-dna-ivory">“{TUNED_OBJECTIVE}”</span> (sample). Ranking is by relevance to
+        Tuned to your shared objective <span className="text-dna-ink">“{TUNED_OBJECTIVE}”</span> (sample). Ranking is by relevance to
         your work, never popularity. Only you see your tuning.
       </p>
     </fieldset>

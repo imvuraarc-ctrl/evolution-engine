@@ -50,7 +50,7 @@ function Section({ id, eyebrow, title, intro, children }: { id: string; eyebrow:
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-8 border-t border-dna-line-faint pt-12">
       <p className="dna-eyebrow">{eyebrow}</p>
-      <h2 id={`${id}-title`} className="mt-2 font-dna-serif text-dna-xl font-medium text-dna-ivory md:text-dna-2xl">
+      <h2 id={`${id}-title`} className="mt-2 font-dna-serif text-dna-xl font-medium text-dna-ink md:text-dna-2xl">
         {title}
       </h2>
       {intro ? <p className="mt-3 max-w-2xl text-dna-sm text-dna-titanium">{intro}</p> : null}
@@ -60,12 +60,12 @@ function Section({ id, eyebrow, title, intro, children }: { id: string; eyebrow:
 }
 
 function Subhead({ children }: { children: ReactNode }) {
-  return <h3 className="mb-4 text-dna-sm font-semibold text-dna-ivory">{children}</h3>;
+  return <h3 className="mb-4 text-dna-sm font-semibold text-dna-ink">{children}</h3>;
 }
 
 const SWATCH_GROUPS: { title: string; colors: DnaColor[] }[] = [
-  { title: "Displays: obsidian", colors: ["base", "raised", "overlay", "lineFaint", "lineStrong"] },
-  { title: "Text on displays", colors: ["ivory", "titanium", "titaniumDim"] },
+  { title: "Displays: champagne white", colors: ["base", "raised", "overlay", "lineFaint", "lineStrong"] },
+  { title: "Text on displays", colors: ["ink", "titanium", "titaniumDim"] },
   { title: "Signals: each colour has one meaning", colors: ["gold", "sapphire", "amber", "oxide"] },
   { title: "Console body: ceramic", colors: ["ceramic", "ceramicRaised", "ceramicPressed", "lineOnCeramic"] },
   { title: "Text on the body", colors: ["onCeramic", "titaniumOnCeramic"] },
@@ -82,15 +82,15 @@ export default function DesignPreviewPage() {
         <div className="flex items-center gap-4">
           <Meridian size={40} label="Evo Engine mark" />
           <span className="flex flex-col leading-tight">
-            <span className="text-dna-md font-semibold tracking-tight text-dna-ivory">Evo Engine</span>
+            <span className="text-dna-md font-semibold tracking-tight text-dna-ink">Evo Engine</span>
             <span className="dna-eyebrow">Design DNA v3 · Console 2050</span>
           </span>
         </div>
-        <h1 className="max-w-3xl font-dna-serif text-dna-2xl font-medium text-balance text-dna-ivory md:text-dna-3xl">
+        <h1 className="max-w-3xl font-dna-serif text-dna-2xl font-medium text-balance text-dna-ink md:text-dna-3xl">
           A home console for directing intelligence.
         </h1>
         <p className="max-w-2xl text-dna-sm text-dna-titanium">
-          A warm ceramic body with obsidian displays set into it: friendly hardware you want to touch, built with the
+          A warm ceramic body with champagne white displays set into it: friendly hardware you want to touch, built with the
           restraint of an atelier. Distinctive in look, familiar in use. This page previews the proposed language for your
           review. It is not linked from the app, uses sample data only, makes no AI or database calls, and changes no
           existing screen.
@@ -99,7 +99,7 @@ export default function DesignPreviewPage() {
           <ul className="flex flex-wrap gap-x-5 gap-y-2 text-dna-xs">
             {SECTIONS.map(([id, label]) => (
               <li key={id}>
-                <a href={`#${id}`} className="text-dna-titanium underline-offset-4 transition-opacity duration-150 hover:text-dna-ivory hover:underline">
+                <a href={`#${id}`} className="text-dna-titanium underline-offset-4 transition-opacity duration-150 hover:text-dna-ink hover:underline">
                   {label}
                 </a>
               </li>
@@ -124,7 +124,7 @@ export default function DesignPreviewPage() {
                   <li key={color} className="flex items-center gap-3">
                     <span className="size-10 shrink-0 rounded-dna-control ring-1 ring-dna-line-strong ring-inset" style={{ background: DNA_COLORS[color] }} />
                     <span className="min-w-0">
-                      <span className="block text-dna-xs text-dna-ivory">{DNA_COLOR_ROLES[color]}</span>
+                      <span className="block text-dna-xs text-dna-ink">{DNA_COLOR_ROLES[color]}</span>
                       <span className="dna-figure text-dna-xs text-dna-titanium">{DNA_COLORS[color]}</span>
                     </span>
                   </li>
@@ -150,11 +150,11 @@ export default function DesignPreviewPage() {
                   {pair.min === 3 ? <span className="block size-5 rounded-[3px] border-[1.5px] border-current" /> : "Aa"}
                 </span>
                 <span className="min-w-0 text-dna-xs">
-                  <span className="block truncate text-dna-ivory">
+                  <span className="block truncate text-dna-ink">
                     {pair.fg} on {pair.bg}
                   </span>
                   <span className="text-dna-titanium">
-                    <span className="dna-figure text-dna-ivory">{pair.ratio.toFixed(2)}:1</span> · needs {pair.min}:1 ·{" "}
+                    <span className="dna-figure text-dna-ink">{pair.ratio.toFixed(2)}:1</span> · needs {pair.min}:1 ·{" "}
                     {pair.passes ? "Pass" : "Fail"}
                   </span>
                 </span>
@@ -174,23 +174,23 @@ export default function DesignPreviewPage() {
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           <article className="dna-surface-raised flex flex-col gap-3 rounded-dna-card p-6">
             <p className="dna-eyebrow">Interface · Instrument Sans</p>
-            <p className="text-dna-md font-semibold text-dna-ivory">Queue the next three tasks</p>
+            <p className="text-dna-md font-semibold text-dna-ink">Queue the next three tasks</p>
             <p className="text-dna-sm text-dna-titanium">All interface text: navigation, labels, body copy and buttons.</p>
           </article>
           <article className="dna-surface-raised flex flex-col gap-3 rounded-dna-card p-6">
             <p className="dna-eyebrow">Display · Cormorant Garamond</p>
-            <p className="font-dna-serif text-dna-2xl font-medium text-dna-ivory">No agents yet</p>
+            <p className="font-dna-serif text-dna-2xl font-medium text-dna-ink">No agents yet</p>
             <p className="text-dna-sm text-dna-titanium">Page titles, empty states, the Overview headline. Never controls or data, never below 25px.</p>
           </article>
           <article className="dna-surface-raised flex flex-col gap-3 rounded-dna-card p-6">
             <p className="dna-eyebrow">Instrument · JetBrains Mono</p>
-            <p className="dna-figure text-dna-md text-dna-ivory">3,512 / 8,192 · 09.8 s</p>
+            <p className="dna-figure text-dna-md text-dna-ink">3,512 / 8,192 · 09.8 s</p>
             <p className="text-dna-sm text-dna-titanium">Every number and measurement: tokens, durations, counts, times, IDs. Tabular figures.</p>
           </article>
           <article className="dna-surface-raised flex flex-col gap-3 rounded-dna-card p-6">
             <p className="dna-eyebrow">Companion · Doto (dot-matrix)</p>
             <p className="dna-polymer w-fit rounded-dna-control px-3 py-1.5">
-              <span className="dna-dot text-[1.125rem] leading-6 text-dna-ivory">Ready · 21,141</span>
+              <span className="dna-dot text-[1.125rem] leading-6 text-dna-ink">Ready · 21,141</span>
             </p>
             <p className="text-dna-sm text-dna-titanium">
               Only in the Companion Module and the start-up ritual. Round dots, never square pixels; at least 14px.
@@ -213,7 +213,7 @@ export default function DesignPreviewPage() {
               <span className="dna-figure w-24 shrink-0 text-dna-xs text-dna-titanium">
                 {name} · {metrics}
               </span>
-              <span className={cn("min-w-0 text-dna-ivory", size, family)}>Directing intelligence</span>
+              <span className={cn("min-w-0 text-dna-ink", size, family)}>Directing intelligence</span>
             </li>
           ))}
         </ol>
@@ -223,14 +223,14 @@ export default function DesignPreviewPage() {
       <Section
         id="materials"
         eyebrow="3 · Materials and light"
-        title="Ceramic body, obsidian displays, one light source"
-        intro="The frame (navigation rail, top bar, Companion Module) is the console body: warm ivory ceramic with titanium details. Content sits on obsidian displays set into it. Light falls from the top-left everywhere: highlights on top and left edges, shadows to the bottom-right. Smoked glass only for small overlays, never for content."
+        title="Ceramic body, champagne displays, one light source"
+        intro="The frame (navigation rail, top bar, Companion Module) is the console body: warm ivory ceramic with titanium details. Content sits on champagne white displays set into it. Light falls from the top-left everywhere: highlights on top and left edges, shadows to the bottom-right. Frosted glass only for small overlays, never for content."
       >
         <div className="dna-ceramic mb-4 grid gap-4 rounded-dna-body p-4 md:grid-cols-[3fr_2fr] md:p-5">
           <div className="dna-display flex min-h-44 flex-col justify-end gap-1 p-6">
-            <span className="text-dna-sm font-semibold text-dna-ivory">Display</span>
+            <span className="text-dna-sm font-semibold text-dna-ink">Display</span>
             <span className="text-dna-xs text-dna-titanium">
-              Obsidian set into the body: the recess is shadowed on its top-left inner edge and lit on the bottom-right.
+              Champagne white set into the body: the recess is shadowed on its top-left inner edge and lit on the bottom-right.
             </span>
           </div>
           <div className="flex flex-col justify-between gap-4">
@@ -241,18 +241,18 @@ export default function DesignPreviewPage() {
               </span>
             </div>
             <div className="dna-polymer flex flex-col gap-1 rounded-dna-card p-4">
-              <span className="text-dna-sm font-semibold text-dna-ivory">Smoked polymer</span>
+              <span className="text-dna-sm font-semibold text-dna-ink">Smoked polymer</span>
               <span className="text-dna-xs text-dna-titanium">The Companion window: translucent dark polymer in the ceramic.</span>
             </div>
           </div>
         </div>
         <div className="grid gap-4 md:grid-cols-3">
           <div className="flex min-h-40 flex-col justify-end gap-1 rounded-dna-card p-6 ring-1 ring-dna-line-faint ring-inset">
-            <span className="text-dna-sm font-semibold text-dna-ivory">Base</span>
-            <span className="text-dna-xs text-dna-titanium">Obsidian with a faint top-left light and 2.5% grain.</span>
+            <span className="text-dna-sm font-semibold text-dna-ink">Base</span>
+            <span className="text-dna-xs text-dna-titanium">Champagne white with a soft top-left light and 2.5% grain.</span>
           </div>
           <div className="dna-surface-raised flex min-h-40 flex-col justify-end gap-1 rounded-dna-card p-6">
-            <span className="text-dna-sm font-semibold text-dna-ivory">Raised</span>
+            <span className="text-dna-sm font-semibold text-dna-ink">Raised</span>
             <span className="text-dna-xs text-dna-titanium">Hairline edge, top-left highlight, tonal gradient: brushed titanium.</span>
           </div>
           <div className="relative flex min-h-40 flex-col justify-end rounded-dna-card p-6 ring-1 ring-dna-line-faint ring-inset">
@@ -260,7 +260,7 @@ export default function DesignPreviewPage() {
               Content underneath · Content underneath · Content underneath
             </span>
             <div className="dna-surface-overlay absolute top-5 right-5 left-10 flex flex-col gap-1 rounded-dna-overlay p-4">
-              <span className="text-dna-sm font-semibold text-dna-ivory">Overlay</span>
+              <span className="text-dna-sm font-semibold text-dna-ink">Overlay</span>
               <span className="text-dna-xs text-dna-titanium">Smoked glass: menus, dialogs, popovers.</span>
             </div>
           </div>
@@ -431,7 +431,7 @@ export default function DesignPreviewPage() {
             <dl className="grid gap-3 text-dna-xs">
               {COMPANION_SPEC.map(([what, source]) => (
                 <div key={what} className="grid gap-1 sm:grid-cols-[9rem_1fr] sm:gap-4">
-                  <dt className="font-medium text-dna-ivory">{what}</dt>
+                  <dt className="font-medium text-dna-ink">{what}</dt>
                   <dd className="text-dna-titanium">{source}</dd>
                 </div>
               ))}
@@ -467,10 +467,10 @@ export default function DesignPreviewPage() {
               </li>
             </ul>
             <ul className="mt-6 flex flex-col gap-2 text-dna-xs text-dna-titanium">
-              <li><span className="text-dna-ivory">Active:</span> solid ring; the node sits at the role&apos;s angle.</li>
-              <li><span className="text-dna-ivory">Inactive:</span> dashed ring; it cannot run until you reactivate it.</li>
-              <li><span className="text-dna-ivory">Archived:</span> ring only, no node: out of service, kept for history.</li>
-              <li><span className="text-dna-ivory">Running:</span> the node turns sapphire and orbits while its run is in progress.</li>
+              <li><span className="text-dna-ink">Active:</span> solid ring; the node sits at the role&apos;s angle.</li>
+              <li><span className="text-dna-ink">Inactive:</span> dashed ring; it cannot run until you reactivate it.</li>
+              <li><span className="text-dna-ink">Archived:</span> ring only, no node: out of service, kept for history.</li>
+              <li><span className="text-dna-ink">Running:</span> the node turns sapphire and orbits while its run is in progress.</li>
             </ul>
           </article>
 
@@ -486,27 +486,27 @@ export default function DesignPreviewPage() {
             <div className="mt-6 flex flex-col gap-0 text-dna-xs" aria-label="Dependency example">
               <div className="flex items-center gap-3">
                 <TaskStatusLabel status="completed" className="w-28 shrink-0" />
-                <span className="text-dna-ivory">Research newsletter tools</span>
+                <span className="text-dna-ink">Research newsletter tools</span>
               </div>
               <span className="ml-[5px] h-4 w-px bg-dna-line-strong" aria-hidden />
               <div className="flex items-center gap-3">
                 <TaskStatusLabel status="queued" className="w-28 shrink-0" />
-                <span className="min-w-0 text-dna-ivory">
+                <span className="min-w-0 text-dna-ink">
                   Plan the first issue <span className="text-dna-titanium">· After: Research newsletter tools</span>
                 </span>
               </div>
               <span className="ml-[5px] h-4 w-px bg-dna-line-strong" aria-hidden />
               <div className="flex items-center gap-3">
                 <TaskStatusLabel status="pending" className="w-28 shrink-0" />
-                <span className="min-w-0 text-dna-ivory">
+                <span className="min-w-0 text-dna-ink">
                   Write the first issue <span className="font-medium text-dna-amber">· Waiting for: Plan the first issue</span>
                 </span>
               </div>
             </div>
             <p className="mt-4 text-dna-xs text-dna-titanium">
-              Priority is text: <span className="dna-figure font-semibold text-dna-ivory">URGENT</span> ·{" "}
-              <span className="dna-figure text-dna-ivory">HIGH</span> · <span className="dna-figure">MEDIUM</span> ·{" "}
-              <span className="dna-figure">LOW</span>. Attempts read <span className="dna-figure text-dna-ivory">2/3</span>.
+              Priority is text: <span className="dna-figure font-semibold text-dna-ink">URGENT</span> ·{" "}
+              <span className="dna-figure text-dna-ink">HIGH</span> · <span className="dna-figure">MEDIUM</span> ·{" "}
+              <span className="dna-figure">LOW</span>. Attempts read <span className="dna-figure text-dna-ink">2/3</span>.
             </p>
           </article>
 
@@ -553,7 +553,7 @@ export default function DesignPreviewPage() {
             <Subhead>System health: only what the app can know today</Subhead>
             <ul className="grid gap-4 md:grid-cols-3">
               <li className="flex flex-col gap-1 text-dna-xs">
-                <span className="flex items-center gap-2 font-medium text-dna-ivory">
+                <span className="flex items-center gap-2 font-medium text-dna-ink">
                   <HealthMark state="ready" /> Ready
                 </span>
                 <span className="text-dna-titanium">
@@ -644,8 +644,8 @@ export default function DesignPreviewPage() {
       <Section
         id="translucency"
         eyebrow="11a · Translucency"
-        title="Frosted ceramic, smoked obsidian"
-        intro="The frame is frosted, translucent ceramic polymer and the displays are smoked obsidian, over a quiet environment drawn from the Meridian's construction. While AI work is really in progress, sapphire light glows through the material from behind. Choose a level and look at the compositions below; the same switch is on the real Settings page."
+        title="Frosted ceramic, champagne displays"
+        intro="The frame is frosted, translucent ceramic polymer and the displays are translucent champagne white, over a quiet environment drawn from the Meridian's construction. While AI work is really in progress, sapphire light glows through the material from behind. Choose a level and look at the compositions below; the same switch is on the real Settings page."
       >
         <div className="flex flex-col gap-8">
           <TranslucencySwitch legend="Translucency level (saved in this browser)" />
@@ -665,7 +665,7 @@ export default function DesignPreviewPage() {
                   <th scope="col" className="py-2 font-medium">Environment</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-dna-line-faint text-dna-ivory">
+              <tbody className="divide-y divide-dna-line-faint text-dna-ink">
                 {TRANSLUCENCY_LEVELS.map((level) => {
                   const t = TRANSLUCENCY[level];
                   const worst = (surface: "rail" | "topBar" | "display") =>
@@ -737,7 +737,7 @@ export default function DesignPreviewPage() {
                     >
                       {group.tag}
                     </span>
-                    <span className="text-dna-sm font-semibold text-dna-ivory">{p.title}</span>
+                    <span className="text-dna-sm font-semibold text-dna-ink">{p.title}</span>
                     <span className="text-dna-xs text-dna-titanium">{p.why}</span>
                     {p.visual ?? null}
                   </li>
@@ -760,8 +760,8 @@ export default function DesignPreviewPage() {
 
       <footer className="flex flex-col gap-2 border-t border-dna-line-faint pt-8 text-dna-xs text-dna-titanium">
         <span>
-          Spec: <span className="dna-figure text-dna-ivory">docs/design/design-language.md</span> · Brief:{" "}
-          <span className="dna-figure text-dna-ivory">docs/design/2040-design-brief.md</span>
+          Spec: <span className="dna-figure text-dna-ink">docs/design/design-language.md</span> · Brief:{" "}
+          <span className="dna-figure text-dna-ink">docs/design/2040-design-brief.md</span>
         </span>
         <span>Reserved for later phases, deliberately not drawn: memory, learning, integrations, autonomy levels, money budgets.</span>
       </footer>
@@ -804,7 +804,7 @@ function StateMatrix() {
           <tbody>
             {controls.map((control) => (
               <tr key={control.name}>
-                <th scope="row" className="pr-4 align-middle font-medium text-dna-ivory">
+                <th scope="row" className="pr-4 align-middle font-medium text-dna-ink">
                   {control.name}
                 </th>
                 {states.map(([state, attrs]) => (
@@ -902,7 +902,7 @@ const PROPOSAL_GROUPS: { status: string; tag: string; open: boolean; items: Prop
         visual: (
           <div className="dna-surface-overlay mt-2 flex flex-col gap-2 rounded-dna-overlay p-3 text-dna-xs" aria-hidden>
             <span className="rounded-dna-control px-3 py-2 text-dna-titanium ring-1 ring-dna-line-strong ring-inset">Go to…</span>
-            <span className="px-3 text-dna-ivory">Agents · Researcher</span>
+            <span className="px-3 text-dna-ink">Agents · Researcher</span>
             <span className="px-3 text-dna-titanium">Projects · Community newsletter</span>
           </div>
         ),

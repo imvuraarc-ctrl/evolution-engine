@@ -49,7 +49,7 @@ export function ContextGauge({ reading, size = 132 }: { reading: ContextReading;
             <path d={arcPath(17, START, START + SWEEP)} stroke="var(--color-dna-oxide)" strokeWidth={3} vectorEffect="non-scaling-stroke" strokeLinecap="round" />
           ) : (
             <>
-              <path d={arcPath(17, START, inputEnd)} stroke="var(--color-dna-ivory)" strokeWidth={3} vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+              <path d={arcPath(17, START, inputEnd)} stroke="var(--color-dna-ink)" strokeWidth={3} vectorEffect="non-scaling-stroke" strokeLinecap="round" />
               <path d={arcPath(17, inputEnd + 2, replyEnd)} stroke="var(--color-dna-titanium)" strokeWidth={3} strokeDasharray="1.2 1.4" vectorEffect="non-scaling-stroke" />
             </>
           )}
@@ -58,12 +58,12 @@ export function ContextGauge({ reading, size = 132 }: { reading: ContextReading;
           ) : null}
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center" aria-hidden>
-          <span className={cn("dna-figure text-dna-sm font-medium", refused ? "text-dna-oxide" : "text-dna-ivory")}>{fmt(input)}</span>
+          <span className={cn("dna-figure text-dna-sm font-medium", refused ? "text-dna-oxide" : "text-dna-ink")}>{fmt(input)}</span>
           <span className="dna-figure text-dna-xs text-dna-titanium">/ {fmt(window)}</span>
         </div>
       </div>
       <figcaption className="flex flex-col items-center gap-1 text-dna-xs" aria-hidden>
-        <span className={cn("font-medium", refused ? "text-dna-oxide" : shortened ? "text-dna-amber" : "text-dna-ivory")}>{state}</span>
+        <span className={cn("font-medium", refused ? "text-dna-oxide" : shortened ? "text-dna-amber" : "text-dna-ink")}>{state}</span>
         <span className="dna-figure text-dna-titanium">{refused ? "reply · none" : `reply room · ${fmt(reply)}`}</span>
       </figcaption>
     </figure>
@@ -86,7 +86,7 @@ export function ContextBar({ reading }: { reading: ContextReading }) {
     <span className="flex min-w-0 items-center gap-2" role="img" aria-label={`Context ${fmt(input)} of ${fmt(window)} tokens${shortened ? ", shortened" : ""}`}>
       <span className="relative h-1.5 w-20 shrink-0 overflow-hidden rounded-full ring-1 ring-dna-line-strong ring-inset">
         <span
-          className={cn("absolute inset-y-0 left-0", refused ? "bg-dna-oxide" : "bg-dna-ivory")}
+          className={cn("absolute inset-y-0 left-0", refused ? "bg-dna-oxide" : "bg-dna-ink")}
           style={{ width: `${refused ? 100 : inputPct}%` }}
         />
         <span
@@ -121,7 +121,7 @@ export function RateGauge({ used, limit = 8 }: { used: number; limit?: number })
             <line
               key={i}
               {...line(deg, 15, 19.5)}
-              stroke={filled ? (attention ? "var(--color-dna-amber)" : "var(--color-dna-ivory)") : "var(--color-dna-line-strong)"}
+              stroke={filled ? (attention ? "var(--color-dna-amber)" : "var(--color-dna-ink)") : "var(--color-dna-line-strong)"}
               strokeWidth={filled ? 3 : 1.25}
               strokeLinecap="round"
               vectorEffect="non-scaling-stroke"
@@ -130,7 +130,7 @@ export function RateGauge({ used, limit = 8 }: { used: number; limit?: number })
         })}
       </svg>
       <div className="flex flex-col" aria-hidden>
-        <span className="dna-figure text-dna-sm text-dna-ivory">
+        <span className="dna-figure text-dna-sm text-dna-ink">
           {used} / {limit}
         </span>
         <span className={cn("text-dna-xs", attention ? "font-medium text-dna-amber" : "text-dna-titanium")}>{word}</span>
@@ -148,7 +148,7 @@ export function BudgetGauge({ used, limit }: { used: number; limit: number }) {
   return (
     <div className="flex min-w-0 flex-col gap-2" role="img" aria-label={`${fmt(used)} of ${fmt(limit)} tokens used today. ${word}.`}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1" aria-hidden>
-        <span className="dna-figure text-dna-xs text-dna-ivory">
+        <span className="dna-figure text-dna-xs text-dna-ink">
           {fmt(used)} <span className="text-dna-titanium">/ {fmt(limit)}</span>
         </span>
         <span
@@ -162,7 +162,7 @@ export function BudgetGauge({ used, limit }: { used: number; limit: number }) {
       </div>
       <span className="relative block h-1.5 overflow-hidden rounded-full ring-1 ring-dna-line-strong ring-inset" aria-hidden>
         <span
-          className={cn("absolute inset-y-0 left-0", state === "error" ? "bg-dna-oxide" : state === "attention" ? "bg-dna-amber" : "bg-dna-ivory")}
+          className={cn("absolute inset-y-0 left-0", state === "error" ? "bg-dna-oxide" : state === "attention" ? "bg-dna-amber" : "bg-dna-ink")}
           style={{ width: `${fraction * 100}%` }}
         />
         {[0.25, 0.5, 0.75].map((f) => (

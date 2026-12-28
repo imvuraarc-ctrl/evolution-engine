@@ -60,7 +60,7 @@ describe("shaping a building", () => {
   });
   it("lights exactly one window for each post, whatever the look", () => {
     const source = readFileSync(new URL("../app/design-preview/build/_components/building.tsx", import.meta.url), "utf8");
-    assert.match(source, /fill=\{i < posts \? DNA_COLORS\.gold/);
+    assert.match(source, /fill=\{i < posts \? NIGHT_COLORS\.gold/);
   });
 });
 

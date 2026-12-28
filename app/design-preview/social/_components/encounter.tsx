@@ -43,12 +43,12 @@ export function EncounterPreview() {
                 aria-hidden="true"
                 className={cn(
                   "flex size-5 shrink-0 items-center justify-center rounded-full ring-1 ring-inset",
-                  done ? "bg-dna-ivory ring-dna-ivory" : current ? "ring-dna-gold" : "ring-dna-line-strong",
+                  done ? "bg-dna-ink ring-dna-ink" : current ? "ring-dna-gold" : "ring-dna-line-strong",
                 )}
               >
                 {done ? <span className="size-1.5 rounded-full bg-dna-base" /> : current ? <span className="size-1.5 rounded-full bg-dna-gold" /> : null}
               </span>
-              <span className={cn(done || current ? "text-dna-ivory" : "text-dna-titanium")}>
+              <span className={cn(done || current ? "text-dna-ink" : "text-dna-titanium")}>
                 {label}
                 <span className="sr-only">{done ? " (done)" : current ? " (now)" : ""}</span>
               </span>
@@ -62,17 +62,17 @@ export function EncounterPreview() {
           <h3 id="enc-them" className="dna-eyebrow">
             {introduced ? "Tomás · The Print Room" : "Someone, anonymous until you both say yes"}
           </h3>
-          <p className="text-dna-sm text-dna-ivory">{ENCOUNTER.summary}</p>
+          <p className="text-dna-sm text-dna-ink">{ENCOUNTER.summary}</p>
           <p className="text-dna-xs text-dna-titanium">Their answer: {them === "waiting" ? "not yet" : them === "yes" ? "yes" : "expired"}</p>
         </section>
         <section aria-labelledby="enc-you" className="flex flex-col gap-2 rounded-dna-control p-4 ring-1 ring-dna-line-faint ring-inset">
           <h3 id="enc-you" className="dna-eyebrow">{introduced ? "You · they can now see your Room" : "What they would see about you"}</h3>
-          <p className="text-dna-sm text-dna-ivory">{ENCOUNTER.yourSummary}</p>
+          <p className="text-dna-sm text-dna-ink">{ENCOUNTER.yourSummary}</p>
           <p className="text-dna-xs text-dna-titanium">Written by your engine on your machine, approved by you. No name, Room or photo.</p>
         </section>
       </div>
 
-      <p role="status" className="text-dna-sm text-dna-ivory">
+      <p role="status" className="text-dna-sm text-dna-ink">
         {status}
       </p>
 

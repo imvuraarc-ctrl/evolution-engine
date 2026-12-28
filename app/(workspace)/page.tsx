@@ -25,12 +25,12 @@ export const metadata: Metadata = {
  */
 export default function HomePage({ searchParams }: PageProps<"/">) {
   return (
-    <div data-display="obsidian" className="flex flex-col gap-12">
+    <div data-display="champagne" className="flex flex-col gap-12">
       <Suspense fallback={<FeedSkeleton />}>
         <HomeFeed searchParams={searchParams} />
       </Suspense>
       <section aria-labelledby="glance-title" className="flex flex-col gap-4">
-        <h2 id="glance-title" className="font-dna-serif text-dna-xl font-medium text-dna-ivory">
+        <h2 id="glance-title" className="font-dna-serif text-dna-xl font-medium text-dna-ink">
           Your workspace
         </h2>
         <Suspense fallback={<GlanceSkeleton />}>
@@ -58,7 +58,7 @@ async function HomeFeed({ searchParams }: { searchParams: PageProps<"/">["search
       <div className="flex min-w-0 flex-col gap-5">
         <header>
           <p className="dna-eyebrow">Home</p>
-          <h1 className="mt-2 font-dna-serif text-dna-2xl font-medium text-dna-ivory md:text-dna-3xl">{greeting(new Date())}</h1>
+          <h1 className="mt-2 font-dna-serif text-dna-2xl font-medium text-dna-ink md:text-dna-3xl">{greeting(new Date())}</h1>
           <p className="mt-2 max-w-xl text-dna-sm text-dna-titanium">
             Your posts and what the engine noticed, most relevant to your work first. The engine works inside your workspace on its own, with Undo; anything that leaves this machine waits for your yes. The feed ends when you’re up to date.
           </p>
@@ -100,7 +100,7 @@ async function HomeFeed({ searchParams }: { searchParams: PageProps<"/">["search
           ))}
           <li className="flex flex-col items-center gap-3 py-6 text-center">
             <Meridian size={24} ticks={false} />
-            <p className="font-dna-serif text-dna-lg text-dna-ivory">{feed.items.length === 0 ? "Nothing here yet" : "You’re up to date"}</p>
+            <p className="font-dna-serif text-dna-lg text-dna-ink">{feed.items.length === 0 ? "Nothing here yet" : "You’re up to date"}</p>
             {feed.items.length === 0 ? <p className="max-w-sm text-dna-sm text-dna-titanium">Share a thought, a photo or something you finished. The engine’s notes appear here too.</p> : null}
             {feed.earlierCount > 0 ? (
               <Link href="/?earlier=1#feed" className="dna-btn dna-btn-quiet px-3 py-1.5 text-dna-sm">
@@ -137,7 +137,7 @@ function EngineHeartbeat({ engine }: { engine: TodayFacts["engine"] }) {
         <p>
           Engine running{health.lastBeatAt ? (
             <>
-              {" "}· checked <span className="font-dna-mono text-dna-ivory tabular-nums">{clock(health.lastBeatAt)}</span>
+              {" "}· checked <span className="font-dna-mono text-dna-ink tabular-nums">{clock(health.lastBeatAt)}</span>
             </>
           ) : null}
         </p>
@@ -154,7 +154,7 @@ function EngineHeartbeat({ engine }: { engine: TodayFacts["engine"] }) {
       )}
       {engine.lastLook ? (
         <p>
-          <span className="font-dna-mono text-dna-ivory tabular-nums">{clock(engine.lastLook.at)}</span> {engine.lastLook.text}
+          <span className="font-dna-mono text-dna-ink tabular-nums">{clock(engine.lastLook.at)}</span> {engine.lastLook.text}
         </p>
       ) : null}
     </div>
@@ -174,7 +174,7 @@ function TodayGrid({ today }: { today: TodayFacts }) {
     <aside aria-label="Today" className="grid grid-cols-2 gap-2 lg:hidden">
       {todayRows(today).map(([label, value]) => (
         <span key={label} className="rounded-dna-control bg-dna-raised px-3 py-2 ring-1 ring-dna-line-faint ring-inset last:col-span-2">
-          <span className="block font-dna-mono text-dna-sm text-dna-ivory tabular-nums">{value}</span>
+          <span className="block font-dna-mono text-dna-sm text-dna-ink tabular-nums">{value}</span>
           <span className="block text-dna-xs text-dna-titanium">{label}</span>
         </span>
       ))}
@@ -187,34 +187,34 @@ function TodayPanel({ today }: { today: TodayFacts }) {
   return (
     <aside aria-labelledby="today-title" className="hidden lg:block">
       <div className="dna-surface-raised sticky top-24 rounded-dna-card p-5">
-        <h2 id="today-title" className="text-dna-md font-semibold text-dna-ivory">
+        <h2 id="today-title" className="text-dna-md font-semibold text-dna-ink">
           Today
         </h2>
         <dl className="mt-3 flex flex-col gap-3">
           {todayRows(today).map(([label, value]) => (
             <div key={label}>
               <dt className="text-dna-xs text-dna-titanium">{label}</dt>
-              <dd className="font-dna-mono text-dna-md text-dna-ivory tabular-nums">{value}</dd>
+              <dd className="font-dna-mono text-dna-md text-dna-ink tabular-nums">{value}</dd>
             </div>
           ))}
         </dl>
         <p className="mt-4 border-t border-dna-line-faint pt-3 text-dna-xs text-dna-titanium">
           Engine budget today{" "}
-          <span className="font-dna-mono text-dna-ivory tabular-nums">
+          <span className="font-dna-mono text-dna-ink tabular-nums">
             {fmt(e.tokens)} / {fmt(e.limit)}
           </span>
         </p>
         <p className="mt-2 text-dna-xs text-dna-titanium">
           {e.paused ? (
             <>
-              <span className="font-medium text-dna-ivory">Engine paused</span> ·{" "}
+              <span className="font-medium text-dna-ink">Engine paused</span> ·{" "}
               <Link href="/settings#engine" className="underline decoration-dna-line-strong underline-offset-[3px]">
                 turn it back on
               </Link>
             </>
           ) : e.nextCheckIn ? (
             <>
-              Next check-in <span className="font-dna-mono text-dna-ivory tabular-nums">{e.nextCheckIn}</span>
+              Next check-in <span className="font-dna-mono text-dna-ink tabular-nums">{e.nextCheckIn}</span>
               {e.quiet ? ` · quiet hours ${e.quiet}` : ""}
             </>
           ) : (

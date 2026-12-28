@@ -26,7 +26,7 @@ export function PrivateChip() {
 export function WhyLine({ why }: { why: string }) {
   return (
     <details className="group mt-3 text-dna-xs text-dna-titanium">
-      <summary className="w-fit cursor-pointer rounded-dna-tag underline decoration-dna-line-strong underline-offset-[3px] hover:text-dna-ivory">
+      <summary className="w-fit cursor-pointer rounded-dna-tag underline decoration-dna-line-strong underline-offset-[3px] hover:text-dna-ink">
         Why am I seeing this?
       </summary>
       <p className="mt-1.5 text-dna-titanium">{why}</p>
@@ -46,11 +46,11 @@ export function ConfidenceGauge({ level }: { level: Confidence }) {
     <span className="inline-flex items-center gap-2 text-dna-xs text-dna-titanium">
       <span aria-hidden className="flex gap-0.5">
         {[1, 2, 3].map((step) => (
-          <span key={step} className={cn("h-2 w-3 rounded-[1px]", step <= c.steps ? "bg-dna-ivory" : "ring-1 ring-dna-line-strong ring-inset")} />
+          <span key={step} className={cn("h-2 w-3 rounded-[1px]", step <= c.steps ? "bg-dna-ink" : "ring-1 ring-dna-line-strong ring-inset")} />
         ))}
       </span>
       <span>
-        How sure: <span className="font-medium text-dna-ivory">{CONFIDENCE_LABELS[level]}</span> · {c.detail}
+        How sure: <span className="font-medium text-dna-ink">{CONFIDENCE_LABELS[level]}</span> · {c.detail}
       </span>
     </span>
   );
@@ -61,7 +61,7 @@ export function EngineLabel({ when, kind }: { when: string; kind: string }) {
   return (
     <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-dna-xs">
       <Meridian size={14} ticks={false} />
-      <span className="font-semibold tracking-wide text-dna-ivory uppercase">Engine</span>
+      <span className="font-semibold tracking-wide text-dna-ink uppercase">Engine</span>
       <span className="text-dna-titanium">
         · {kind} · {when}
       </span>
@@ -80,11 +80,11 @@ export function Sources({ title = "Why: drawn from", sources }: { title?: string
         {sources.map((s, index) => (
           <li key={`${s.kind}-${index}`} className="text-dna-xs">
             {s.href ? (
-              <Link href={s.href} className="text-dna-ivory underline decoration-dna-line-strong underline-offset-[3px] hover:decoration-dna-ivory">
+              <Link href={s.href} className="text-dna-ink underline decoration-dna-line-strong underline-offset-[3px] hover:decoration-dna-ink">
                 {s.label}
               </Link>
             ) : (
-              <span className="text-dna-ivory">{s.label}</span>
+              <span className="text-dna-ink">{s.label}</span>
             )}
             <span className="text-dna-titanium"> · {s.kind}</span>
           </li>

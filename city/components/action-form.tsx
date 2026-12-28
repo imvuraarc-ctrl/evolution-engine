@@ -64,7 +64,7 @@ export function ItemButton({ action, values, label, about, sure }: { action: For
         <button type="button" onClick={() => setAsking(true)} aria-label={`${label}: ${about}`} className={quiet}>{label}</button>
       ) : (
         <>
-          {sure ? <span id={question} className="px-2.5 text-dna-sm text-dna-ivory">{sure}</span> : null}
+          {sure ? <span id={question} className="px-2.5 text-dna-sm text-dna-ink">{sure}</span> : null}
           <button type="submit" disabled={busy} aria-describedby={sure ? question : undefined} aria-label={`${label}: ${about}`} className={sure ? secondary : quiet}>{label}</button>
           {sure ? <button ref={cancel} type="button" onClick={() => setAsking(false)} className={quiet}>Cancel</button> : null}
         </>

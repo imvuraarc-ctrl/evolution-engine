@@ -8,7 +8,7 @@ import { TabBar } from "@/components/shell/top-nav";
 /**
  * The console: a frosted ceramic top bar (with the destinations and the
  * Companion) over a quiet environment, with the page set into it as an
- * obsidian display. On phones the destinations move to a tab bar at the bottom.
+ * champagne display. On phones the destinations move to a tab bar at the bottom.
  */
 export default function WorkspaceLayout({ children }: LayoutProps<"/">) {
   return (

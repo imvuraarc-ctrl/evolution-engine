@@ -86,7 +86,7 @@ export function StartupDemo() {
       >
         {phase === "idle" ? (
           <p className="max-w-sm text-center text-dna-sm text-dna-titanium">
-            Press <span className="text-dna-ivory">Play start-up</span> to see the first moment of a session.
+            Press <span className="text-dna-ink">Play start-up</span> to see the first moment of a session.
           </p>
         ) : (
           <>
@@ -94,7 +94,7 @@ export function StartupDemo() {
             <StartupResults checks={checks} animate={animate} />
           </>
         )}
-        <span className="absolute top-3 left-3 rounded-dna-tag px-2 py-0.5 text-dna-xs font-medium text-dna-ivory ring-1 ring-dna-line-strong ring-inset">
+        <span className="absolute top-3 left-3 rounded-dna-tag px-2 py-0.5 text-dna-xs font-medium text-dna-ink ring-1 ring-dna-line-strong ring-inset">
           Sample results: this preview runs no checks
         </span>
         {animate ? <span className="absolute right-3 bottom-3 text-dna-xs text-dna-titanium">Click or press any key to skip</span> : null}
@@ -108,7 +108,7 @@ export function StartupDemo() {
             type="checkbox"
             checked={failure}
             onChange={(event) => setFailure(event.target.checked)}
-            className="size-5 cursor-pointer appearance-none rounded-[4px] bg-center bg-no-repeat ring-1 ring-dna-line-strong ring-inset transition-opacity duration-150 checked:bg-dna-ivory checked:bg-[url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 20%22%3E%3Cpath d=%22M5.5 10.5l3 3 6-7%22 fill=%22none%22 stroke=%22%230d0e11%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E')] checked:ring-dna-ivory"
+            className="size-5 cursor-pointer appearance-none rounded-[4px] bg-center bg-no-repeat ring-1 ring-dna-line-strong ring-inset transition-opacity duration-150 checked:bg-dna-ink checked:bg-[url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 20%22%3E%3Cpath d=%22M5.5 10.5l3 3 6-7%22 fill=%22none%22 stroke=%22%230d0e11%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E')] checked:ring-dna-ink"
           />
           Show a failed check
         </label>

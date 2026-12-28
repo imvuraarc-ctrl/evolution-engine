@@ -17,7 +17,7 @@ export function ReportForm({ kind, id, about, categories }: { kind: "room" | "po
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="id" value={id} />
       <div>
-        <label htmlFor={`category-${id}`} className="mb-1.5 block text-dna-sm font-medium text-dna-ivory">What is wrong?</label>
+        <label htmlFor={`category-${id}`} className="mb-1.5 block text-dna-sm font-medium text-dna-ink">What is wrong?</label>
         <select id={`category-${id}`} name="category" defaultValue="" autoFocus className={cn(control, "h-11")}>
           <option value="" disabled>Choose one</option>
           {Object.entries(categories).map(([value, label]) => <option key={value} value={value}>{label}</option>)}

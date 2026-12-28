@@ -14,9 +14,9 @@ export default function BuildPreviewPage() {
       <header>
         <div className="flex flex-wrap items-center gap-4">
           <Meridian size={40} label="Evo Engine mark" />
-          <p className="rounded-dna-tag px-2 py-0.5 text-dna-xs font-medium text-dna-ivory ring-1 ring-dna-line-strong ring-inset">Concept preview · sample people, not real · nothing is saved or sent</p>
+          <p className="rounded-dna-tag px-2 py-0.5 text-dna-xs font-medium text-dna-ink ring-1 ring-dna-line-strong ring-inset">Concept preview · sample people, not real · nothing is saved or sent</p>
         </div>
-        <h1 className="mt-4 font-dna-serif text-dna-2xl font-medium text-balance text-dna-ivory md:text-dna-3xl">Build a place that’s yours</h1>
+        <h1 className="mt-4 font-dna-serif text-dna-2xl font-medium text-balance text-dna-ink md:text-dna-3xl">Build a place that’s yours</h1>
         <p className="mt-3 max-w-2xl text-dna-sm text-dna-titanium">Shape your building, arrange your Room, then make something from another person’s method.</p>
       </header>
       <BuildTabs />

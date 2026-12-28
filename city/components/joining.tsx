@@ -63,7 +63,7 @@ export function ConfirmLink() {
     <>
       <PageTitle>Is this you?</PageTitle>
       <Lead>
-        Sign in as <span className="break-all text-dna-ivory">{link.email}</span>. If you didn’t ask for this, close this page.
+        Sign in as <span className="break-all text-dna-ink">{link.email}</span>. If you didn’t ask for this, close this page.
       </Lead>
       <div className="mt-6 flex flex-col items-start gap-4">
         <button
@@ -93,7 +93,7 @@ export function TwoQuestions() {
       <Lead>We check your answers, then drop them. We keep only that you passed, and when.</Lead>
       <form {...form} noValidate className="mt-6 flex flex-col gap-6">
         <fieldset>
-          <legend className="mb-1.5 text-dna-sm font-medium text-dna-ivory">When were you born?</legend>
+          <legend className="mb-1.5 text-dna-sm font-medium text-dna-ink">When were you born?</legend>
           <div className="grid grid-cols-[1fr_1fr_1.4fr] gap-3">
             {(["month", "day", "year"] as const).map((name) => (
               <div key={name}>
@@ -104,7 +104,7 @@ export function TwoQuestions() {
           </div>
         </fieldset>
         <div>
-          <label htmlFor="state" className="mb-1.5 block text-dna-sm font-medium text-dna-ivory">Where do you live?</label>
+          <label htmlFor="state" className="mb-1.5 block text-dna-sm font-medium text-dna-ink">Where do you live?</label>
           <select id="state" name="state" defaultValue="" className={cn(control, "h-11")}>
             <option value="" disabled>Choose a state</option>
             {STATES.map((s) => <option key={s}>{s}</option>)}
@@ -154,7 +154,7 @@ export function ChooseName() {
         <div>
           <h2 className="text-dna-sm font-medium text-dna-titanium">What others will see</h2>
           <div className="dna-surface-raised mt-3 rounded-dna-card p-5">
-            <p className="font-dna-serif text-dna-lg font-medium break-words text-dna-ivory">{name.trim() || "Room name"}</p>
+            <p className="font-dna-serif text-dna-lg font-medium break-words text-dna-ink">{name.trim() || "Room name"}</p>
             <p className="mt-1 text-dna-sm break-all text-dna-titanium">@{handle || "handle"}</p>
             <p className="mt-4 text-dna-sm text-dna-titanium">No story yet.</p>
           </div>

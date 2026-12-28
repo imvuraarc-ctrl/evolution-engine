@@ -54,7 +54,7 @@ export async function EngineSettings() {
         agents={agents.filter((a) => a.status === "active").map((a) => ({ id: a.id, name: a.name }))}
       />
       <section aria-labelledby="support-title" className="dna-surface-raised rounded-dna-card p-5">
-        <h3 id="support-title" className="text-dna-md font-semibold text-dna-ivory">
+        <h3 id="support-title" className="text-dna-md font-semibold text-dna-ink">
           If things feel heavy
         </h3>
         <p className="mt-1 text-dna-xs text-dna-titanium">
