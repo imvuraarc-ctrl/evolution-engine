@@ -173,7 +173,7 @@ describe("Console 2050 boundaries", () => {
   });
 
   it("no console brand name appears in code, assets, file names or tests", () => {
-    const brand = /dreamcast|\bsega\b|visual ?memory unit|\bvmu\b/i;
+    const brand = /dreamcast|\bsega\b|visual ?memory unit|\bvmu\b|\bminecraft\b|\bmojang\b|\bthe sims\b|\bmaxis\b/i;
     const scanned = ["app", "components", "lib", "server", "e2e", "tests", "public", "city/app", "city/components", "city/server", "city/e2e", "city/tests"]
       .map((dir) => path.join(root, dir))
       .filter((dir) => { try { return statSync(dir).isDirectory(); } catch { return false; } })

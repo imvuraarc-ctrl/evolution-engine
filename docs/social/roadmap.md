@@ -36,6 +36,8 @@ The owner approved [roadmap-proposal-2026-12-13.md](roadmap-proposal-2026-12-13.
 
 The tables below are the earlier approved order (2026-12-11), kept for the record.
 
+The plan for Phase 6 is written and **waiting for the owner's approval**: [phase-6-plan.md](phase-6-plan.md).
+
 ## Owner decision (2026-12-27): no lawyer review
 
 A lawyer's review is no longer a step or a launch gate. Everything the law itself asks for stays in the plan
