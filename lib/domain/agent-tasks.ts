@@ -147,6 +147,16 @@ export function canCancel(task: Pick<AgentTask, "status">): boolean {
   return task.status === "pending" || task.status === "queued";
 }
 
+/** The person may tick off a task they did themselves, unless an agent is on it or it belongs to a coordination. */
+export function canMarkDone(task: Pick<AgentTask, "status" | "coordinationId">): boolean {
+  return task.coordinationId === null && (task.status === "pending" || task.status === "queued" || task.status === "failed");
+}
+
+/** Ticked off by the person: completed without an agent's result. */
+export function wasMarkedDone(task: Pick<AgentTask, "status" | "result" | "coordinationId">): boolean {
+  return task.status === "completed" && task.coordinationId === null && task.result === null;
+}
+
 export function canRetry(task: Pick<AgentTask, "status" | "attempts">): boolean {
   return task.status === "failed" && task.attempts < TASK_LIMITS.maxAttempts;
 }

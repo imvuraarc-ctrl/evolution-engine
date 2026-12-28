@@ -21,6 +21,7 @@ import {
   snoozeSuggestionAction,
   undoActionAction,
 } from "@/app/(workspace)/engine-actions";
+import { markTaskDoneAction, reopenTaskAction } from "@/app/(workspace)/agents/actions";
 import { ConfidenceGauge, EngineLabel, humanEdge, machineEdge, PrivateChip, Sources, WhyLine, type SourceLink } from "./parts";
 
 /* ---------------- view models (built on the server, real data only) ---------------- */
@@ -38,7 +39,7 @@ export type PostView = {
   why: string;
 };
 export type SuggestionView = { id: string; body: string; when: string; confidence: Confidence; doIt: string | null; sources: SourceLink[]; why: string };
-export type ActionView = { id: string; tier: "autonomous" | "policy"; summary: string; reason: string; when: string; rule: string | null; sources: SourceLink[]; canUndo: boolean; undone: boolean; why: string };
+export type ActionView = { id: string; tier: "autonomous" | "policy"; summary: string; reason: string; when: string; rule: string | null; sources: SourceLink[]; canUndo: boolean; undone: boolean; /** The task it created, while the owner can tick it off or reopen it. */ task: { id: string; done: boolean } | null; why: string };
 export type ApprovalView = { id: string; summary: string; reason: string; leavesMachine: boolean; when: string; status: string; outcome: string | null; sources: SourceLink[]; why: string };
 
 /** Runs a Server Action with pending state, a toast, and a refresh of the page's data. */
@@ -271,12 +272,30 @@ export function ActionCard({ action }: { action: ActionView }) {
               Redo
             </button>
           </p>
-        ) : action.canUndo ? (
-          <button type="button" disabled={pending} onClick={() => run(() => undoActionAction(action.id))} className="dna-btn dna-btn-secondary px-3.5 py-2 text-dna-sm">
-            <Icon name="refresh" className="size-4" />
-            Undo
-          </button>
-        ) : null}
+        ) : action.task?.done ? (
+          <p role="status" className="flex flex-wrap items-center gap-x-2 text-dna-sm text-dna-ivory">
+            <Icon name="check" className="size-4" />
+            You finished this.
+            <button type="button" disabled={pending} onClick={() => run(() => reopenTaskAction(action.task!.id))} className="underline decoration-dna-line-strong underline-offset-[3px]">
+              Reopen
+            </button>
+          </p>
+        ) : (
+          <>
+            {action.task ? (
+              <button type="button" disabled={pending} onClick={() => run(() => markTaskDoneAction(action.task!.id))} className="dna-btn dna-btn-secondary px-3.5 py-2 text-dna-sm">
+                <Icon name="check" className="size-4" />
+                I’ve done this
+              </button>
+            ) : null}
+            {action.canUndo ? (
+              <button type="button" disabled={pending} onClick={() => run(() => undoActionAction(action.id))} className="dna-btn dna-btn-secondary px-3.5 py-2 text-dna-sm">
+                <Icon name="refresh" className="size-4" />
+                Undo
+              </button>
+            ) : null}
+          </>
+        )}
         {action.tier === "autonomous" ? (
           never ? (
             <p role="status" className="text-dna-xs text-dna-titanium">
@@ -289,7 +308,7 @@ export function ActionCard({ action }: { action: ActionView }) {
           )
         ) : null}
       </div>
-      <p className="mt-3 text-dna-xs text-dna-titanium">{action.canUndo || action.undone ? "Logged in Activity with its reason · undoable for 7 days" : "Logged in Activity with its reason"}</p>
+      <p className="mt-3 text-dna-xs text-dna-titanium">{(action.canUndo && !action.task?.done) || action.undone ? "Logged in Activity with its reason · undoable for 7 days" : "Logged in Activity with its reason"}</p>
       <WhyLine why={action.why} />
     </article>
   );

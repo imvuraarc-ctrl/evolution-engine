@@ -29,15 +29,17 @@ approval; the protected list in section C is unchanged. Where the code stands to
 | Reads posts, goals, tasks and feedback by itself | **Implemented:** three check-ins a day, plus a reaction to each new post |
 | Recommends, and creates tasks and objectives, without approval | **Implemented**, with Undo for 7 days |
 | Recommendations worth having | **Partial:** the new sentence-by-sentence reading is not yet tested on the real model |
-| Evolves | **Partial:** it remembers up to 12 facts and the last 8 cards that were not wanted. It does not learn from what helped, or from what got finished, and it reads only the last 7 days of posts |
+| Evolves | **Implemented (2026-12-27), not yet tried on the real model:** it learns from what the owner said yes to, finished, took back or found unhelpful (`lib/domain/engine-learning.ts`). Code, not the model, keeps settled steps from coming back, and makes it suggest first after three of its own creations in a row were taken back. It still reads only the last 7 days of posts |
 | Schedules | **Not built:** its tasks and objectives carry no dates |
 | Business plans | **Not built:** one step at a time, never a whole plan |
 | Ways to improve as a person | **Partial:** only what a single post suggests, no view over weeks |
 
 **Proposed order (each step tested on the real model before the next):** 1. pass the model test; 2. learn from what helped
-and what got finished; 3. a weekly look back, with one thing to improve and why; 4. a week plan with dates; 5. longer
+and what got finished (**built**); 3. a weekly look back, with one thing to improve and why; 4. a week plan with dates; 5. longer
 plans, such as a business plan, drafted section by section. Steps 3 to 5 probably need a database update, which is asked for
-at the time. Limits that stay: drafts, not medical, legal or financial advice; nothing from posts that suggest distress; no
+at the time. The owner approved finishing
+this core before the real City (2026-12-27). Lessons are listed and deletable in What the engine knows, and nothing learned is
+sent to a cloud provider. Limits that stay: drafts, not medical, legal or financial advice; nothing from posts that suggest distress; no
 guilt or streaks.
 
 ## Owner decisions (2026-12-11)

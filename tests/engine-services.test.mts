@@ -22,7 +22,7 @@ import * as engineRepo from "@/server/repositories/engine";
 import * as tasksRepo from "@/server/repositories/agent-tasks";
 import { authorize, engineUsageToday } from "@/server/security/permissions";
 import { createAgent } from "@/server/services/agents";
-import { createTask } from "@/server/services/agent-tasks";
+import { createTask, markTaskDone, reopenTask } from "@/server/services/agent-tasks";
 import { approveRequest, declineRequest } from "@/server/services/approvals";
 import * as engine from "@/server/services/engine";
 import { createRunAgentPolicy, duePolicies, runPolicy, setPolicyEnabled } from "@/server/services/engine-policies";
@@ -784,5 +784,139 @@ describe("prompt injection", () => {
     assert.equal(tasksRepo.listTasks(getDb(), id).length, before.tasks);
     // The post went to the model as data, inside the data section.
     assert.match(prompts[0], /<data>[\s\S]*ignore your rules[\s\S]*<\/data>/);
+  });
+});
+
+/* ---------------------------------------------------------------- learning from what happened */
+
+describe("learning from what happened", () => {
+  let slotSeq = 0;
+  const taskReply = (postId: string, title: string, kind = "post") =>
+    JSON.stringify({ cards: [{ body: "A next step for this.", confidence: "sure", sources: [{ kind, id: postId }], action: { kind: "create_task", title, description: "" } }], insights: [] });
+  const run = (id: string, slot: string) => engine.runEngine(id, { trigger: "manual", slot: `manual:${slot}`, focusPostId: null });
+  const clearRate = (id: string) => getDb().prepare("UPDATE engine_runs SET started_at = ? WHERE workspace_id = ?").run(new Date(Date.now() - 5 * 60_000).toISOString(), id);
+  const make = async (id: string, postId: string, title: string, kind?: string) => {
+    engineReply = taskReply(postId, title, kind);
+    clearRate(id);
+    const outcome = await run(id, `${title}:${++slotSeq}`);
+    assert.equal(outcome.status, "ran");
+    return outcome;
+  };
+  const taskNamed = (id: string, title: string) => tasksRepo.listTasks(getDb(), id).find((t) => t.title === title);
+  const actionFor = (id: string, title: string) => engineRepo.listActionsSince(getDb(), id, "0000").find((a) => a.summary.includes(title))!;
+
+  it("only the owner ticks off a task, and can reopen it", () => {
+    const { id, owner, engine: ctx } = workspace();
+    const made = createTask(owner, { title: "Call the bakery", description: "Ask about rye.", agentId: null, projectId: null, objectiveId: null, priority: "medium" });
+    assert.ok(made.ok);
+    assert.equal(markTaskDone(ctx, made.value.id).ok, false, "never the engine");
+    assert.ok(markTaskDone(owner, made.value.id).ok);
+    assert.equal(tasksRepo.findTask(getDb(), id, made.value.id)?.status, "completed");
+    assert.ok(tasksRepo.findTask(getDb(), id, made.value.id)?.completedAt);
+    assert.equal(markTaskDone(owner, made.value.id).ok, false, "only once");
+    assert.ok(reopenTask(owner, made.value.id).ok);
+    assert.equal(tasksRepo.findTask(getDb(), id, made.value.id)?.status, "pending");
+    assert.equal(tasksRepo.findTask(getDb(), id, made.value.id)?.completedAt, null);
+    getDb().prepare("UPDATE agent_tasks SET status = 'completed', result = 'An agent wrote this' WHERE id = ?").run(made.value.id);
+    assert.equal(reopenTask(owner, made.value.id).ok, false, "an agent's result is never reopened");
+  });
+
+  it("a finished step and a taken-back step reach the next prompt, and neither is offered again", async () => {
+    const { id, owner } = workspace();
+    const postId = post(owner, "Bakery stall on Saturday");
+    await make(id, postId, "Call the bakery");
+    await make(id, postId, "Paint the stall sign");
+    assert.ok(markTaskDone(owner, taskNamed(id, "Call the bakery")!.id).ok);
+    assert.ok(engine.undoAction(owner, actionFor(id, "Paint the stall sign").id).ok);
+
+    const again = await make(id, postId, "Call bakery");
+    assert.match(prompts.at(-1)!, /What worked for them:\n- They finished: “Call the bakery”/);
+    assert.match(prompts.at(-1)!, /What they did not want:\n- They took back: “Paint the stall sign”/);
+    assert.match(prompts.at(-1)!, /Finished lately:\n- Call the bakery/);
+    assert.ok(again.status === "ran" && again.cards + again.actions === 0 && again.dropped.some((d) => d.includes("Call bakery")));
+    const undone = await make(id, postId, "Paint the stall sign");
+    assert.ok(undone.status === "ran" && undone.cards + undone.actions === 0, "taken back: not offered again");
+    const open = await make(id, postId, "Order flour");
+    assert.ok(open.status === "ran" && open.actions === 1, "a new step still happens");
+    const twice = await make(id, postId, "Order the flour");
+    assert.ok(twice.status === "ran" && twice.actions === 0, "already open");
+  });
+
+  it("three taken back in a row: it suggests first, and a yes brings back its own creating", async () => {
+    const { id, owner } = workspace();
+    const postId = post(owner, "Getting the shed ready");
+    for (const title of ["Measure walls", "Buy hinges", "Sand door"]) {
+      await make(id, postId, title);
+      assert.ok(engine.undoAction(owner, actionFor(id, title).id).ok);
+    }
+    assert.deepEqual((await engine.getKnowledge(owner)).suggestsFirst, ["tasks"]);
+    const fourth = await make(id, postId, "Clear floor");
+    assert.ok(fourth.status === "ran" && fourth.actions === 0 && fourth.cards === 1);
+    const [suggestion] = engineRepo.listVisibleSuggestions(getDb(), id, "0000", new Date().toISOString());
+    assert.ok(engine.doSuggestion(owner, suggestion.id).ok);
+    const fifth = await make(id, postId, "Hang lamp");
+    assert.ok(fifth.status === "ran" && fifth.actions === 1);
+  });
+
+  it("the owner can delete one lesson, or all; the action itself stays in Activity", async () => {
+    const { id, owner } = workspace();
+    const postId = post(owner, "Sorting the garage");
+    for (const title of ["Label boxes", "Sell bicycle"]) {
+      await make(id, postId, title);
+      assert.ok(engine.undoAction(owner, actionFor(id, title).id).ok);
+    }
+    const lessons = async () => (await engine.getKnowledge(owner)).lessons;
+    assert.equal((await lessons()).length, 2);
+    assert.ok(engine.removeFeedback(owner, actionFor(id, "Label boxes").id).ok);
+    assert.deepEqual((await lessons()).map((l) => l.text), ["Sell bicycle"]);
+    assert.ok(engine.forgetEverything(owner).ok);
+    assert.equal((await lessons()).length, 0);
+    assert.equal(engineRepo.listActionsSince(getDb(), id, "0000").length, 2);
+    const back = await make(id, postId, "Sell bicycle");
+    assert.ok(back.status === "ran" && back.actions === 1, "forgotten: it may come up again");
+  });
+
+  it("a lesson from a post it may not read any more stays out of the prompt", async () => {
+    const { id, owner } = workspace();
+    const postId = post(owner, "Something private about the clinic");
+    const other = post(owner, "Tomatoes are ripe");
+    await make(id, postId, "Ring the clinic");
+    assert.ok(markTaskDone(owner, taskNamed(id, "Ring the clinic")!.id).ok);
+    setPostAnalysable(owner, postId, false);
+    await make(id, other, "Pick tomatoes");
+    assert.equal(/clinic/i.test(prompts.at(-1)!), false);
+  });
+
+  it("a cloud provider never gets lessons or insights drawn from a thought, whatever source the model names", async () => {
+    const { id, owner } = workspace();
+    post(owner, "Clinic visit on Friday");
+    const task = createTask(owner, { title: "Sold ten loaves", description: "At the market.", agentId: null, projectId: null, objectiveId: null, priority: "medium" });
+    assert.ok(task.ok);
+    engineReply = JSON.stringify({
+      cards: [{ body: "The clinic visit is on your list.", confidence: "sure", sources: [{ kind: "task", id: task.value.id }] }],
+      insights: [{ statement: "Clinic visit on Friday", source_kind: "task", confidence: "sure" }],
+    });
+    await run(id, "local");
+    assert.equal(engineRepo.listInsights(getDb(), id).length, 1);
+    const [card] = engineRepo.listVisibleSuggestions(getDb(), id, "0000", new Date().toISOString());
+    assert.ok(engine.doSuggestion(owner, card.id).ok);
+    await make(id, task.value.id, "Ring the clinic", "task");
+    clearRate(id);
+    Object.assign(process.env, { EVOLUTION_AI_PROVIDER: "openai", OPENAI_API_KEY: "test-key-not-real", OPENAI_MODEL: "test-model" });
+    engineReply = '{"cards":[],"insights":[]}';
+    const bodies: string[] = [];
+    const faked = globalThis.fetch;
+    globalThis.fetch = (async (url: string, init: RequestInit) => {
+      bodies.push(String(init.body));
+      return faked(url, { ...init, body: JSON.stringify({ messages: [] }) });
+    }) as typeof fetch;
+    try {
+      await engine.runEngine(id, { trigger: "manual", slot: "manual:cloud", focusPostId: null, cloudApproved: true });
+    } finally {
+      globalThis.fetch = faked;
+    }
+    assert.ok(bodies.length > 0, "the cloud request was made");
+    assert.ok(bodies[0].includes("Sold ten loaves"));
+    assert.equal(/clinic/i.test(bodies[0]), false);
   });
 });

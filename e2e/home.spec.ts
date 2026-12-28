@@ -319,6 +319,43 @@ test("a suggestion takes feedback for learning, and 'What the engine knows' edit
   await page.screenshot({ path: path.join(SCREENSHOTS, "settings-engine-knows-1440.png"), fullPage: true });
 });
 
+test("a finished task is ticked off on its card, can be reopened, and becomes something the engine learned", async ({ page }) => {
+  const errors = watchErrors(page);
+  await skipStartup(page);
+  await page.goto("/");
+  const card = page.locator('[data-engine-card="action"]').filter({ hasText: "Repot the seedlings" });
+  await card.getByRole("button", { name: "Redo" }).click();
+  const done = () => count("SELECT COUNT(*) AS n FROM agent_tasks WHERE title = 'Repot the seedlings' AND status = 'completed'");
+  await card.getByRole("button", { name: "I’ve done this" }).click();
+  await expect(card.getByText("You finished this.")).toBeVisible();
+  await expect(card.getByRole("button", { name: "Undo" })).toHaveCount(0);
+  await expect(card.getByText(/undoable for 7 days/)).toHaveCount(0);
+  expect(done()).toBe(1);
+  await card.getByRole("button", { name: "Reopen" }).click();
+  await expect(card.getByRole("button", { name: "I’ve done this" })).toBeVisible();
+  expect(done()).toBe(0);
+  await card.getByRole("button", { name: "I’ve done this" }).click();
+  await expect(card.getByText("You finished this.")).toBeVisible();
+  await card.screenshot({ path: path.join(SCREENSHOTS, "home-engine-finished-1440.png") });
+
+  await page.goto("/settings#engine");
+  const engine = page.locator("#engine");
+  await expect(engine.getByText("Finished: “Repot the seedlings”")).toBeVisible();
+  await engine.locator("section", { has: page.getByRole("heading", { name: "What worked and what didn’t" }) }).screenshot({ path: path.join(SCREENSHOTS, "settings-engine-lessons-1440.png") });
+  await engine.getByRole("button", { name: "Delete feedback: Finished: “Repot the seedlings”" }).click();
+  await expect(engine.getByText("Finished: “Repot the seedlings”")).toHaveCount(0);
+
+  // The task page says who did it, and works by keyboard.
+  const [{ id }] = query<{ id: string }>("SELECT id FROM agent_tasks WHERE title = 'Repot the seedlings'");
+  await page.goto(`/agents/tasks/${id}`);
+  await expect(page.getByText("You marked this task as done.")).toBeVisible();
+  await page.getByRole("button", { name: "Reopen" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Mark as done" })).toBeVisible();
+  await page.screenshot({ path: path.join(SCREENSHOTS, "task-mark-done-1440.png") });
+  expect(errors, "browser errors").toEqual([]);
+});
+
 test("care: a post that suggests distress gets the care response, no analysis, and an offer to pause", async ({ page }) => {
   const errors = watchErrors(page);
   await skipStartup(page);

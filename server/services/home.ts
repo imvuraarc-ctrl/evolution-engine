@@ -1,5 +1,6 @@
 import "server-only";
 import { io } from "next/cache";
+import { canMarkDone, wasMarkedDone } from "@/lib/domain/agent-tasks";
 import { POST_KIND_LABELS } from "@/lib/domain/feed";
 import { checkInTimesFor, stripPlaceholders, isQuiet, localDate, minutesOf, rankFeed, UNDO_WINDOW_MS, type FeedEntry, type SourceRef } from "@/lib/domain/engine";
 import type { ActionView, ApprovalView, PostView, SuggestionView } from "@/components/home/cards";
@@ -120,6 +121,7 @@ export async function getHomeFeed(ctx: WorkspaceContext, options: { earlier?: bo
       }
       case "action": {
         const a = actionById.get(entry.id)!;
+        const made = a.undo?.type === "delete_task" ? tasks.get(a.undo.taskId) : undefined;
         const withinWindow = now.getTime() - new Date(a.createdAt).getTime() < UNDO_WINDOW_MS;
         return {
           type: "action",
@@ -134,6 +136,7 @@ export async function getHomeFeed(ctx: WorkspaceContext, options: { earlier?: bo
             sources: links(a.sources),
             canUndo: a.undo !== null && a.undoneAt === null && withinWindow,
             undone: a.undoneAt !== null,
+            task: made && (canMarkDone(made) || wasMarkedDone(made)) ? { id: made.id, done: wasMarkedDone(made) } : null,
             why: entry.why,
           },
         };

@@ -52,6 +52,9 @@ stopped, and came back later with a new idea [5]. That is success, not a problem
 ### 3a. Build your place (from The Sims)
 - **Build mode** for your Room: arrange pieces on a simple grid. A wall for your story, a shelf for finished work, a bench
   for what you're making now, a door for notes.
+- **What goes in a Room (owner, 2026-12-27, for when we get there):** "a combination of photos videos or word post that they
+  can move around". So the pieces are the person's own photos, videos and written posts, mixed freely and moved by drag or
+  keyboard. Videos still wait for the hosting and safety checks they need; the space for them is planned from the start.
 - **Your building in the City:** choose its roof, door, windows, lamps and plants. Everyone flying over sees it.
 - Every piece is free from the first day and drawn by us. Nothing is a copy of either game: no blocks-and-pixels look.
 - Build privately, undo anything, and publish when you like it. Any combination stays readable.

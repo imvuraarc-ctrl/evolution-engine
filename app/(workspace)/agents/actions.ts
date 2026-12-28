@@ -165,6 +165,24 @@ export async function cancelTaskAction(taskId: string): Promise<ActionState> {
   });
 }
 
+export async function markTaskDoneAction(taskId: string): Promise<ActionState> {
+  return attempt("markTaskDoneAction", async () => {
+    const result = tasks.markTaskDone(await getWorkspaceContext(), String(taskId));
+    if (!result.ok) return fail(result.message);
+    refresh();
+    return ok("Marked as done.");
+  });
+}
+
+export async function reopenTaskAction(taskId: string): Promise<ActionState> {
+  return attempt("reopenTaskAction", async () => {
+    const result = tasks.reopenTask(await getWorkspaceContext(), String(taskId));
+    if (!result.ok) return fail(result.message);
+    refresh();
+    return ok("Task reopened.");
+  });
+}
+
 export async function retryTaskAction(taskId: string): Promise<ActionState> {
   return attempt("retryTaskAction", async () => {
     const result = tasks.retryTask(await getWorkspaceContext(), String(taskId));

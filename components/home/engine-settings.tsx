@@ -22,6 +22,8 @@ function originText(origin: string, sourceKind: string, updatedAt: string): stri
 
 const REASON: Record<string, string> = { wrong: "wrong", timing: "bad timing", too_personal: "too personal" };
 
+const VERDICT = { helped: "You said yes", finished: "Finished", not_now: "Not now", not_helpful: "Not helpful", undone: "You took back" } as const;
+
 export async function EngineSettings() {
   const ctx = await getWorkspaceContext();
   const [state, knowledge, agents] = await Promise.all([getEngineState(ctx), getKnowledge(ctx), listAgents(ctx)]);
@@ -42,10 +44,11 @@ export async function EngineSettings() {
           origin: originText(i.origin, i.sourceKind, i.updatedAt),
           confidence: (CONFIDENCES as readonly string[]).includes(i.confidence) ? (i.confidence as Confidence) : "tentative",
         }))}
-        feedback={knowledge.feedback.map((f) => ({
+        suggestsFirst={knowledge.suggestsFirst}
+        feedback={knowledge.lessons.map((f) => ({
           id: f.id,
-          text: `${f.verdict === "done" ? "Done" : f.verdict === "not_now" ? "Not now" : "Not helpful"}${f.reason ? ` (${REASON[f.reason] ?? f.reason})` : ""}: “${f.body}”`,
-          when: new Date(f.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+          text: `${VERDICT[f.verdict]}${f.reason ? ` (${REASON[f.reason] ?? f.reason})` : ""}: “${f.text}”`,
+          when: new Date(f.at).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
         }))}
         policies={knowledge.policies.map((p) => ({ id: p.id, description: p.description, enabled: p.enabled }))}
         agents={agents.filter((a) => a.status === "active").map((a) => ({ id: a.id, name: a.name }))}

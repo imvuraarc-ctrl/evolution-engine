@@ -1,11 +1,13 @@
 import {
   cancelTaskAction,
+  markTaskDoneAction,
   queueTaskAction,
+  reopenTaskAction,
   retryTaskAction,
   runTaskAction,
 } from "@/app/(workspace)/agents/actions";
 import { Icon } from "@/components/ui/icon";
-import { canCancel, canRetry, TASK_LIMITS, type AgentTask } from "@/lib/domain/agent-tasks";
+import { canCancel, canMarkDone, canRetry, TASK_LIMITS, wasMarkedDone, type AgentTask } from "@/lib/domain/agent-tasks";
 import { ActionButton } from "./action-button";
 
 /**
@@ -53,6 +55,18 @@ export function TaskControls({
         >
           <Icon name="refresh" className="size-4" />
           Retry ({task.attempts}/{TASK_LIMITS.maxAttempts})
+        </ActionButton>
+      ) : null}
+      {canMarkDone(task) ? (
+        <ActionButton action={markTaskDoneAction.bind(null, task.id)} pendingLabel="Saving…" title="You did this yourself">
+          <Icon name="check" className="size-4" />
+          Mark as done
+        </ActionButton>
+      ) : null}
+      {wasMarkedDone(task) ? (
+        <ActionButton action={reopenTaskAction.bind(null, task.id)} variant="ghost" pendingLabel="Reopening…">
+          <Icon name="refresh" className="size-4" />
+          Reopen
         </ActionButton>
       ) : null}
       {canCancel(task) ? (

@@ -256,16 +256,25 @@ export function deleteLatestFeedback(db: DatabaseSync, suggestionId: string): vo
   db.prepare(`DELETE FROM suggestion_feedback WHERE id = (SELECT id FROM suggestion_feedback WHERE suggestion_id = ? ORDER BY created_at DESC LIMIT 1)`).run(suggestionId);
 }
 
-export type FeedbackRow = { id: string; verdict: string; reason: string | null; body: string; createdAt: string };
+export type FeedbackRow = { id: string; verdict: "done" | "not_now" | "not_helpful"; reason: "wrong" | "timing" | "too_personal" | null; body: string; title: string | null; sources: SourceRef[]; createdAt: string };
 
 export function recentFeedback(db: DatabaseSync, workspaceId: string, limit: number): FeedbackRow[] {
-  return db
+  const rows = db
     .prepare(
-      `SELECT f.id, f.verdict, f.reason, f.created_at, s.body FROM suggestion_feedback f JOIN suggestions s ON s.id = f.suggestion_id
+      `SELECT f.id, f.verdict, f.reason, f.created_at, f.suggestion_id, s.body, s.action_payload FROM suggestion_feedback f JOIN suggestions s ON s.id = f.suggestion_id
         WHERE s.workspace_id = ? ORDER BY f.created_at DESC LIMIT ?`,
     )
-    .all(workspaceId, limit)
-    .map((r) => ({ id: String(r.id), verdict: String(r.verdict), reason: r.reason == null ? null : String(r.reason), body: String(r.body), createdAt: String(r.created_at) }));
+    .all(workspaceId, limit);
+  const sources = sourcesFor(db, [...new Set(rows.map((r) => String(r.suggestion_id)))]);
+  return rows.map((r) => ({
+    id: String(r.id),
+    verdict: String(r.verdict) as FeedbackRow["verdict"],
+    reason: r.reason == null ? null : (String(r.reason) as FeedbackRow["reason"]),
+    body: String(r.body),
+    title: json<{ title?: string } | null>(r.action_payload, null)?.title ?? null,
+    sources: sources.get(String(r.suggestion_id)) ?? [],
+    createdAt: String(r.created_at),
+  }));
 }
 
 export function deleteFeedback(db: DatabaseSync, workspaceId: string, id: string): boolean {
@@ -331,8 +340,11 @@ export function deleteAllInsights(db: DatabaseSync, workspaceId: string): void {
 /** What the engine created, kept so Redo can create it again. */
 export type CreatedItem = { kind: "create_task" | "create_objective"; title: string; description: string; projectId: string | null };
 
-/** How to undo an engine action. `method`: the card's method, kept with the action (not shown yet). */
-export type UndoPlan = ({ type: "delete_task"; taskId: string; item: CreatedItem } | { type: "delete_objective"; objectiveId: string; item: CreatedItem }) & { method?: string } | null;
+/**
+ * How to undo an engine action. `method`: the card's method, kept with the action (not shown yet).
+ * `chosen`: the owner asked for it with "Do it". `forgotten`: the owner deleted what the engine learned from it.
+ */
+export type UndoPlan = ({ type: "delete_task"; taskId: string; item: CreatedItem } | { type: "delete_objective"; objectiveId: string; item: CreatedItem }) & { method?: string; chosen?: boolean; forgotten?: boolean } | null;
 
 export type EngineAction = {
   id: string;

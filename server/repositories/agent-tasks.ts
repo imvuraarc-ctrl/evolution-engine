@@ -211,7 +211,7 @@ export function transitionTask(
         ? ", started_at = @now, attempts = attempts + 1, error_code = NULL, error_message = NULL"
         : to === "completed" || to === "failed" || to === "cancelled"
           ? ", completed_at = @now"
-          : "";
+          : ", completed_at = NULL"; // reopened
   const sets = [
     "status = @to",
     "updated_at = @now",

@@ -254,6 +254,8 @@ export type KnowsProps = {
   usage: { tokens: number; limit: number; requestsThisMinute: number; rateLimit: number };
   insights: InsightView[];
   feedback: FeedbackView[];
+  /** What it only suggests for now, because the last ones it made were taken back. */
+  suggestsFirst: string[];
   policies: PolicyView[];
   agents: { id: string; name: string }[];
 };
@@ -499,9 +501,14 @@ export function EngineKnows(props: KnowsProps) {
             ))}
           </ul>
         )}
-        <h4 className="mt-6 text-dna-sm font-semibold text-dna-ivory">Your feedback it remembers</h4>
+        <h4 className="mt-6 text-dna-sm font-semibold text-dna-ivory">What worked and what didn’t</h4>
+        {props.suggestsFirst.length ? (
+          <p role="status" className="mt-2 text-dna-sm text-dna-ivory">
+            You took back the last three {props.suggestsFirst.join(" and ")} it made, so for now it suggests them first. Say yes to one, or finish one, and it will create them on its own again.
+          </p>
+        ) : null}
         {props.feedback.length === 0 ? (
-          <p className="mt-2 text-dna-xs text-dna-titanium">None yet. “Not now” and “Not helpful” on a card are kept here so it learns.</p>
+          <p className="mt-2 text-dna-xs text-dna-titanium">None yet. Your answers to its cards, what you undo and what you finish are kept here so it learns.</p>
         ) : (
           <ul className="mt-2 divide-y divide-dna-line-faint">
             {props.feedback.map((f) => (

@@ -23,6 +23,7 @@ import {
   type SourceRef,
 } from "@/lib/domain/engine";
 import { engineDataSection, engineSystemPrompt, type EngineSnapshot } from "@/lib/domain/engine-prompt";
+import { FINISHED_DAYS, learningLines, sameStep, suggestsFirst, UNWANTED_DAYS, type CreationOutcome, type Lesson } from "@/lib/domain/engine-learning";
 import { AIProviderError, getActiveProvider } from "../ai";
 import { getDb, transaction } from "../db/connection";
 import * as tasksRepo from "../repositories/agent-tasks";
@@ -85,6 +86,60 @@ export function readEngineState(workspaceId: string): EngineState {
   };
 }
 
+// ------------------------------------------------------------------ what it learned
+
+type SourcedLesson = Lesson & { sources: SourceRef[]; kind: string | null };
+
+/**
+ * Everything the engine learns from, read from what happened: the owner's answers to its cards, what they
+ * took back, and which of its tasks and objectives got finished. Items the owner deleted are left out.
+ */
+function readLessons(workspaceId: string, now: Date): { lessons: SourcedLesson[]; outcomes: Map<string, CreationOutcome[]> } {
+  const db = getDb();
+  const lessons: SourcedLesson[] = engineRepo.recentFeedback(db, workspaceId, 40).map((f) => ({
+    id: f.id,
+    verdict: f.verdict === "done" ? "helped" : f.verdict,
+    reason: f.reason,
+    text: f.body,
+    title: f.title,
+    at: f.createdAt,
+    sources: f.sources,
+    kind: null,
+  }));
+  const tasks = new Map(tasksRepo.listTasks(db, workspaceId).map((t) => [t.id, t]));
+  const objectives = new Map(listObjectives(db, workspaceId).map((o) => [o.id, o]));
+  const outcomes = new Map<string, CreationOutcome[]>();
+  for (const a of engineRepo.listActionsSince(db, workspaceId, dayAgo(now, UNWANTED_DAYS), 200)) {
+    if (a.tier !== "autonomous" || !a.undo || a.undo.forgotten) continue;
+    const made = a.undo.type === "delete_task" ? tasks.get(a.undo.taskId) : objectives.get(a.undo.objectiveId);
+    const finishedAt = made?.status === "completed" ? (made.completedAt ?? made.updatedAt) : null;
+    const base = { id: a.id, reason: null, text: a.undo.item.title, title: a.undo.item.title, sources: a.sources, kind: a.kind };
+    if (a.undoneAt) lessons.push({ ...base, verdict: "undone", at: a.undoneAt });
+    else if (finishedAt) lessons.push({ ...base, verdict: "finished", at: finishedAt });
+    const outcome = a.undoneAt ? { good: false, at: a.undoneAt } : finishedAt ? { good: true, at: finishedAt } : a.undo.chosen ? { good: true, at: a.createdAt } : null;
+    if (outcome) outcomes.set(a.kind, [...(outcomes.get(a.kind) ?? []), outcome]);
+  }
+  return { lessons: lessons.sort((x, y) => y.at.localeCompare(x.at)), outcomes };
+}
+
+/** Steps not to offer again now: already open or suggested, finished in the last days, taken back or not helpful. */
+function settledSteps(workspaceId: string, now: Date, readsTasks: boolean): string[] {
+  const db = getDb();
+  const finishedSince = dayAgo(now, FINISHED_DAYS);
+  const unwantedSince = dayAgo(now, UNWANTED_DAYS);
+  const steps = readLessons(workspaceId, now)
+    .lessons.filter((l) => l.at >= unwantedSince && (l.verdict === "undone" || (l.verdict === "not_helpful" && l.reason !== "timing")))
+    .map((l) => l.title);
+  for (const s of engineRepo.listVisibleSuggestions(db, workspaceId, dayAgo(now), now.toISOString())) steps.push(s.actionPayload && "title" in s.actionPayload ? s.actionPayload.title : null);
+  if (readsTasks) {
+    for (const item of [...tasksRepo.listTasks(db, workspaceId), ...listObjectives(db, workspaceId)]) {
+      if (item.status === "cancelled") continue;
+      if (item.status !== "completed" || (item.completedAt ?? item.updatedAt) >= finishedSince) steps.push(item.title);
+    }
+  }
+  return steps.filter((t): t is string => t !== null);
+}
+
 // ------------------------------------------------------------------ the snapshot
 
 type Built = { snapshot: EngineSnapshot; known: KnownSources; postIds: string[] };
@@ -103,23 +158,39 @@ function buildSnapshot(workspaceId: string, now: Date, focusPostId: string | nul
   const when = (iso: string) => localDate(new Date(iso));
   const toSnap = (p: postsRepo.Post) => ({ id: p.id, kind: p.kind, body: p.body || `(${p.media.length} file${p.media.length === 1 ? "" : "s"}, no caption)`, project: p.projectName, when: when(p.createdAt) });
 
+  // A lesson drawn from a post the engine may not read (any more) is not used either.
+  const mayUse = (sources: SourceRef[]) =>
+    sources.every((s) => {
+      if (s.kind !== "post") return true;
+      const post = postsRepo.findPost(db, workspaceId, s.id);
+      return post !== null && readable(post);
+    });
+  const engineMadeFromHidden = new Set(
+    engineRepo
+      .listActionsSince(db, workspaceId, "0000", 500)
+      // For a cloud provider, all of them: the model named the source, and a private post may be behind it.
+      .filter((a) => a.undo && (cloud || !mayUse(a.sources)))
+      .map((a) => (a.undo!.type === "delete_task" ? a.undo!.taskId : a.undo!.objectiveId)),
+  );
+
   const projects = consent.sources.tasksObjectives ? listProjects(db, workspaceId).filter((p) => p.status !== "archived") : [];
   const objectives = consent.sources.tasksObjectives
     ? listObjectives(db, workspaceId)
-        .filter((o) => o.status !== "completed")
+        .filter((o) => o.status !== "completed" && !engineMadeFromHidden.has(o.id))
         .slice(0, 25)
     : [];
   const tasks = consent.sources.tasksObjectives
     ? tasksRepo
         .listTasks(db, workspaceId)
-        .filter((t) => t.status !== "completed" && t.status !== "cancelled")
+        .filter((t) => t.status !== "completed" && t.status !== "cancelled" && !engineMadeFromHidden.has(t.id))
         .slice(0, 25)
     : [];
   const runs = consent.sources.runs
-    ? tasksRepo.listTasks(db, workspaceId).filter((t) => t.status === "completed" || t.status === "failed").slice(0, 8)
+    ? tasksRepo.listTasks(db, workspaceId).filter((t) => t.attempts > 0 && !engineMadeFromHidden.has(t.id) && (t.status === "completed" || t.status === "failed")).slice(0, 8)
     : [];
 
-  const insights = engineRepo
+  // What it learned may come from a thought or diary entry, and only the model's word says otherwise: a cloud provider gets none of it.
+  const insights = cloud ? [] : engineRepo
     .listInsights(db, workspaceId)
     .filter((i) => !i.sourceKind.startsWith(NEVER_PREFIX))
     .slice(0, 12)
@@ -128,10 +199,18 @@ function buildSnapshot(workspaceId: string, now: Date, focusPostId: string | nul
     .listInsights(db, workspaceId)
     .filter((i) => i.sourceKind.startsWith(NEVER_PREFIX))
     .map((i) => i.statement);
-  const feedback = engineRepo
-    .recentFeedback(db, workspaceId, 8)
-    .filter((f) => f.verdict !== "done")
-    .map((f) => `${f.verdict === "not_now" ? "Not now" : "Not helpful"}${f.reason ? ` (${f.reason.replace("_", " ")})` : ""}: “${f.body}”`);
+  const usable = cloud ? [] : readLessons(workspaceId, now).lessons.filter((l) => mayUse(l.sources));
+  const { worked, unwanted } = learningLines(usable);
+  const finishedSince = dayAgo(now, 14);
+  const finished = !consent.sources.tasksObjectives
+    ? []
+    : [...listObjectives(db, workspaceId), ...tasksRepo.listTasks(db, workspaceId, { standaloneOnly: true })]
+        .filter((x) => x.status === "completed" && (x.completedAt ?? x.updatedAt) >= finishedSince)
+        .sort((x, y) => (y.completedAt ?? y.updatedAt).localeCompare(x.completedAt ?? x.updatedAt))
+        // Finished tasks that came from a post the engine may not read stay out of the prompt too.
+        .filter((x) => !engineMadeFromHidden.has(x.id))
+        .slice(0, 6)
+        .map((x) => x.title);
 
   const snapshot: EngineSnapshot = {
     now: `${localDate(now)} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`,
@@ -145,7 +224,9 @@ function buildSnapshot(workspaceId: string, now: Date, focusPostId: string | nul
     projects: projects.map((p) => ({ id: p.id, name: p.name })),
     runs: runs.map((t) => ({ id: t.id, title: t.title, status: t.status, when: when(t.updatedAt) })),
     insights: [...insights, ...never],
-    feedback,
+    worked,
+    unwanted,
+    finished,
     maxCards,
   };
   const known: KnownSources = {
@@ -259,7 +340,8 @@ export async function runEngine(workspaceId: string, options: RunOptions): Promi
       engineRepo.finishRun(db, runId, { status: "failed", output: result.text, errorCode: "invalid_output", errorMessage: parsed.reason, inputTokens, outputTokens }, nowIso());
       return { status: "failed", reason: parsed.reason, runId };
     }
-    const applied = applyReply(ctx, runId, parsed.cards, parsed.insights);
+    const applied = applyReply(ctx, runId, parsed.cards, parsed.insights, settledSteps(workspaceId, now, consent.sources.tasksObjectives));
+    parsed.dropped.push(...applied.dropped);
     engineRepo.finishRun(db, runId, { status: "succeeded", output: result.text, inputTokens, outputTokens }, nowIso());
     return { status: "ran", runId, cards: applied.cards, actions: applied.actions, dropped: parsed.dropped };
   } catch (error) {
@@ -279,14 +361,21 @@ function neverRules(workspaceId: string): Set<string> {
 }
 
 /** Turns parsed cards into actions (tier 1) or suggestions, and stores new insights. */
-function applyReply(ctx: WorkspaceContext, runId: string, cards: ParsedCard[], insights: { statement: string; sourceKind: string; confidence: "tentative" | "fairly" | "sure" }[]) {
+function applyReply(ctx: WorkspaceContext, runId: string, cards: ParsedCard[], insights: { statement: string; sourceKind: string; confidence: "tentative" | "fairly" | "sure" }[], settled: string[]) {
   const db = getDb();
   const never = neverRules(ctx.workspaceId);
+  const { outcomes } = readLessons(ctx.workspaceId, new Date());
+  const dropped: string[] = [];
   const appliedCreates = new Set<string>();
   let actions = 0;
   let shown = 0;
   for (const card of cards) {
-    if (card.action && card.mode === "act" && !never.has(card.action.kind)) {
+    const title = card.action?.title;
+    if (title && settled.some((step) => sameStep(step, title))) {
+      dropped.push(`a step that is already open, finished or not wanted (“${title}”)`);
+      continue;
+    }
+    if (card.action && card.mode === "act" && !never.has(card.action.kind) && !suggestsFirst(outcomes.get(card.action.kind) ?? [])) {
       const createKey = `${card.action.kind}:${card.action.title}:${card.action.description}:${card.action.projectId ?? ""}`;
       if (appliedCreates.has(createKey)) continue;
       const done = performCreate(ctx, card.action, { reason: card.body, sources: card.sources, runId, tier: "autonomous", policyId: null, method: card.method });
@@ -320,7 +409,7 @@ function applyReply(ctx: WorkspaceContext, runId: string, cards: ParsedCard[], i
     if (existing.has(insight.statement.toLowerCase())) continue;
     engineRepo.insertInsight(db, ctx.workspaceId, { ...insight, origin: "inferred" }, nowIso());
   }
-  return { cards: shown, actions };
+  return { cards: shown, actions, dropped };
 }
 
 type CreateItem = { kind: "create_task" | "create_objective"; title: string; description: string; projectId: string | null };
@@ -329,7 +418,7 @@ type CreateItem = { kind: "create_task" | "create_objective"; title: string; des
 function performCreate(
   ctx: WorkspaceContext,
   item: CreateItem,
-  meta: { reason: string; sources: SourceRef[]; runId: string | null; tier: "autonomous" | "policy"; policyId: string | null; method?: string | null },
+  meta: { reason: string; sources: SourceRef[]; runId: string | null; tier: "autonomous" | "policy"; policyId: string | null; method?: string | null; chosen?: boolean },
 ): { ok: true; actionId: string } | { ok: false; reason: string } {
   const decision = authorize(ctx, "engine.create");
   if (!decision.allowed) return { ok: false, reason: decision.reason };
@@ -350,7 +439,7 @@ function performCreate(
   const actionId = engineRepo.insertAction(
     getDb(),
     ctx.workspaceId,
-    { tier: meta.tier, policyId: meta.policyId, kind: item.kind, summary, reason: meta.reason, sources: meta.sources, undo: meta.method ? { ...undo, method: meta.method } : undo, runId: meta.runId },
+    { tier: meta.tier, policyId: meta.policyId, kind: item.kind, summary, reason: meta.reason, sources: meta.sources, undo: { ...undo, ...(meta.method ? { method: meta.method } : {}), ...(meta.chosen ? { chosen: true } : {}) }, runId: meta.runId },
     nowIso(),
   );
   return { ok: true, actionId };
@@ -377,7 +466,7 @@ export function doSuggestion(ctx: WorkspaceContext, suggestionId: string): CardR
     const done = performCreate(
       engineContext(ctx.workspaceId),
       { kind: suggestion.actionKind === "task" ? "create_task" : "create_objective", ...action },
-      { reason: `You chose “Do it” on: ${suggestion.body}`, sources: suggestion.sources, runId: suggestion.runId, tier: "autonomous", policyId: null, method },
+      { reason: `You chose “Do it” on: ${suggestion.body}`, sources: suggestion.sources, runId: suggestion.runId, tier: "autonomous", policyId: null, method, chosen: true },
     );
     if (!done.ok) return { ok: false, message: done.reason };
   }
@@ -555,10 +644,18 @@ export function removeInsight(ctx: WorkspaceContext, id: string): CardResult {
   return engineRepo.deleteInsight(getDb(), ctx.workspaceId, id) ? { ok: true, message: "Deleted." } : { ok: false, message: "That item is gone." };
 }
 
+/** Forgets what was learned from one of the engine's own actions. The action stays in Activity. */
+function forgetOutcome(workspaceId: string, actionId: string): boolean {
+  const action = engineRepo.findAction(getDb(), workspaceId, actionId);
+  if (!action?.undo || action.undo.forgotten) return false;
+  engineRepo.setActionUndo(getDb(), workspaceId, actionId, { ...action.undo, forgotten: true });
+  return true;
+}
+
 export function removeFeedback(ctx: WorkspaceContext, id: string): CardResult {
   const denied = ownerOnly(ctx);
   if (denied) return denied;
-  return engineRepo.deleteFeedback(getDb(), ctx.workspaceId, id) ? { ok: true, message: "Deleted." } : { ok: false, message: "That item is gone." };
+  return engineRepo.deleteFeedback(getDb(), ctx.workspaceId, id) || forgetOutcome(ctx.workspaceId, id) ? { ok: true, message: "Deleted." } : { ok: false, message: "That item is gone." };
 }
 
 /** Clears what the engine learned and the owner's feedback. Posts and the engine's past actions stay. */
@@ -568,6 +665,7 @@ export function forgetEverything(ctx: WorkspaceContext): CardResult {
   transaction((db) => {
     engineRepo.deleteAllInsights(db, ctx.workspaceId);
     engineRepo.deleteAllFeedback(db, ctx.workspaceId);
+    for (const lesson of readLessons(ctx.workspaceId, new Date()).lessons) forgetOutcome(ctx.workspaceId, lesson.id);
   });
   return { ok: true, message: "The engine has forgotten what it learned. Your posts stay." };
 }
@@ -575,9 +673,11 @@ export function forgetEverything(ctx: WorkspaceContext): CardResult {
 export async function getKnowledge(ctx: WorkspaceContext) {
   await io();
   const db = getDb();
+  const { lessons, outcomes } = readLessons(ctx.workspaceId, new Date());
   return {
     insights: engineRepo.listInsights(db, ctx.workspaceId),
-    feedback: engineRepo.recentFeedback(db, ctx.workspaceId, 20),
+    lessons: lessons.map(({ id, verdict, reason, text, at }) => ({ id, verdict, reason, text, at })),
+    suggestsFirst: [...outcomes].filter(([, list]) => suggestsFirst(list)).map(([kind]) => (kind === "create_objective" ? "objectives" : "tasks")),
     policies: engineRepo.listPolicies(db, ctx.workspaceId),
   };
 }

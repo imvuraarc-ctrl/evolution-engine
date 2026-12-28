@@ -4,7 +4,9 @@ import { requiredPart } from "@/lib/domain/token-budget";
 import {
   dependencyHandoffParts,
   canCancel,
+  canMarkDone,
   canRetry,
+  wasMarkedDone,
   compareQueueOrder,
   coordinationRetryBlock,
   hasUsableResult,
@@ -296,6 +298,45 @@ export function cancelTask(ctx: WorkspaceContext, taskId: string): { ok: true } 
       { entityType: "task", entityId: taskId, action: "cancelled", summary: `Cancelled “${task.title}”` },
       now,
     );
+    return { ok: true };
+  });
+}
+
+/** Ticks off a task the owner did themselves. Only the owner can say so, never the engine or an agent. */
+export function markTaskDone(ctx: WorkspaceContext, taskId: string): { ok: true } | Failure {
+  const denied = guard(ctx);
+  if (denied) return denied;
+  if (ctx.actor.type !== "user") return { ok: false, message: "Only you can mark a task as done." };
+  const task = repo.findTask(getDb(), ctx.workspaceId, taskId);
+  if (!task) return { ok: false, message: "This task no longer exists." };
+  if (!canMarkDone(task)) {
+    return { ok: false, message: task.coordinationId ? "This task belongs to a coordination, so its agent finishes it." : `A ${task.status} task cannot be marked as done.` };
+  }
+  return transaction((db) => {
+    const now = nowIso();
+    if (!repo.transitionTask(db, ctx.workspaceId, taskId, ["pending", "queued", "failed"], "completed", now)) {
+      return { ok: false, message: "This task changed in the meantime. Refresh and try again." };
+    }
+    agentsRepo.recordAgentEvent(db, ctx.workspaceId, ctx.actor, { entityType: "task", entityId: taskId, action: "completed", summary: `You finished “${task.title}”` }, now);
+    return { ok: true };
+  });
+}
+
+/** Takes back "Mark as done". A task an agent finished keeps its result and is not reopened. */
+export function reopenTask(ctx: WorkspaceContext, taskId: string): { ok: true } | Failure {
+  const denied = guard(ctx);
+  if (denied) return denied;
+  if (ctx.actor.type !== "user") return { ok: false, message: "Only you can reopen a task." };
+  const task = repo.findTask(getDb(), ctx.workspaceId, taskId);
+  if (!task) return { ok: false, message: "This task no longer exists." };
+  if (!wasMarkedDone(task)) return { ok: false, message: "Only a task you marked as done can be reopened." };
+  return transaction((db) => {
+    const now = nowIso();
+    // A task whose agent runs failed goes back to failed, so its attempts still count.
+    if (!repo.transitionTask(db, ctx.workspaceId, taskId, ["completed"], task.attempts > 0 ? "failed" : "pending", now)) {
+      return { ok: false, message: "This task changed in the meantime. Refresh and try again." };
+    }
+    agentsRepo.recordAgentEvent(db, ctx.workspaceId, ctx.actor, { entityType: "task", entityId: taskId, action: "reopened", summary: `Reopened “${task.title}”` }, now);
     return { ok: true };
   });
 }

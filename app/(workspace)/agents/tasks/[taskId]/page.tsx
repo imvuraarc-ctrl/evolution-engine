@@ -12,7 +12,7 @@ import { Card, CardHeader } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { ListSkeleton, Skeleton } from "@/components/ui/skeleton";
 import { PriorityTag } from "@/components/ui/tag";
-import { TASK_LIMITS } from "@/lib/domain/agent-tasks";
+import { TASK_LIMITS, wasMarkedDone } from "@/lib/domain/agent-tasks";
 import { formatDateTime } from "@/lib/format";
 import { getTaskDetail, listAssignableAgents } from "@/server/services/agent-tasks";
 import { getWorkspaceContext } from "@/server/workspace-context";
@@ -122,7 +122,9 @@ async function TaskDetail({ params }: { params: Promise<{ taskId: string }> }) {
               id="result-title"
               title="Result"
               description={
-                task.status === "completed"
+                wasMarkedDone(task)
+                  ? "You did this one yourself."
+                  : task.status === "completed"
                   ? "Produced by the agent. Review it before relying on it."
                   : "The agent's output appears here when the task completes."
               }
@@ -137,7 +139,7 @@ async function TaskDetail({ params }: { params: Promise<{ taskId: string }> }) {
                 <span className="font-mono text-xs">{task.errorCode}</span> — {task.errorMessage}
               </p>
             ) : (
-              <p className="text-sm text-ink-subtle">No result yet.</p>
+              <p className="text-sm text-ink-subtle">{wasMarkedDone(task) ? "You marked this task as done." : "No result yet."}</p>
             )}
           </Card>
 
