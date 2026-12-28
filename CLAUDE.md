@@ -141,6 +141,10 @@ Home is a feed of the owner's posts plus the engine's cards (`docs/social/feed.m
 `/design-preview/home`); navigation is a horizontal top bar (a tab bar on phones), and the left rail is gone.
 The engine runs in-process (`server/engine/scheduler.ts`, started from `instrumentation.ts`). Non-negotiable:
 
+- **The core (owner, 2026-12-27):** the engine follows the owner's posts, feedback, goals and plans, evolves on its own, and
+  recommends business plans, schedules and ways to improve as a person, without asking for approval to do so. Everything
+  else is built around this. State and next steps: `docs/social/feed.md`, "The core".
+
 - **Autonomous by default, in three tiers** (amended 2026-12-11):
   - **Autonomous** (on, no approval): analysing the owner's content, suggesting, creating and organising
     tasks, objectives, notes and drafts inside the owner's workspace, running the owner's agents on internal

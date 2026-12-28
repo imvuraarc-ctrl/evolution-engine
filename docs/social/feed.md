@@ -15,6 +15,31 @@ orders, or like a feed built to keep you scrolling.
 policy, and protected. This replaces the first draft's "suggestions only" and "nothing is analysed until
 switched on". The tiers match the Permission Engine in the project's founding handoff.
 
+## The core (owner, 2026-12-27)
+
+Verbatim: "the evolution engine ai fundamental core is still to track your post feedback goals plans and evolve on its own
+without needing your approval to make recommendation for you business plans schedules and ways you can improve as a human
+being"
+
+This is the centre of the product. The City and Rooms are built around it and never replace it. Recommendations never need
+approval; the protected list in section C is unchanged. Where the code stands today:
+
+| The core | Today |
+| --- | --- |
+| Reads posts, goals, tasks and feedback by itself | **Implemented:** three check-ins a day, plus a reaction to each new post |
+| Recommends, and creates tasks and objectives, without approval | **Implemented**, with Undo for 7 days |
+| Recommendations worth having | **Partial:** the new sentence-by-sentence reading is not yet tested on the real model |
+| Evolves | **Partial:** it remembers up to 12 facts and the last 8 cards that were not wanted. It does not learn from what helped, or from what got finished, and it reads only the last 7 days of posts |
+| Schedules | **Not built:** its tasks and objectives carry no dates |
+| Business plans | **Not built:** one step at a time, never a whole plan |
+| Ways to improve as a person | **Partial:** only what a single post suggests, no view over weeks |
+
+**Proposed order (each step tested on the real model before the next):** 1. pass the model test; 2. learn from what helped
+and what got finished; 3. a weekly look back, with one thing to improve and why; 4. a week plan with dates; 5. longer
+plans, such as a business plan, drafted section by section. Steps 3 to 5 probably need a database update, which is asked for
+at the time. Limits that stay: drafts, not medical, legal or financial advice; nothing from posts that suggest distress; no
+guilt or streaks.
+
 ## Owner decisions (2026-12-11)
 
 1. **Sapphire is the machine's voice.** A thin, static sapphire edge marks engine cards; glow and motion
