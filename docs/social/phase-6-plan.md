@@ -1,6 +1,7 @@
 # Phase 6 plan: the City, made by the people in it
 
-Status: **proposed, 2026-12-27. Nothing here is built.** **Fact** = sourced or true of the code today. **Recommendation** =
+Status: **direction approved by the owner, 2026-12-27.** Built so far: the step 1 preview, `/design-preview/build` (sample people),
+awaiting his review. Everything else is not built. **Fact** = sourced or true of the code today. **Recommendation** =
 a call for the owner to approve or change. Not legal advice, and not reviewed by a lawyer.
 
 **Owner direction (2026-12-27):** study what makes The Sims and Minecraft so popular and "addicting", and bring those
@@ -138,11 +139,20 @@ We will not measure time spent or days in a row. We look at totals only, never a
 | "I made this" becomes a comment box | One per finished route, no conversation, hidden or reported like a note |
 | Building becomes showing off | No rare, paid or earned pieces |
 
-## 8. Decisions needed
+## 8. Decisions
 
-1. Approve this direction, including what we leave out for good (§2).
-2. Approve "I made this" (§3d). It is not a reply, but it is close enough to the no-replies decision that it is the owner's call.
-3. Approve photos before music and video.
+**Decided (owner, 2026-12-27):** this direction, including what we leave out for good (§2), "I made this" (§3d) and photos before
+music and video. His aim: the platform must stand out and give people a unique experience, and it already draws on enough
+sources. So **no further features are added to Phase 6**; new ideas go below.
+
+**Parked, not approved: an AI stand-in.** The owner asked whether each person could have an AI version of themselves instead
+of an avatar. Recommendation: a stand-in that speaks *for* a person, never *as* them. It is always labelled, answers only from
+what they already share, and hands over to them. It could start as "ask my Room a question" and join Encounters in Phase 9.
+Open problems: it stops when the owner's computer is off, browser-only members have no engine, and today's small model is not
+reliable enough to speak to strangers.
+
+**Still needed:** the owner's review of the preview, then a yes for database update v8 (step 5), any cost for photo scanning
+(step 8), and the legal owner's name (step 7).
 
 ## Sources (read 2026-12-27)
 
