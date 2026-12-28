@@ -68,7 +68,7 @@ restyle ahead of an approved stage, and each stage stops for an owner checkpoint
   hardware shapes anywhere in the product (a unit test checks the names).
 - **Champagne white, not black (owner, 2026-12-27: "change the main color of the background of this website from black to
   champagne white").** Only things that are dark by nature keep the night palette (`.dna-night`, `.dna-polymer`): the
-  Companion's window and the City seen at night. Older documents that say "obsidian display" mean this display.
+  Companion's window and the City seen from the air, which stays a night scene (owner, 2026-12-28). Older documents that say "obsidian display" mean this display.
 - **Ceramic body + champagne displays:** the frame (navigation rail, top bar, Companion Module) is warm
   ivory ceramic; content always sits on champagne white displays. Use the ceramic tokens on the body, including
   the deep signal colours.
