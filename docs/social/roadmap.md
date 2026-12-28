@@ -36,6 +36,13 @@ The owner approved [roadmap-proposal-2026-12-13.md](roadmap-proposal-2026-12-13.
 
 The tables below are the earlier approved order (2026-12-11), kept for the record.
 
+## Owner decision (2026-12-27): no lawyer review
+
+A lawyer's review is no longer a step or a launch gate. Everything the law itself asks for stays in the plan
+(privacy-and-safety §6), and the other launch gates are unchanged. The terms, the privacy notice and the answers to the
+open legal questions will be researched from official sources and marked **not reviewed by a lawyer**. Older documents that
+mention the review describe the plan as it was.
+
 ## Owner decision (2026-12-26): no replies
 
 Posts have no replies or comments, in Rooms or in the City. What people can do with someone's post is use it ("Take this
@@ -52,13 +59,13 @@ it. Private message threads between two people who both said yes to an introduct
    exist**.
 4. **Pilot hosting budget cap: $60 a month.** Nothing is purchased or signed up for without the owner's explicit
    approval at that time.
-5. **US-only at launch**, and **a lawyer's review before the social layer opens to the public** (launch gates
-   below).
+5. **US-only at launch.** (The lawyer's review decided here was dropped on 2026-12-27.)
 6. Recommended order approved, with decision 3 applied: sandboxed execution moves ahead of caravans.
 
 ## Launch gates (all must be true before the social layer opens to the public)
 
-- [ ] A lawyer has reviewed the terms, privacy policy, moderation process and legal flows (privacy-and-safety §6).
+- [ ] Terms, a privacy policy, the moderation process and the legal flows are written and live, and name a real legal
+      owner (privacy-and-safety §6).
 - [ ] Sign-up is limited to the United States, and to people 18 or older.
 - [ ] Day-one safety is live: reporting, blocking, review queue, appeals, media scanning and hash matching, DMCA
       agent registered, TAKE IT DOWN 48-hour flow, NCMEC reporting flow.
@@ -141,7 +148,7 @@ they need sandboxing and both sides' trust.
   sapphire, honestly) and the **list view**; Frequency dial **Off** (unranked by district and time) only.
 - Guestbook ("notes on the door"), private visitor count.
 - Safety day one: reporting, blocking, review queue, appeals, media scanning and hash matching, DMCA agent and
-  forms, TAKE IT DOWN 48-hour flow, NCMEC reporting flow, terms and privacy policy reviewed by a lawyer.
+  forms, TAKE IT DOWN 48-hour flow, NCMEC reporting flow, terms and privacy policy.
 - Settings → Sharing: everything shared, with remove buttons; account deletion and export.
 
 **Out (later phases):** caravans and the Engine Shelf (D), Frequency ranking and Encounters (F), messaging
@@ -156,5 +163,5 @@ scale before engines start trading workflows.
 1. Architecture: the hybrid (local engine + one open, hosted City, federation later).
 2. Minimum age: 18+ at launch.
 3. MVP scope as above (or move caravans into the MVP, adding ~L to it).
-4. Budget ceiling for the pilot (architecture §4: roughly $25–60/month at ≤100 people) and lawyer review.
+4. Budget ceiling for the pilot (architecture §4: roughly $25–60/month at ≤100 people).
 5. US-only at launch.

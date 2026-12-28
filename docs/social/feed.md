@@ -293,8 +293,8 @@ A suggestion card has:
     - [Veterans Crisis Line FAQ](https://www.veteranscrisisline.net/About/FAQs.aspx)
     - [Crisis Text Line](https://www.crisistextline.org/blog/2025/03/26/veteran-mental-health-crisis-hotline/)
 
-    Re-check these before launch; resource details change. The legal review (roadmap launch gates)
-    should also cover the care card.
+    Re-check these before launch; resource details change. No lawyer has reviewed
+    the care card.
 
 ## E. Data (design only; needs a migration, not applied)
 

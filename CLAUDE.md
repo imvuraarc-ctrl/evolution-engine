@@ -115,7 +115,8 @@ craft. Vision (verbatim): `docs/social/vision.md`; blueprint: `docs/social/` (ar
 experience, roadmap); concept: `/design-preview/social` (sample data). Owner decisions: **hybrid** architecture
 (engines stay private; one hosted, open-source City; federation later and optional); **18+**; **US-only** at launch;
 first release **Rooms + the City**, caravans only after sandboxed execution; pilot hosting cap **$60/month**, nothing
-bought without the owner's approval at the time; a **lawyer's review** before public launch. The real City must be
+bought without the owner's approval at the time; no lawyer review (dropped 2026-12-27), but everything the law asks for
+stays (`docs/social/privacy-and-safety.md` §6). The real City must be
 a true aerial flyover you can glide across and descend into, with the list view one switch away.
 
 - **The City:** the open feed as a living aerial skyline of districts; the Frequency dial tunes it to your

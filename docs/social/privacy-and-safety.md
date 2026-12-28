@@ -1,7 +1,7 @@
 # Social layer: privacy and safety
 
 Status: **proposed**. **Fact** = sourced or true of the code today; **Recommendation** = judgement for the owner.
-This is not legal advice: before launch, a lawyer should review §6 and §7.
+This is not legal advice, and no lawyer has reviewed it (owner decision, 2026-12-27: no lawyer review).
 
 The owner's rule: *privacy is the product.* Every sharing step is **opt-in, visible and reversible**. Engines
 never share private data, keys, prompts or unpublished work. Safety and moderation exist from day one.
@@ -111,7 +111,7 @@ privilege and keeping external content separate from instructions
 - Delete the account: all public items removed; lineage keeps "withdrawn" stubs with no content.
 - Export everything you published as files (ActivityStreams JSON + media), any time.
 
-## 6. US legal obligations for user-uploaded media (Fact, summarised; confirm with a lawyer)
+## 6. US legal obligations for user-uploaded media (Fact, summarised; not reviewed by a lawyer)
 
 | Law | What it requires of a service like the City | Source |
 | --- | --- | --- |
@@ -124,9 +124,8 @@ privilege and keeping external content separate from instructions
 
 Recommendation: the City launches with a DMCA agent registered, a takedown/counter-notice form, a TAKE IT DOWN
 request form with a 48-hour clock and an audit trail, CSAM hash-matching and the NCMEC reporting flow, and
-terms of service + privacy policy reviewed by a lawyer. Non-US users add duties (e.g. GDPR, the EU Digital
-Services Act). **Decided (2026-12-11): US-only at launch, and a lawyer reviews everything before the social
-layer opens to the public** (launch gates in [roadmap.md](roadmap.md)).
+terms of service + privacy policy. Non-US users add duties (e.g. GDPR, the EU Digital
+Services Act). **Decided: US-only at launch** (2026-12-11; launch gates in [roadmap.md](roadmap.md)).
 
 ## 7. Minimum age: 18+ at launch (owner decision, 2026-12-11)
 

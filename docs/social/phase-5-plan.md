@@ -55,7 +55,7 @@ No password is ever created or stored.
 
 **One change from the approved architecture (Recommendation).** [architecture.md](architecture.md) §3 stores the date of
 birth. This plan stores only "18 or older, confirmed on this date" and drops the birth date and state, because data we
-don't hold can't leak. The lawyer should confirm that this is enough proof.
+don't hold can't leak.
 
 ## 3. How it is built
 
@@ -137,7 +137,7 @@ Each step ends with its tests passing and a short report. Steps 1 to 5 run on th
 
 ## 6. Before anyone else joins (step 7)
 
-- **A lawyer answers four questions:** Does an invitation-only, text-only test need terms, a privacy notice or a copyright
+- **Four questions, answered from official sources** (no lawyer review: owner decision, 2026-12-27). Does an invitation-only, text-only test need terms, a privacy notice or a copyright
   agent first? Is "18+ confirmed" enough without keeping the birth date? What must we keep after an account is deleted?
   Which state laws apply to a small adults-only service?
 - **Fact:** Virginia's law requiring platforms to work out users' ages (SB 854) was blocked by a federal court on
@@ -162,10 +162,10 @@ Each step ends with its tests passing and a short report. Steps 1 to 5 run on th
 2. **Hosting (step 6)** needs its own yes.
 3. **At step 6, check on the real host:** how many proxies stand in front (`CITY_PROXY_HOPS`), or the limits per visitor
    would count the wrong address; and that the nightly clean-up runs.
-4. **For the lawyer, added:** a suspended person can't download or delete their account by themselves yet. Until there is an
+4. **A gap to close:** a suspended person can't download or delete their account by themselves yet. Until there is an
    appeal route (Phase 6), the owner does it by hand on request.
 5. **Imvura is not a registered company yet** (owner, 2026-12-26). The terms and the privacy notice need a legal owner before
-   testers join (step 7). Ask the lawyer whether to register first or use the owner's own legal name.
+   testers join (step 7). The owner chooses: register first, or use his own legal name.
 
 ## Sources (read 2026-12-26)
 
