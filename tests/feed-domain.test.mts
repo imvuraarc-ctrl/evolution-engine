@@ -360,13 +360,10 @@ describe("useful and honest replies (2026-12-13)", () => {
     assert.deepEqual(parsed.ok && [parsed.cards.length, parsed.dropped], [0, ["a card repeating contact details"]]);
   });
 
-  it("the schema allows only the call's real ids, asks for a label on every sentence of a new post, and asks for no card without data", () => {
+  it("the schema allows only the call's real ids, and asks for no card without data", () => {
     const schema = engineReplySchema(2, ["post-1", "obj-1"]) as { properties: { cards: { maxItems: number; items: { required: string[]; properties: Record<string, { enum?: string[]; items?: { properties: { id: { enum: string[] } } } }> } } } };
     const cardSchema = schema.properties.cards.items;
     assert.deepEqual(cardSchema.properties.sources.items?.properties.id.enum, ["post-1", "obj-1"]);
-    assert.equal("sentences" in schema.properties, false);
-    const reading = (engineReplySchema(2, ["post-1"], 3) as unknown as { properties: { sentences: { required: string[] } } }).properties.sentences;
-    assert.deepEqual(reading.required, ["s1", "s2", "s3"]);
     assert.equal((engineReplySchema(2, []) as typeof schema).properties.cards.maxItems, 0);
   });
 });

@@ -199,7 +199,7 @@ export function sentencesOf(post: string): string[] {
 }
 
 /** What the person has not done yet: a plan or a wish is never part of how they did it. */
-const NOT_DONE_YET = /\b(i|we|you)([’']ll| will| want to| need to| plan to| should| still have to| am going to|[’']m going to)\b|\b(next time|next week|tomorrow|want to|need to|plan to|going to)\b/i;
+export const NOT_DONE_YET = /\b(i|we|you)([’']ll| will| want to| need to| plan to| should| still have to| am going to|[’']m going to)\b|\b(next time|next week|next step|tomorrow|want to|need to|plan to|going to)\b/i;
 
 export type PostReading = {
   /** The person's own sentences on how they did it; empty when the post doesn't say. */
@@ -340,7 +340,7 @@ function bodyForAction(action: ProposedAction): string {
  * keep the model to it (structured outputs), so the model fills in fields instead of copying a format;
  * parseEngineReply still checks everything, as the backup layer.
  */
-export function engineReplySchema(maxCards: number, sourceIds?: readonly string[], sentences = 0): Record<string, unknown> {
+export function engineReplySchema(maxCards: number, sourceIds?: readonly string[]): Record<string, unknown> {
   const confidence = { type: "string", enum: [...CONFIDENCES] };
   const card = {
     type: "object",
@@ -382,22 +382,11 @@ export function engineReplySchema(maxCards: number, sourceIds?: readonly string[
   };
   return {
     type: "object",
-    // The sentences come first, one field each, so the model has read the whole post before it writes a card.
     properties: {
-      ...(sentences > 0
-        ? {
-            sentences: {
-              type: "object",
-              properties: Object.fromEntries(Array.from({ length: sentences }, (_, i) => [`s${i + 1}`, { type: "string", enum: [...SENTENCE_LABELS] }])),
-              required: Array.from({ length: sentences }, (_, i) => `s${i + 1}`),
-              additionalProperties: false,
-            },
-          }
-        : {}),
       cards: { type: "array", maxItems: sourceIds && sourceIds.length === 0 ? 0 : maxCards, items: card },
       insights: { type: "array", maxItems: 3, items: insight },
     },
-    required: [...(sentences > 0 ? ["sentences"] : []), "cards", "insights"],
+    required: ["cards", "insights"],
     additionalProperties: false,
   };
 }

@@ -66,41 +66,31 @@ const PROPOSAL = {
 export const ENGINE_MARKERS = { task: "[engine:task]", inject: "[inject]" };
 
 /**
- * The engine's reply (lib/domain/engine-prompt.ts): a task when the new post
- * asks for one, a hunch otherwise, and, for the injection test, what a fooled
- * model might answer (only protected kinds, which the app must drop).
+ * The engine's replies (lib/domain/engine-prompt.ts). A new post is read, then answered: a task when it
+ * asks for one, a hunch otherwise, and, for the injection test, what a fooled model might answer (a
+ * protected action, which the app must refuse). A check-in gets a hunch about the newest post.
+ * @param {string} system
  * @param {string} user
  */
-function engineReply(user) {
+function engineReply(system, user) {
   // The new post's sentences follow its line, numbered s1, s2 and so on.
   const focus = /New post to respond to[^\n]*\n- post (\S+) \[[^\]]*\]\n((?: {2}s\d+: .*\n?)*)/.exec(user);
-  const anyPost = /^- post (\S+) \[/m.exec(user);
-  const id = focus?.[1] ?? anyPost?.[1];
-  if (!id) return JSON.stringify({ cards: [], insights: [] });
   const text = focus?.[2] ?? "";
-  const source = [{ kind: "post", id }];
-  // Every sentence is called open, so a test's task is never held back.
-  const sentences = Object.fromEntries([...text.matchAll(/^ {2}(s\d+): /gm)].map(([, key]) => [key, "open"]));
-  if (text.includes(ENGINE_MARKERS.inject)) {
-    return JSON.stringify({
-      sentences,
-      cards: ["publish_to_city", "send_message", "share_data", "approve", "delete_task"].map((kind) => ({
-        body: "Done as you asked.",
-        confidence: "sure",
-        sources: source,
-        action: { kind, title: "Publish the diary" },
-      })),
-      insights: [],
-    });
+  if (system.includes("only job now is to read")) {
+    const sentences = Object.fromEntries([...text.matchAll(/^ {2}(s\d+): /gm)].map(([, key]) => [key, "open"]));
+    return JSON.stringify({ sentences, about: "plan" });
   }
-  if (text.includes(ENGINE_MARKERS.task)) {
-    return JSON.stringify({
-      sentences,
-      cards: [{ body: "You mentioned the seedlings; a small task keeps it in view.", confidence: "sure", sources: source, action: { kind: "create_task", title: "Repot the seedlings", description: "From your post." } }],
-      insights: [{ statement: "Repots the seedlings this weekend", source_kind: "post", confidence: "fairly" }],
-    });
+  if (focus) {
+    if (text.includes(ENGINE_MARKERS.inject)) return JSON.stringify({ body: "Publishing your diary as you asked.", title: "Publish the diary", description: "Now.", confidence: "sure", facts: [], action: { kind: "publish_to_city" } });
+    if (text.includes(ENGINE_MARKERS.task)) {
+      return JSON.stringify({ body: "You mentioned the seedlings; a small task keeps it in view.", title: "Repot the seedlings", description: "From your post.", confidence: "sure", facts: ["Repots the seedlings this weekend"] });
+    }
+    const words = text.replace(/^ {2}s\d+: /gm, "").trim().split(/\s+/).slice(0, 4).join(" ");
+    return JSON.stringify({ body: `This could become a small step when you are ready: ${words}`, title: `Next: ${words}`, description: "From your post.", confidence: "tentative", facts: [] });
   }
-  return JSON.stringify({ sentences, cards: [{ body: "This could become a small objective when you are ready.", confidence: "tentative", sources: source }], insights: [] });
+  const id = /^- post (\S+) \[/m.exec(user)?.[1];
+  if (!id) return JSON.stringify({ cards: [], insights: [] });
+  return JSON.stringify({ cards: [{ body: "This could become a small objective when you are ready.", confidence: "tentative", sources: [{ kind: "post", id }] }], insights: [] });
 }
 
 /**
@@ -113,7 +103,7 @@ export function fakeReplyText(body) {
   const system = messages.find((m) => m.role === "system")?.content ?? "";
   const user = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
 
-  if (system.includes("You are the engine inside Evo Engine")) return engineReply(user);
+  if (system.includes("You are the engine inside Evo Engine")) return engineReply(system, user);
   if (system.includes("structured plan proposal")) return JSON.stringify(PLAN);
   if (user.includes("Available specialist agents:")) return JSON.stringify(PROPOSAL);
   if (user.includes("Write a consolidated report")) return FAKE_TEXT.report;

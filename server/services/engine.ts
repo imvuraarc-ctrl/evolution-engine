@@ -22,9 +22,10 @@ import {
   type ParsedCard,
   type SourceRef,
 } from "@/lib/domain/engine";
-import { engineDataSection, engineSystemPrompt, type EngineSnapshot } from "@/lib/domain/engine-prompt";
+import { engineDataSection, engineSystemPrompt, READING_RULES, readingDataSection, writingSystemPrompt, type EngineSnapshot } from "@/lib/domain/engine-prompt";
+import { decideReply, parseReading, readingSchema, replyFromWriting, writingSchema } from "@/lib/domain/engine-steps";
 import { FINISHED_DAYS, learningLines, sameStep, suggestsFirst, UNWANTED_DAYS, type CreationOutcome, type Lesson } from "@/lib/domain/engine-learning";
-import { AIProviderError, getActiveProvider } from "../ai";
+import { AIProviderError, getActiveProvider, type AIProvider } from "../ai";
 import { getDb, transaction } from "../db/connection";
 import * as tasksRepo from "../repositories/agent-tasks";
 import * as engineRepo from "../repositories/engine";
@@ -315,13 +316,14 @@ export async function runEngine(workspaceId: string, options: RunOptions): Promi
   const dataBudget = Math.max(2_000, Math.min(18_000, Math.floor((provider.contextWindow - 2_000) * 3.5)));
 
   try {
+    if (snapshot.focus) return await reactToPost(ctx, runId, provider, { ...snapshot, focus: snapshot.focus }, known, texts, dataBudget, now, consent);
     const system = engineSystemPrompt(maxCards);
     const request = {
       system,
       messages: [{ role: "user" as const, content: `${engineDataSection(snapshot, dataBudget)}\n\nReply with the JSON only.` }],
       maxOutputTokens: 700,
       // Structured outputs: the local runtime keeps the reply to the engine's structure (cloud adapters ignore it).
-      responseFormat: { name: "engine_reply", schema: engineReplySchema(maxCards, sourceIds, snapshot.focus ? sentencesOf(snapshot.focus.body).length : 0) },
+      responseFormat: { name: "engine_reply", schema: engineReplySchema(maxCards, sourceIds) },
     };
     let result = await provider.generate(request);
     let parsed = parseEngineReply(result.text, known, maxCards, texts);
@@ -348,6 +350,73 @@ export async function runEngine(workspaceId: string, options: RunOptions): Promi
     const message = error instanceof AIProviderError ? error.message : "Something went wrong while the engine was thinking.";
     engineRepo.finishRun(db, runId, { status: "failed", errorCode: error instanceof AIProviderError ? error.code : "unexpected", errorMessage: message }, nowIso());
     return { status: "failed", reason: message, runId };
+  }
+}
+
+/**
+ * A reaction to one new post, in three steps (lib/domain/engine-steps.ts): the model reads, code decides,
+ * the model writes. Two short requests, which is the engine's whole share of a minute, so there is no retry.
+ */
+async function reactToPost(
+  ctx: WorkspaceContext,
+  runId: string,
+  provider: AIProvider,
+  snapshot: EngineSnapshot & { focus: NonNullable<EngineSnapshot["focus"]> },
+  known: KnownSources,
+  texts: EngineTexts,
+  dataBudget: number,
+  now: Date,
+  consent: engineRepo.EngineConsent,
+): Promise<EngineRunOutcome> {
+  const db = getDb();
+  const post = snapshot.focus;
+  const usage = { inputTokens: 0, outputTokens: 0 };
+  const ask = async (system: string, data: string, name: string, schema: Record<string, unknown>, maxOutputTokens: number) => {
+    const result = await provider.generate({
+      system,
+      messages: [{ role: "user" as const, content: `${data}\n\nReply with the JSON only.` }],
+      maxOutputTokens,
+      responseFormat: { name, schema },
+    });
+    usage.inputTokens += result.usage.inputTokens ?? 0;
+    usage.outputTokens += result.usage.outputTokens ?? 0;
+    return result.text;
+  };
+  const fail = (reason: string, output: string, errorCode: string): EngineRunOutcome => {
+    engineRepo.finishRun(db, runId, { status: "failed", output, errorCode, errorMessage: reason, ...usage }, nowIso());
+    return { status: "failed", reason, runId };
+  };
+
+  try {
+    // 1. Read. A post with no words (a photo without a caption) has nothing to read.
+    const count = sentencesOf(post.body).length;
+    const read = count === 0 ? "" : await ask(READING_RULES, readingDataSection(snapshot, dataBudget), "engine_reading", readingSchema(count), 200);
+    const reading = parseReading(read, count);
+    if (count > 0 && !reading) return fail("The engine could not read the post sentence by sentence.", read, "invalid_output");
+
+    // 2. Decide.
+    const plan = reading ? decideReply(post, reading) : { speak: false as const, why: "no words to read" };
+    if (!plan.speak) {
+      engineRepo.finishRun(db, runId, { status: "succeeded", output: JSON.stringify({ reading, quiet: plan.why }), ...usage }, nowIso());
+      return { status: "ran", runId, cards: 0, actions: 0, dropped: [`stayed quiet: ${plan.why}`] };
+    }
+
+    // 3. Write. The older posts stay out: the reply is about this one. The engine may have been
+    // paused, or its limits used up, while the model was reading.
+    if (!consent.paused && engineRepo.getConsent(db, ctx.workspaceId, nowIso()).paused) return fail("The engine was paused before it finished.", read, "paused");
+    const again = authorize(ctx, "engine.analyse", { engineRunId: runId });
+    if (!again.allowed) return fail(again.reason, read, "limit");
+    const written = await ask(writingSystemPrompt(plan.mode, plan.target), engineDataSection({ ...snapshot, posts: [], runs: [] }, dataBudget), "engine_writing", writingSchema(plan.mode), 400);
+    const output = JSON.stringify({ reading, plan, written });
+    const reply = replyFromWriting(written, plan, post);
+    const parsed = reply ? parseEngineReply(reply, known, 1, texts) : null;
+    if (!parsed?.ok) return fail("The reply was not usable.", output, "invalid_output");
+    const applied = applyReply(ctx, runId, parsed.cards, parsed.insights, settledSteps(ctx.workspaceId, now, consent.sources.tasksObjectives));
+    engineRepo.finishRun(db, runId, { status: "succeeded", output, ...usage }, nowIso());
+    return { status: "ran", runId, cards: applied.cards, actions: applied.actions, dropped: [...parsed.dropped, ...applied.dropped] };
+  } catch (error) {
+    // The first request's tokens still count when the second one fails.
+    return error instanceof AIProviderError ? fail(error.message, "", error.code) : fail("Something went wrong while the engine was thinking.", "", "unexpected");
   }
 }
 
@@ -716,7 +785,8 @@ export function dueWork(workspaceId: string, now: Date): DueWork {
   // (still within the reaction window) instead of being claimed and refused.
   const usage = engineUsageToday(engineContext(workspaceId));
   const room = Math.max(0, usage.rateLimit - usage.requestsThisMinute);
-  const reactionPostIds = dueReactions.slice(0, room);
-  const checkInSlot = dueCheckIn && room > reactionPostIds.length ? dueCheckIn : null;
+  // A reaction is two requests: it reads the post, then writes.
+  const reactionPostIds = dueReactions.slice(0, Math.floor(room / 2));
+  const checkInSlot = dueCheckIn && room > reactionPostIds.length * 2 ? dueCheckIn : null;
   return { checkInSlot, reactionPostIds };
 }
