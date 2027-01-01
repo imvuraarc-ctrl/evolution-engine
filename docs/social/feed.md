@@ -28,7 +28,7 @@ approval; the protected list in section C is unchanged. Where the code stands to
 | --- | --- |
 | Reads posts, goals, tasks and feedback by itself | **Implemented:** three check-ins a day, plus a reaction to each new post |
 | Recommends, and creates tasks and objectives, without approval | **Implemented**, with Undo for 7 days |
-| Recommendations worth having | **Partial:** the new sentence-by-sentence reading is not yet tested on the real model |
+| Recommendations worth having | **Partial:** the sentence-by-sentence reading was tested on the real model on 2027-01-01 and did not pass; the reaction is now three steps (read, decide, write), **not yet tried on the real model** |
 | Evolves | **Implemented (2026-12-27), not yet tried on the real model:** it learns from what the owner said yes to, finished, took back or found unhelpful (`lib/domain/engine-learning.ts`). Code, not the model, keeps settled steps from coming back, and makes it suggest first after three of its own creations in a row were taken back. It still reads only the last 7 days of posts |
 | Schedules | **Not built:** its tasks and objectives carry no dates |
 | Business plans | **Not built:** one step at a time, never a whole plan |
@@ -39,7 +39,11 @@ and what got finished (**built**); 3. a weekly look back, with one thing to impr
 plans, such as a business plan, drafted section by section. Steps 3 to 5 probably need a database update, which is asked for
 at the time. The owner approved finishing
 this core before the real City (2026-12-27). Lessons are listed and deletable in What the engine knows, and nothing learned is
-sent to a cloud provider. Limits that stay: drafts, not medical, legal or financial advice; nothing from posts that suggest distress; no
+sent to a cloud provider. **How a reaction works (2027-01-01, `lib/domain/engine-steps.ts`):** 1. the model only reads: a label for every sentence, and
+what the post is about; 2. code decides whether to speak, about which sentence, and whether a task is allowed: an ordinary day,
+an opinion or a few words get no reply, finished work always gets one; 3. the model writes one short reply about that
+sentence. That is two requests, so the engine reacts to one post a minute instead of two, inside the same limit of 2 requests a
+minute, and a broken reply is not retried. Check-ins work as before. Limits that stay: drafts, not medical, legal or financial advice; nothing from posts that suggest distress; no
 guilt or streaks.
 
 ## Owner decisions (2026-12-11)

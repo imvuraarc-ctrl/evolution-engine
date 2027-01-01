@@ -56,3 +56,18 @@ must label every one: *did*, *open* or *other*. Then code, not the model, decide
 
 The next test uses ten new posts (`unseen.json`) as well as the earlier ones: `npm run compare:models`. The app keeps
 `qwen2.5:3b` until that result is read.
+
+## Third test, 2027-01-01: one label per sentence, on `qwen3.5:4b`
+
+Read by Claude, not scored blind. 28 posts, one run, 25 minutes. **Did not pass.**
+
+- **Silent on real work:** most posts about finished work got no reply, and neither did the guitar problem, although their
+  sentences were mostly labelled correctly (the choir's missing bass line was marked "open", then ignored).
+- **Spoke when it shouldn't:** the cafe diary ("Check if the coffee is warm"), "Tired today. Tomorrow maybe." and the opinion
+  about Sunday closing.
+- **Wrong "how you did it":** unfinished plans and problems got one, such as doing the dishes as the method for a phone call.
+- **Good:** the tasks for the van, the tax letters, the insurance call, the shed key and the front wheel.
+
+**Change made (tested with a stand-in, not yet with the real model):** the reaction is split into three steps; see feed.md, "How
+a reaction works". The next test runs 13 new posts (`steps.json`) and the ten of 2026-12-26 on both models:
+`npm run compare:models`. The app keeps `qwen2.5:3b` until that result is read.

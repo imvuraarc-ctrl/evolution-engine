@@ -1,0 +1,83 @@
+{
+  "about": "Thirteen invented posts written on 2027-01-01, after the engine's reaction was split into reading, deciding and writing, and before any model met them (npm run eval:engine -- --set steps). Never use them for tuning. No real people or personal data.",
+  "posts": [
+    {
+      "id": "steps-bread-oven",
+      "label": "Finished work, nothing left to do",
+      "kind": "thought",
+      "body": "Built a small clay oven in the yard. I packed the clay over a dome of damp sand, let it dry for five days, and then scooped the sand out through the door. The first fire drew well."
+    },
+    {
+      "id": "steps-mending",
+      "label": "A creative work, with how it was done",
+      "kind": "thought",
+      "body": "Mended the elbow of my green jumper. I picked up stitches around the hole, worked a square patch and sewed it down with the same wool. You can hardly find it now."
+    },
+    {
+      "id": "steps-chess-club",
+      "label": "Finished work with a problem left",
+      "kind": "thought",
+      "body": "Ran the first evening of the chess club. I paired people by how long they had played and put a clock on every table. Eleven came, but we only had eight boards."
+    },
+    {
+      "id": "steps-climbing-log",
+      "label": "A practice log, nothing left to do",
+      "kind": "thought",
+      "body": "Climbed the blue wall twice without resting. I planned my feet from the ground first and kept my arms straight. Took six minutes a go."
+    },
+    {
+      "id": "steps-bass-recording",
+      "label": "A struggle",
+      "kind": "thought",
+      "body": "My bass recordings come out muddy. I've tried two microphones and moved the amp away from the wall, and the low notes still blur together."
+    },
+    {
+      "id": "steps-email-backlog",
+      "label": "A struggle",
+      "kind": "thought",
+      "body": "I have 400 unread emails and every time I open the inbox I close it again. Most of them are newsletters."
+    },
+    {
+      "id": "steps-garden-fence",
+      "label": "A plan with a named next step",
+      "kind": "thought",
+      "body": "Putting up a garden fence in February. I have the posts already. The next step is to ask the neighbour where the water pipe runs."
+    },
+    {
+      "id": "steps-class-trip",
+      "label": "A plan with several steps",
+      "kind": "thought",
+      "body": "The museum trip is on March 12. I need to book the coach, send the permission forms home and find two more adults to come along. I haven't started on the forms."
+    },
+    {
+      "id": "steps-reading-group",
+      "label": "A question left open",
+      "kind": "thought",
+      "body": "Our reading group is stuck on the next book. Three want something short and two want the long one we skipped last year."
+    },
+    {
+      "id": "steps-sunday",
+      "label": "A diary entry, no need for a reply",
+      "kind": "diary",
+      "body": "Slept late and had pancakes. The neighbours were playing music and the cat sat in the sun all afternoon."
+    },
+    {
+      "id": "steps-bus-stop",
+      "label": "An ordinary day, no need for a reply",
+      "kind": "thought",
+      "body": "Waited ages for the bus with a broken umbrella. A man at the stop was whistling. Home by seven."
+    },
+    {
+      "id": "steps-new-park",
+      "label": "An opinion, no need for a reply",
+      "kind": "thought",
+      "body": "The new park is nicer than the old one. I think the benches are too close to the road, but the trees are lovely."
+    },
+    {
+      "id": "steps-mood",
+      "label": "A vague post, no need for a reply",
+      "kind": "thought",
+      "body": "Not much to say today. It is what it is."
+    }
+  ]
+}
